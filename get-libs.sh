@@ -1,0 +1,30 @@
+#!/bin/sh
+# Downloads the mod jars needed to compile into libs/, from their official sources, and checks their SHA-256.
+set -eu
+cd "$(dirname "$0")"
+mkdir -p libs
+
+get() { # file name, SHA-256, URL
+    if echo "$2  libs/$1" | sha256sum --check --status 2>/dev/null; then
+        echo "$1: already there"
+        return
+    fi
+    curl --fail --silent --show-error --location --retry 3 --output "libs/$1.part" "$3"
+    echo "$2  libs/$1.part" | sha256sum --check --quiet
+    mv "libs/$1.part" "libs/$1"
+    echo "$1: downloaded"
+}
+
+ldt=https://ldtteam.jfrog.io/ldtteam/modding/com/ldtteam
+curse=https://cursemaven.com/curse/maven
+
+get minecolonies-1.1.835.jar 6e97f67a30791ff669af449e69df49943602e7ed9e01a5e1a62355dd301ee43e \
+    $ldt/minecolonies/1.20.1-1.1.835-snapshot/minecolonies-1.20.1-1.1.835-snapshot.jar
+get structurize-1.0.765.jar 7992d30912b81c4af267117835b3654dbdcabeda047eb158ac9607503d1408df \
+    $ldt/structurize/1.20.1-1.0.765-snapshot/structurize-1.20.1-1.0.765-snapshot.jar
+get blockui-1.0.156.jar f3be9cf9be0dc8d5a4a11dc4e18a5ef53a96d5c802c263cb7637e2f69ddfb85b \
+    $ldt/blockui/1.20.1-1.0.156-RELEASE/blockui-1.20.1-1.0.156-RELEASE.jar
+get sereneseasons-9.1.0.1.jar 2d9a5861f2eb4006cbcb0f1476b3ecd2dd6e605100806f4b530d6ec0dcc50132 \
+    $curse/serene-seasons-291874/6229152/serene-seasons-291874-6229152.jar
+get glitchcore-1.jar e42a8b513da08a910c133caeafad9fc2fcc22fdaaa2eb3e2516e9112a5a0db61 \
+    $curse/glitchcore-955399/5787839/glitchcore-955399-5787839.jar

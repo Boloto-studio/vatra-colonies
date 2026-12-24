@@ -8,9 +8,17 @@ Small MineColonies additions for the Vatra modpack (Minecraft 1.20.1, Forge 47).
   needs loose ones. Unlocks at warehouse level 3. Players choose how many stacks of each item stay loose and which items to pack.
 
 ## Build
-Copy these jars from the pack's `mods` folder into `libs/`, named as in `build.gradle`:
-MineColonies, Structurize, BlockUI, Serene Seasons and GlitchCore. Then run `./gradlew build`.
-The mod ends up in `build/libs/`.
+Run `./get-libs.sh` once, then `./gradlew build` with Java 17. The mod ends up in `build/libs/`.
+The script downloads the mods we compile against (MineColonies, Structurize, BlockUI, Serene Seasons and GlitchCore) into `libs/`,
+in the versions the pack uses. To change one, update its URL and hash there and its version in `build.gradle`.
+
+## Releasing
+GitHub Actions builds every push; the jar is attached to the run as `mod-jar`. To release a version:
+
+1. Set `mod_version` in `gradle.properties` and push it to `main`.
+2. Tag that commit with the same version and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The build then creates a GitHub release with the jar attached. It fails if the tag and `mod_version` differ.
 
 ## Art for item screens (1.3.0)
 
