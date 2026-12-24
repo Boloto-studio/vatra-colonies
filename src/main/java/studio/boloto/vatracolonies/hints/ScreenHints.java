@@ -7,15 +7,14 @@ import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
+import studio.boloto.vatracolonies.screenart.ScreenArt;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -36,7 +35,6 @@ public final class ScreenHints extends SimpleJsonResourceReloadListener {
 
     static final ScreenHints INSTANCE = new ScreenHints();
     private static final Logger LOG = LogUtils.getLogger();
-    private static final ResourceLocation INVENTORY = new ResourceLocation("minecraft", "inventory");
 
     private final Map<ResourceLocation, Hints> byScreen = new HashMap<>();
     private Set<String> seen;
@@ -81,12 +79,7 @@ public final class ScreenHints extends SimpleJsonResourceReloadListener {
 
     @Nullable
     Hints find(AbstractContainerScreen<?> screen) {
-        if (screen instanceof InventoryScreen) return byScreen.get(INVENTORY);
-        try {
-            return byScreen.get(ForgeRegistries.MENU_TYPES.getKey(screen.getMenu().getType()));
-        } catch (UnsupportedOperationException e) {
-            return null; // menus without a type, such as the creative inventory
-        }
+        return byScreen.get(ScreenArt.idOf(screen));
     }
 
     boolean wasSeen(Hints hints) {

@@ -106,19 +106,19 @@ final class HintOverlay {
     private static void line(GuiGraphics g, int lx, int ly, int w, int h, int x0, int y0, int x1, int y1, float amount) {
         int left = Math.max(lx, x0), right = Math.min(lx + w, x1), top = Math.max(ly, y0), bottom = Math.min(ly + h, y1);
         if (right > left && bottom > top) return; // label lies on the target
-        int ax, ay, bx, by, cx, cy;
+        int ax, ay, bx, by, cy; // from a, round the corner at b, to (bx, cy)
         if (right - left > 3) {
-            ax = bx = cx = (left + right) / 2;
+            ax = bx = (left + right) / 2;
             ay = by = ly < y0 ? ly + h : ly - 1;
             cy = ly < y0 ? y0 : y1 - 1;
         } else if (bottom - top > 3) {
             ay = by = cy = (top + bottom) / 2;
-            ax = bx = lx < x0 ? lx + w : lx - 1;
-            cx = lx < x0 ? x0 : x1 - 1;
+            ax = lx < x0 ? lx + w : lx - 1;
+            bx = lx < x0 ? x0 : x1 - 1;
         } else {
             ax = lx < x0 ? lx + w : lx - 1;
             ay = by = ly + h / 2;
-            bx = cx = (x0 + x1) / 2;
+            bx = (x0 + x1) / 2;
             cy = ly < y0 ? y0 : y1 - 1;
         }
         int first = Math.abs(bx - ax), second = Math.abs(cy - by), drawn = Math.round((first + second) * amount);

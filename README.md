@@ -12,6 +12,25 @@ Copy these jars from the pack's `mods` folder into `libs/`, named as in `build.g
 MineColonies, Structurize, BlockUI, Serene Seasons and GlitchCore. Then run `./gradlew build`.
 The mod ends up in `build/libs/`.
 
+## Art for item screens (1.3.0)
+
+`assets/<any namespace>/ui_screens/<name>.json` in a resource pack replaces an item screen's panel with a picture of any size:
+
+```json
+{
+  "screen": "irons_spellbooks:scroll_forge_menu",
+  "texture": "irons_spellbooks:textures/gui/scroll_forge.png",
+  "picture": "vatra:textures/gui/scroll_forge.png",
+  "at": [-19, -45],
+  "sprites": "vatra:textures/gui/scroll_forge_parts.png",
+  "moves": [ { "sprite": [176, 0, 17, 15], "by": [0, 5] } ]
+}
+```
+
+`texture` is the file the mod normally draws, `picture` is square (`size`, 256 by default) and `at` is where it starts, counted from the
+panel's top left corner. `sprites` (256x256) holds moving parts at the mod's own positions; `moves` shifts one of them on screen.
+Only the open screen changes, so other uses of the texture, such as JEI pages, keep their look.
+
 ## First-time screen hints (1.2.0)
 Explains an item screen step by step the first time a player opens it, with a "?" button to replay it. Client only.
 Hints come from `assets/<any namespace>/ui_hints/<name>.json` in any resource pack:

@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "studio.boloto.vatracolonies.mixin.client",
   "compatibilityLevel": "JAVA_17",
-  "client": ["FarmerFieldsModuleViewMixin", "WindowFieldMixin"],
+  "client": ["FarmerFieldsModuleViewMixin", "GuiGraphicsMixin", "WindowFieldMixin"],
   "injectors": { "defaultRequire": 1 }
 }
