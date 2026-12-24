@@ -1,0 +1,8 @@
+_RenameSrg2Mcp_*
+build/
+.gradle/
+run/
+run-data/
+*.class
+# Copies of the pack's mod jars, needed only to compile. See README.md.
+libs/

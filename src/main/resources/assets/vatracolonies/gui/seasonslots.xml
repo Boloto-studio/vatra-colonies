@@ -1,0 +1,24 @@
+<view id="vatra-seasons" size="77 82" pos="13 41">
+    <itemicon id="vatra-icon-spring" size="16 16" pos="0 0"/>
+    <buttonimage id="vatra-seed-spring" size="46 16" pos="18 0" textcolor="black" textscale="0.8"
+                 source="minecolonies:textures/gui/builderhut/builder_button_small.png"/>
+    <buttonimage id="vatra-rest-spring" size="10 10" pos="65 3" textcolor="black" label="x"
+                 source="minecolonies:textures/gui/builderhut/builder_button_mini.png"/>
+    <itemicon id="vatra-icon-summer" size="16 16" pos="0 17"/>
+    <buttonimage id="vatra-seed-summer" size="46 16" pos="18 17" textcolor="black" textscale="0.8"
+                 source="minecolonies:textures/gui/builderhut/builder_button_small.png"/>
+    <buttonimage id="vatra-rest-summer" size="10 10" pos="65 20" textcolor="black" label="x"
+                 source="minecolonies:textures/gui/builderhut/builder_button_mini.png"/>
+    <itemicon id="vatra-icon-autumn" size="16 16" pos="0 34"/>
+    <buttonimage id="vatra-seed-autumn" size="46 16" pos="18 34" textcolor="black" textscale="0.8"
+                 source="minecolonies:textures/gui/builderhut/builder_button_small.png"/>
+    <buttonimage id="vatra-rest-autumn" size="10 10" pos="65 37" textcolor="black" label="x"
+                 source="minecolonies:textures/gui/builderhut/builder_button_mini.png"/>
+    <itemicon id="vatra-icon-winter" size="16 16" pos="0 51"/>
+    <buttonimage id="vatra-seed-winter" size="46 16" pos="18 51" textcolor="black" textscale="0.8"
+                 source="minecolonies:textures/gui/builderhut/builder_button_small.png"/>
+    <buttonimage id="vatra-rest-winter" size="10 10" pos="65 54" textcolor="black" label="x"
+                 source="minecolonies:textures/gui/builderhut/builder_button_mini.png"/>
+    <buttonimage id="vatra-clear" size="75 12" pos="0 69" textcolor="black" textscale="0.7"
+                 source="minecolonies:textures/gui/builderhut/builder_button_medium.png"/>
+</view>

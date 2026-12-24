@@ -1,0 +1,11 @@
+{
+  "gui.vatracolonies.field.locked": "Upgrade the farm to level %s to pick a crop for each season.",
+  "gui.vatracolonies.field.rests": "The field rests in %s.",
+  "gui.vatracolonies.field.grows": "%s in %s.",
+  "gui.vatracolonies.field.wrong_season": "%s grows very slowly here in %s.",
+  "gui.vatracolonies.field.rest_button": "Let the field rest in %s",
+  "gui.vatracolonies.field.clear_on": "Clear old crops: on",
+  "gui.vatracolonies.field.clear_off": "Clear old crops: off",
+  "gui.vatracolonies.field.clear_on.tooltip": "The farmer pulls out unfinished crops that are out of season and plants the new one.",
+  "gui.vatracolonies.field.clear_off.tooltip": "The farmer lets old crops finish, then plants the new one in their place."
+}
