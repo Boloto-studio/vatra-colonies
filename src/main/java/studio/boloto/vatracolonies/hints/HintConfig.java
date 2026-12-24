@@ -1,0 +1,17 @@
+package studio.boloto.vatracolonies.hints;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/** config/vatracolonies-client.toml */
+public final class HintConfig {
+    public static final ForgeConfigSpec SPEC;
+    static final ForgeConfigSpec.BooleanValue SHOW;
+
+    static {
+        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        SHOW = builder.comment("Explain a screen step by step the first time it opens. The \"?\" button works either way.").define("showScreenHints", true);
+        SPEC = builder.build();
+    }
+
+    private HintConfig() {}
+}

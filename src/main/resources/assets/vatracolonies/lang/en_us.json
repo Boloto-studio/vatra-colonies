@@ -14,5 +14,8 @@
   "gui.vatracolonies.warehouse.list": "Items to Pack",
   "com.minecolonies.coremod.setting.vatracolonies:loose_stacks": "Loose stacks to keep:",
   "com.minecolonies.coremod.setting.tooltip.vatracolonies:loose_stacks": "How many stacks of each item the manager leaves unpacked. 0 packs everything possible.",
-  "vatracolonies:warehousemanager.skills.desc": "Strength: packs more at a time. Knowledge: secondary skill."
+  "vatracolonies:warehousemanager.skills.desc": "Strength: packs more at a time. Knowledge: secondary skill.",
+  "vatracolonies.hints.continue": "Click to continue, Esc to skip",
+  "vatracolonies.hints.finish": "Click to finish",
+  "vatracolonies.hints.replay": "Show me how this works"
 }
