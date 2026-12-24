@@ -7,5 +7,12 @@
   "gui.vatracolonies.field.clear_on": "Clear old crops: on",
   "gui.vatracolonies.field.clear_off": "Clear old crops: off",
   "gui.vatracolonies.field.clear_on.tooltip": "The farmer pulls out unfinished crops that are out of season and plants the new one.",
-  "gui.vatracolonies.field.clear_off.tooltip": "The farmer lets old crops finish, then plants the new one in their place."
+  "gui.vatracolonies.field.clear_off.tooltip": "The farmer lets old crops finish, then plants the new one in their place.",
+  "com.vatracolonies.job.warehousemanager": "Warehouse Manager",
+  "gui.vatracolonies.warehouse.hire": "Hire Warehouse Manager",
+  "gui.vatracolonies.warehouse.settings": "Packing Settings",
+  "gui.vatracolonies.warehouse.list": "Items to Pack",
+  "com.minecolonies.coremod.setting.vatracolonies:loose_stacks": "Loose stacks to keep:",
+  "com.minecolonies.coremod.setting.tooltip.vatracolonies:loose_stacks": "How many stacks of each item the manager leaves unpacked. 0 packs everything possible.",
+  "vatracolonies:warehousemanager.skills.desc": "Strength: packs more at a time. Knowledge: secondary skill."
 }

@@ -1,6 +1,8 @@
 package studio.boloto.vatracolonies;
 
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import studio.boloto.vatracolonies.warehouse.WarehouseManager;
 
 @Mod(VatraColonies.MOD_ID)
 public class VatraColonies {
@@ -8,5 +10,6 @@ public class VatraColonies {
 
     public VatraColonies() {
         Network.register();
+        WarehouseManager.register(FMLJavaModLoadingContext.get().getModEventBus());
     }
 }
