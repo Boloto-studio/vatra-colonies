@@ -56,3 +56,7 @@ Hints come from `assets/<any namespace>/ui_hints/<name>.json` in any resource pa
 
 `screen` is the menu type's registered name (`minecraft:inventory` for the player's inventory). Positions count from the panel's
 top left corner. `text` can also be a translation key. `showScreenHints` in `config/vatracolonies-client.toml` turns the hints off.
+
+## Lower memory use on Linux (1.4.0)
+Every 30 seconds the mod asks Linux to take back memory the game has already freed. Without it, the C library holds on to that memory
+and the game's total can grow by gigabytes while travelling. Runs on clients and servers; does nothing on Windows and macOS.
