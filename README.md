@@ -60,3 +60,7 @@ top left corner. `text` can also be a translation key. `showScreenHints` in `con
 ## Lower memory use on Linux (1.4.0)
 Every 30 seconds the mod asks Linux to take back memory the game has already freed. Without it, the C library holds on to that memory
 and the game's total can grow by gigabytes while travelling. Runs on clients and servers; does nothing on Windows and macOS.
+
+## New worlds no longer freeze with giant ore veins (1.4.1)
+Large Ore Deposits rereads its vein list when a player joins their own world. If the world was still generating at that moment, it froze.
+The mod now skips that second read (`OreVeinReloadMixin`). Dedicated servers were never affected. A `/reload` still rereads the list.

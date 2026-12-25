@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "studio.boloto.vatracolonies.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["EntityAIWorkFarmerMixin", "EventManagerMixin", "FarmFieldMixin", "FarmerFieldsModuleMixin"],
+  "mixins": ["EntityAIWorkFarmerMixin", "EventManagerMixin", "FarmFieldMixin", "FarmerFieldsModuleMixin", "OreVeinReloadMixin"],
   "injectors": { "defaultRequire": 1 }
 }
