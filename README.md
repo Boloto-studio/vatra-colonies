@@ -64,3 +64,8 @@ and the game's total can grow by gigabytes while travelling. Runs on clients and
 ## New worlds no longer freeze with giant ore veins (1.4.1)
 Large Ore Deposits rereads its vein list when a player joins their own world. If the world was still generating at that moment, it froze.
 The mod now skips that second read (`OreVeinReloadMixin`). Dedicated servers were never affected. A `/reload` still rereads the list.
+
+## Supply Crate (1.5.0)
+A player's first supply camp or ship in a world also gives a barrel of building materials that match the placed style. The contents
+are in a data pack file, `data/vatra/supply_crates.json`: `default`, and `styles` by the style pack's name. Without that file no crate
+is given.

@@ -1,4 +1,6 @@
 {
+  "item.vatracolonies.supply_crate": "Supply Crate",
+  "message.vatracolonies.supply_crate": "You got a Supply Crate with materials for your first buildings. Place it to open it.",
   "gui.vatracolonies.field.locked": "Upgrade the farm to level %s to pick a crop for each season.",
   "gui.vatracolonies.field.rests": "The field rests in %s.",
   "gui.vatracolonies.field.grows": "%s in %s.",
