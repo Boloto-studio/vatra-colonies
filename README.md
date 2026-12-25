@@ -73,3 +73,10 @@ is given.
 ## Building style notes (1.5.1)
 A resource pack can replace a style's description in the style picker with the text `vatra.style_note.<style name>` in any language file.
 Styles without one keep their own description.
+
+## Skill effects (1.6.0)
+Vatra's skill trees are data files for Pufferfish's Skills, in the pack. Skills that need code give the player a tag such as
+`vatra.skill.double_wood`, and the classes in `skills/` check that tag. Machines, fake players and citizens never have it.
+Now there: Double Wood, Seed Pouch (only Dynamic Trees), Good Harvest, Coal Sack, Green Thumb, Patient Angler, Tools for Life and
+Child of the Carpathians. The mod also gives the Hutsul tree (`vatra:hutsul`) experience for felled trees by their size, ores (not with
+Silk Touch, less after 40 in ten minutes), ripe crops and fish. Needs Dynamic Trees; Pufferfish's Skills is optional.

@@ -1,20 +1,30 @@
 package studio.boloto.vatracolonies;
 
+import com.mojang.serialization.Codec;
+import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 import studio.boloto.vatracolonies.hints.HintConfig;
+import studio.boloto.vatracolonies.skills.HarvestModifier;
 import studio.boloto.vatracolonies.warehouse.WarehouseManager;
 
 @Mod(VatraColonies.MOD_ID)
 public class VatraColonies {
     public static final String MOD_ID = "vatracolonies";
 
+    private static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT =
+            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MOD_ID);
+
     public VatraColonies() {
         LinuxMemory.start();
         Network.register();
         WarehouseManager.register(FMLJavaModLoadingContext.get().getModEventBus());
+        LOOT.register("skills", () -> HarvestModifier.CODEC);
+        LOOT.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, HintConfig.SPEC);
     }
 }

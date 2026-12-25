@@ -28,3 +28,7 @@ get sereneseasons-9.1.0.1.jar 2d9a5861f2eb4006cbcb0f1476b3ecd2dd6e605100806f4b53
     $curse/serene-seasons-291874/6229152/serene-seasons-291874-6229152.jar
 get glitchcore-1.jar e42a8b513da08a910c133caeafad9fc2fcc22fdaaa2eb3e2516e9112a5a0db61 \
     $curse/glitchcore-955399/5787839/glitchcore-955399-5787839.jar
+get dynamictrees-1.4.1.jar 69482e6529d0475e66dc505fa06bd299c7ba5e1465a1c1009fc2077f23fa360c \
+    https://cdn.modrinth.com/data/vdjF5PL5/versions/lapE8mRF/DynamicTrees-1.20.1-1.4.1.jar
+get puffish_skills-0.15.1.jar 67ec6eacc220ad051de6e3a378e6a4cc966e407ff7d0fcaf98fde95e761be062 \
+    https://cdn.modrinth.com/data/hqQqvaa4/versions/Ml2BrXHx/puffish_skills-0.15.1-1.20-forge.jar
