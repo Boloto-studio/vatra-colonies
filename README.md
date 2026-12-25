@@ -69,3 +69,7 @@ The mod now skips that second read (`OreVeinReloadMixin`). Dedicated servers wer
 A player's first supply camp or ship in a world also gives a barrel of building materials that match the placed style. The contents
 are in a data pack file, `data/vatra/supply_crates.json`: `default`, and `styles` by the style pack's name. Without that file no crate
 is given.
+
+## Building style notes (1.5.1)
+A resource pack can replace a style's description in the style picker with the text `vatra.style_note.<style name>` in any language file.
+Styles without one keep their own description.
