@@ -11,6 +11,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import studio.boloto.vatracolonies.books.BookLootModifier;
 import studio.boloto.vatracolonies.books.SkillBooks;
 import studio.boloto.vatracolonies.hints.HintConfig;
+import studio.boloto.vatracolonies.money.MoneyChanger;
 import studio.boloto.vatracolonies.skills.HarvestModifier;
 import studio.boloto.vatracolonies.skills.SkillAttributes;
 import studio.boloto.vatracolonies.warehouse.WarehouseManager;
@@ -28,6 +29,7 @@ public class VatraColonies {
         WarehouseManager.register(FMLJavaModLoadingContext.get().getModEventBus());
         SkillAttributes.register(FMLJavaModLoadingContext.get().getModEventBus());
         SkillBooks.register(FMLJavaModLoadingContext.get().getModEventBus());
+        MoneyChanger.register(FMLJavaModLoadingContext.get().getModEventBus());
         LOOT.register("books", () -> BookLootModifier.CODEC);
         LOOT.register("skills", () -> HarvestModifier.CODEC);
         LOOT.register(FMLJavaModLoadingContext.get().getModEventBus());

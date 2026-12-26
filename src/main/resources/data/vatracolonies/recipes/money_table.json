@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "kubejs:copper_coin"
+    }
+  ],
+  "pattern": [
+    "C C",
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "C": {
+      "item": "kubejs:copper_coin"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "item": "vatracolonies:money_table"
+  }
+}

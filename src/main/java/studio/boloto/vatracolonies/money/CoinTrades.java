@@ -3,17 +3,25 @@ package studio.boloto.vatracolonies.money;
 import com.mojang.logging.LogUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import studio.boloto.vatracolonies.VatraColonies;
+
+import java.util.Map;
 
 /**
  * Traders use Vatra's coins instead of emeralds. The offers are rewritten when a player opens a trader, just before the
@@ -24,6 +32,15 @@ import studio.boloto.vatracolonies.VatraColonies;
 @Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID)
 public final class CoinTrades {
     private static boolean warned;
+
+    /** Things some traders bought for more than another trader or a simple recipe sells them for: endless money. */
+    private record Limit(int items, int emeralds) {}
+    private static final Map<String, Limit> LIMITS = Map.of(
+            "minecraft:honey_bottle", new Limit(4, 1),
+            "minecraft:apple", new Limit(12, 2),
+            "minecraft:white_dye", new Limit(32, 1),
+            "minecraft:glass_pane", new Limit(32, 1),
+            "irons_spellbooks:common_ink", new Limit(1, 1));
 
     private CoinTrades() {}
 
@@ -38,8 +55,44 @@ public final class CoinTrades {
             if (inCoins != null) offers.set(i, inCoins);
             MerchantOffer offer = offers.get(i);
             // One emerald could never get cheaper, so its price in copper can't either. Otherwise a liked player could
-            // buy for 1 copper what another villager buys back for 8.
-            if (offer.getSpecialPriceDiff() < 0 && offer.getBaseCostA().is(item(Price.COPPER))) offer.resetSpecialPriceDiff();
+            // buy for 1 copper what another villager buys back for 10. Swapping coins has no discounts either.
+            if (offer.getSpecialPriceDiff() < 0 && (offer.getBaseCostA().is(item(Price.COPPER)) || isCoin(offer.getResult()) && isCoin(offer.getBaseCostA())))
+                offer.resetSpecialPriceDiff();
+        }
+    }
+
+    /** Illagers drop silver instead of emeralds. The loot script does the same for chests. */
+    @SubscribeEvent
+    public static void onDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof AbstractIllager) || !coinsExist()) return;
+        for (ItemEntity drop : event.getDrops()) {
+            int paid = emeralds(drop.getItem());
+            if (paid > 0) drop.setItem(new ItemStack(item(Price.SILVER), paid));
+        }
+    }
+
+    /**
+     * Patrol and guard leaders carry emeralds as pay, and drop their whole pack after dying. Soldiers that belong to
+     * someone are left alone: those emeralds are a player's gems.
+     */
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        LivingEntity soldier = event.getEntity();
+        if (soldier.level().isClientSide || !ForgeRegistries.ENTITY_TYPES.getKey(soldier.getType()).getNamespace().equals("recruits") || !coinsExist()) return;
+        if (soldier.saveWithoutId(new CompoundTag()).getBoolean("isOwned")) return;
+        if (!(pack(soldier) instanceof Container pack)) return;
+        for (int i = 0; i < pack.getContainerSize(); i++) {
+            int paid = emeralds(pack.getItem(i));
+            if (paid > 0) pack.setItem(i, new ItemStack(item(Price.SILVER), paid));
+        }
+    }
+
+    /** Recruits isn't needed to build this mod, so its getInventory() is looked up by name. */
+    private static Object pack(LivingEntity soldier) {
+        try {
+            return soldier.getClass().getMethod("getInventory").invoke(soldier);
+        } catch (ReflectiveOperationException e) {
+            return null; // not a soldier with a pack
         }
     }
 
@@ -48,6 +101,11 @@ public final class CoinTrades {
         int first = emeralds(offer.getBaseCostA()), second = emeralds(offer.getCostB()), paid = emeralds(offer.getResult());
         if (first + second + paid == 0) return null;
         CompoundTag tag = offer.createTag(); // keeps uses, demand, experience and everything else
+        Limit limit = paid > 0 ? LIMITS.get(ForgeRegistries.ITEMS.getKey(offer.getBaseCostA().getItem()).toString()) : null;
+        if (limit != null) {
+            paid = Math.min(paid, limit.emeralds());
+            tag.put("buy", offer.getBaseCostA().copyWithCount(Math.max(offer.getBaseCostA().getCount(), limit.items())).save(new CompoundTag()));
+        }
         if (first > 0) {
             Price price = Price.asked(first + second);
             tag.put("buy", save(price));
@@ -72,12 +130,16 @@ public final class CoinTrades {
         return new ItemStack(item(price.coin()), price.count()).save(new CompoundTag());
     }
 
-    private static Item item(String coin) {
+    private static boolean isCoin(ItemStack stack) {
+        return stack.is(item(Price.COPPER)) || stack.is(item(Price.SILVER)) || stack.is(item(Price.GOLD));
+    }
+
+    static Item item(String coin) {
         return ForgeRegistries.ITEMS.getValue(new ResourceLocation(coin));
     }
 
     /** The coins come from KubeJS. Without them trades stay as they are, instead of asking for nothing. */
-    private static boolean coinsExist() {
+    static boolean coinsExist() {
         for (String coin : new String[]{Price.COPPER, Price.SILVER, Price.GOLD}) {
             if (ForgeRegistries.ITEMS.containsKey(new ResourceLocation(coin))) continue;
             if (!warned) LogUtils.getLogger().error("{} doesn't exist, so traders keep using emeralds", coin);
