@@ -155,3 +155,12 @@ server ends itself and logs which threads were left.
 `client/FightersKeepLooks.java`, `FilePackResourcesMixin`. Epic Fight animates zombies, endermen, piglins and 20 or so more creatures itself. Fresh
 Animations' textures for them have no eyes, because its own models add them. The game is told that pack doesn't have the models and textures of
 those creatures, so they stay as Epic Fight shows them and everything else (horses, wolves, cows) gets the new animations. The pack isn't edited.
+
+### Living main menu (1.17.0, draft)
+A campsite at night behind the title screen, with the player's character by the fire. Off by default: `[livingMenu] enabled` in
+`config/vatracolonies-client.toml`. The code is in `menu/`, the scene in `assets/vatracolonies/menu_scene/campsite.json` (building plan from
+MineColonies' own jar, camera, seat, walking path). F3+T reads that file again. The `testKeys` setting adds W, L and J on the title screen.
+- It replaces the vanilla panorama, so a FancyMenu layout with a background of its own hides it, and FancyMenu's buttons and texts sit on top.
+- Blocks are lit once and kept in two buffers, moonlight and firelight; only the fire's strength changes per frame. A joined world frees them.
+- Blocks drawn by code (chests, beds, signs, banners) can't be shown without a world and are left out.
+- `CampLight`, `Camper`, `CamperBody` and `Pose` don't use the game's classes, so poses can be checked outside the game.
