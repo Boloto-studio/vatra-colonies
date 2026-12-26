@@ -4,7 +4,11 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.inventory.MerchantMenu;
@@ -18,6 +22,7 @@ import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 import studio.boloto.vatracolonies.VatraColonies;
 
@@ -49,6 +54,7 @@ public final class CoinTrades {
         if (!(event.getContainer() instanceof MerchantMenu menu)) return;
         if (!coinsExist()) return;
         MerchantOffers offers = menu.getOffers();
+        if (ObfuscationReflectionHelper.getPrivateValue(MerchantMenu.class, menu, "f_40027_") instanceof Villager villager) addSwaps(villager, offers);
         for (int i = 0; i < offers.size(); i++) {
             // Some mods share one offer between traders, so an offer is replaced, never changed
             MerchantOffer inCoins = convert(offers.get(i));
@@ -61,10 +67,28 @@ public final class CoinTrades {
         }
     }
 
-    /** Illagers drop silver instead of emeralds. The loot script does the same for chests. */
+    /**
+     * Every villager with a job also swaps copper and silver, but takes a cut both ways. A money changer has the fair
+     * rate and is the only one who swaps gold. Added when the trader is opened, so old villagers get it too.
+     */
+    private static void addSwaps(Villager villager, MerchantOffers offers) {
+        if (MoneyChanger.isOne(villager) || offers.isEmpty() || offers.stream().anyMatch(o -> isCoin(o.getBaseCostA()) && isCoin(o.getResult()))) return;
+        offers.add(swap(Price.COPPER, Price.VILLAGER_ASKS, Price.SILVER, 1, 8, 0));
+        offers.add(swap(Price.SILVER, 1, Price.COPPER, Price.VILLAGER_GIVES, 8, 0));
+    }
+
+    /** Swapping gives the player no experience, or they could swap back and forth for it. */
+    static MerchantOffer swap(String from, int give, String to, int get, int stock, int villagerXp) {
+        CompoundTag tag = new MerchantOffer(new ItemStack(item(from), give), new ItemStack(item(to), get), stock, villagerXp, 0).createTag();
+        tag.putBoolean("rewardExp", false);
+        return new MerchantOffer(tag);
+    }
+
+    /** Human-like enemies drop silver instead of emeralds. Chests, animals and monsters keep their gems. */
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof AbstractIllager) || !coinsExist()) return;
+        LivingEntity dead = event.getEntity();
+        if (!(dead instanceof Enemy) || !(dead instanceof AbstractIllager || dead.getMobType() == MobType.ILLAGER || dead.getType().is(EntityTypeTags.RAIDERS)) || !coinsExist()) return;
         for (ItemEntity drop : event.getDrops()) {
             int paid = emeralds(drop.getItem());
             if (paid > 0) drop.setItem(new ItemStack(item(Price.SILVER), paid));

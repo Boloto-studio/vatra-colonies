@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -33,7 +34,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A villager job: the only way to swap coins. A villager without a job takes it at a money changer's table.
+ * A villager job with the fair rate for swapping coins, and the only one that swaps gold. A villager without a job takes it
+ * at a money changer's table, which can be crafted and also stands in some village houses ({@link VillageTables}).
  * Gold has a small stock, because one gold ingot makes 5 coins and would otherwise turn into silver without end.
  */
 public final class MoneyChanger {
@@ -65,6 +67,14 @@ public final class MoneyChanger {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, MoneyChanger::trades);
     }
 
+    static boolean isOne(Villager villager) {
+        return villager.getVillagerData().getProfession() == JOB.get();
+    }
+
+    static BlockState table() {
+        return TABLE.get().defaultBlockState();
+    }
+
     private static void trades(VillagerTradesEvent event) {
         if (event.getType() != JOB.get()) return;
         event.getTrades().values().forEach(List::clear); // Create Broken Bad adds its goods to every job
@@ -76,7 +86,7 @@ public final class MoneyChanger {
 
     private static void swap(VillagerTradesEvent event, int level, String from, int give, String to, int get, int stock) {
         event.getTrades().get(level).add((trader, random) -> CoinTrades.coinsExist()
-                ? new MerchantOffer(new ItemStack(CoinTrades.item(from), give), new ItemStack(CoinTrades.item(to), get), stock, 2, 0)
+                ? CoinTrades.swap(from, give, to, get, stock, 2)
                 : null);
     }
 

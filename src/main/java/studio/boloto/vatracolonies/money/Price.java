@@ -4,6 +4,7 @@ package studio.boloto.vatracolonies.money;
 record Price(String coin, int count) {
     static final String COPPER = "kubejs:copper_coin", SILVER = "kubejs:silver_coin", GOLD = "kubejs:gold_coin";
     static final int STEP = 10;         // copper in a silver coin, silver in a gold coin
+    static final int VILLAGER_ASKS = 15, VILLAGER_GIVES = 7; // copper for a silver coin at a villager who isn't a money changer
     static final int GOLD_FROM = 33;    // emeralds; 65 would keep gold out of nearly all trades
     static final int SILVER_XP = 20;    // villagers give 20 or more experience for selling to them from level 3
 
