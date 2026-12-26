@@ -26,7 +26,6 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import studio.boloto.vatracolonies.VatraColonies;
 import yesman.epicfight.api.utils.AttackResult;
 import yesman.epicfight.skill.Skill;
@@ -49,7 +48,7 @@ public final class KozakEvents {
     private static final int MINUTE = 1200;
     private static final UUID LISTENER = UUID.fromString("5b0f0f64-3f3e-4a53-9a37-7f3c5d0f8a21");
     // 3600 experience is about one minute of steady fighting. A whole zombie is worth 600, stronger enemies more.
-    private static final float XP_ENEMY = 600;
+    static final float XP_ENEMY = 600;
     private static final int FULL_KILLS = 40; // kills in one place at full experience per ten minutes, a quarter after that
 
     private static final Map<LivingEntity, Bleeding> BLEEDING = new HashMap<>();
@@ -66,12 +65,12 @@ public final class KozakEvents {
     // ---- hitting -------------------------------------------------------------------------------------------------
 
     /** The player who struck this blow by hand. Arrows, spells, thorns and bleeding don't count. */
-    private static ServerPlayer striker(DamageSource source) {
+    static ServerPlayer striker(DamageSource source) {
         return source.getEntity() instanceof ServerPlayer player && !(player instanceof FakePlayer) && source.getDirectEntity() == player
                 && source.is(DamageTypes.PLAYER_ATTACK) ? player : null;
     }
 
-    private static ItemStack weapon(DamageSource source, ServerPlayer player) {
+    static ItemStack weapon(DamageSource source, ServerPlayer player) {
         if (source instanceof EpicFightDamageSource strike && strike.getHurtItem() != null && !strike.getHurtItem().isEmpty()) return strike.getHurtItem();
         return player.getMainHandItem();
     }
@@ -167,7 +166,7 @@ public final class KozakEvents {
         if (target.canChangeDimensions()) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 9, false, false), player); // not bosses
     }
 
-    private static void later(ServerPlayer player, Runnable task) {
+    static void later(ServerPlayer player, Runnable task) {
         player.server.tell(new TickTask(player.server.getTickCount() + 1, task));
     }
 
@@ -199,12 +198,11 @@ public final class KozakEvents {
                 }
             }
             if (isEnemy(target, player)) {
-                double strength = Math.pow(target.getMaxHealth() / 20, .75);
-                experience(player, XP_ENEMY * strength * dealt / target.getMaxHealth());
+                experience(player, weapon == Weapons.KNIFE ? Skills.PLASTUN : Skills.KOZAK, worth(target, dealt) * (weapon == Weapons.KNIFE ? PlastunEvents.hidden(target, player) : 1));
             }
         }
         if (target instanceof ServerPlayer victim) {
-            if (event.getSource().getEntity() instanceof Mob) experience(victim, Math.min(dealt * 20, 200));
+            if (event.getSource().getEntity() instanceof Mob) experience(victim, Skills.KOZAK, Math.min(dealt * 20, 200));
             float after = victim.getHealth() - event.getAmount(), half = victim.getMaxHealth() / 2;
             if (after > 0 && after < half && victim.getHealth() >= half && Skills.has(victim, kozak("howl"))
                     && Fighter.ready(victim, kozak("howl"), MINUTE)) howl(victim);
@@ -222,7 +220,7 @@ public final class KozakEvents {
         }
     }
 
-    private static boolean isEnemy(LivingEntity target, ServerPlayer player) {
+    static boolean isEnemy(LivingEntity target, ServerPlayer player) {
         return target instanceof Enemy || target instanceof Mob mob && mob.getTarget() == player;
     }
 
@@ -344,9 +342,7 @@ public final class KozakEvents {
     public static void onKill(LivingDeathEvent event) {
         if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() != player) {
             Fighter.of(player).killTick = player.tickCount;
-            if (isEnemy(event.getEntity(), player)) {
-                KILLS.computeIfAbsent(player, p -> new ArrayDeque<>()).addLast(new long[]{player.level().getGameTime(), place(player)});
-            }
+            if (isEnemy(event.getEntity(), player)) countKill(player);
         }
     }
 
@@ -354,8 +350,8 @@ public final class KozakEvents {
     @SubscribeEvent
     public static void onEffect(MobEffectEvent.Added event) {
         MobEffectInstance effect = event.getEffectInstance();
-        if (Skills.has(event.getEntity(), kozak("old_charm")) && effect.getEffect().getCategory() == MobEffectCategory.HARMFUL && !effect.isInfiniteDuration()) {
-            ObfuscationReflectionHelper.setPrivateValue(MobEffectInstance.class, effect, Math.max(1, effect.getDuration() * 3 / 4), "f_19503_");
+        if (Skills.has(event.getEntity(), kozak("old_charm")) && effect.getEffect().getCategory() == MobEffectCategory.HARMFUL) {
+            Fighter.setDuration(effect, .75);
         }
     }
 
@@ -365,12 +361,20 @@ public final class KozakEvents {
         return ((long) (player.blockPosition().getX() / 48) << 32) ^ (player.blockPosition().getZ() / 48 & 0xffffffffL);
     }
 
-    private static void experience(ServerPlayer player, double amount) {
+    static double worth(LivingEntity target, float dealt) {
+        return XP_ENEMY * Math.pow(target.getMaxHealth() / 20, .75) * dealt / target.getMaxHealth();
+    }
+
+    static void countKill(ServerPlayer player) {
+        KILLS.computeIfAbsent(player, p -> new ArrayDeque<>()).addLast(new long[]{player.level().getGameTime(), place(player)});
+    }
+
+    static void experience(ServerPlayer player, net.minecraft.resources.ResourceLocation tree, double amount) {
         long now = player.level().getGameTime(), here = place(player);
         Deque<long[]> kills = KILLS.computeIfAbsent(player, p -> new ArrayDeque<>());
         while (!kills.isEmpty() && now - kills.peekFirst()[0] > 10 * MINUTE) kills.removeFirst();
         boolean farming = kills.stream().filter(k -> k[1] == here).count() >= FULL_KILLS;
-        Skills.addExperience(player, Skills.KOZAK, (int) Math.round(farming ? amount / 4 : amount));
+        Skills.addExperience(player, tree, (int) Math.round(farming ? amount / 4 : amount));
     }
 
     // ---- every few ticks -----------------------------------------------------------------------------------------
@@ -397,7 +401,7 @@ public final class KozakEvents {
         bonus(player, "epicfight:armor_negation", "dent", 10, ADDITION, weapon == Weapons.AXE_AND_MACE);
         boolean night = player.level().dimensionType().hasSkyLight() && player.level().isNight();
         bonus(player, "minecraft:generic.movement_speed", "wolf_blood", .08, MULTIPLY_BASE, night);
-        wolfEyes(player, night && Skills.has(player, kozak("wolf_eyes")));
+        wolfEyes(player, night && Skills.has(player, kozak("wolf_eyes")) || player.isCrouching() && Skills.has(player, Skills.plastun("cat_eyes")));
 
         AbstractHorse horse = player.getVehicle() instanceof AbstractHorse h && h.getControllingPassenger() == player ? h : null;
         if (fight.horse != null && fight.horse != horse) saddle(fight.horse, player, false);
@@ -449,7 +453,8 @@ public final class KozakEvents {
         if (!(player instanceof ServerPlayer)) return amount;
         if (skill.getCategory() == SkillCategories.DODGE) {
             Fighter.of(player).dodgeTick = player.tickCount;
-            if (Skills.has(player, kozak("nimble"))) return amount * .85f;
+            if (Skills.has(player, kozak("nimble"))) amount *= .85f;
+            if (Skills.has(player, Skills.plastun("slippery"))) amount *= .85f;
         } else if (skill.getCategory() == SkillCategories.GUARD && Skills.has(player, kozak("firm_arm"))) {
             return amount * .85f;
         }

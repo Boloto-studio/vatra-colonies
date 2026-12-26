@@ -11,9 +11,12 @@ import yesman.epicfight.world.capabilities.item.WeaponCategory;
 
 import static yesman.epicfight.world.capabilities.item.CapabilityItem.WeaponCategories.*;
 
-/** Which Kozak school a weapon belongs to, from Epic Fight's own weapon types. */
+/** Which Kozak or Plastun school a weapon belongs to, from Epic Fight's own weapon types. */
 public enum Weapons {
-    SABRE, SPEAR, TWO_HANDED, AXE_AND_MACE, OTHER;
+    SABRE, SPEAR, TWO_HANDED, AXE_AND_MACE, KNIFE, OTHER;
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> KNIVES =
+            net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("forge", "tools/knives"));
 
     public static Weapons of(ItemStack stack) {
         if (stack.isEmpty()) return OTHER;
@@ -21,6 +24,7 @@ public enum Weapons {
         WeaponCategory type = item == null ? null : item.getWeaponCategory();
         // Epic Knights calls its war hammers long swords
         String name = String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+        if (type == DAGGER || stack.is(KNIVES)) return KNIFE;
         if (type == AXE || type == LONGSWORD && (name.contains("hammer") || name.contains("mace"))) return AXE_AND_MACE;
         if (type == SWORD || type == TACHI || type == UCHIGATANA) return SABRE;
         if (type == SPEAR_TYPE || type == TRIDENT) return SPEAR;

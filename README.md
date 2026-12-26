@@ -86,3 +86,9 @@ The Kozak tree (`vatra:kozak`) covers sabres, spears, two-handed swords, axes an
 `skills/Weapons.java` sorts weapons by their Epic Fight type, `skills/KozakEvents.java` has the skills, `mixin/epicfight/` changes
 stamina cost, knockback and spear reach. Experience comes from damage to enemies (600 for a zombie-sized one, a quarter after 40 kills in
 one place in ten minutes). Finishing a school gives a title after the name; `/mytitle` switches it. Needs Epic Fight 20.9.7.
+
+### Plastun (1.8.0)
+The Plastun tree (`vatra:plastun`) covers bows, crossbows, tamed animals, knives, poison, stealth and a hidden forest school, all in
+`skills/PlastunEvents.java`. `skills/SkillAttributes.java` has five stats the player's own game must know (drawing, loading, walking while
+loading, sneaking, forest walking). Knife hits, shots and hunting give Plastun experience; shots over 30 blocks and hits from hiding give 25% more.
+`CustomHumanoidMobPatchMixin` also stops a crash in Epic Fight when a Recruits guard has no list of attacks (seen after `/reload` in single-player).

@@ -24,6 +24,12 @@ public final class Skills {
     public static final ResourceLocation HUTSUL = new ResourceLocation("vatra", "hutsul");
     public static final ResourceLocation KOZAK = new ResourceLocation("vatra", "kozak");
 
+    public static final ResourceLocation PLASTUN = new ResourceLocation("vatra", "plastun");
+
+    public static String plastun(String skill) {
+        return "vatra.skill.plastun." + skill;
+    }
+
     public static String kozak(String skill) {
         return "vatra.skill.kozak." + skill;
     }

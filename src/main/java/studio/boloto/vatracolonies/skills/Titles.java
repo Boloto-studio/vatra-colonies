@@ -34,6 +34,9 @@ public final class Titles {
         for (String s : List.of("sabre_master", "master_rider", "shield_master", "spear_master", "sword_master", "bulava_master", "kharakternyk")) {
             ALL.put(Skills.kozak(s), "vatra.title." + s);
         }
+        for (String s : List.of("bow_master", "crossbow_master", "beast_master", "knife_master", "poison_master", "shadow_master", "lisovyk")) {
+            ALL.put(Skills.plastun(s), "vatra.title." + s);
+        }
     }
 
     private Titles() {}
