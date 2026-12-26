@@ -3,5 +3,5 @@
   "conditions": [],
   "tables": "^(?=.*[:/](chests?|village|underground|spire|mage|treasure)/).*(librar|[:/]mage|scriptor)",
   "except": "spawn_bonus|minecolonies:|supply|dispenser",
-  "chance": 0.3
+  "chance": 0.4
 }

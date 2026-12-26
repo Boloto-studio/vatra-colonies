@@ -114,5 +114,5 @@ The Maister tree (`vatra:maister`) is the engineer's. The code is in `skills/Mai
 Books found in chests that give experience in one skill tree, 36,000 (ten minutes of play) each. The code is in `books/`.
 - **Reading:** it counts on the last page, once per player for each book, and is kept after death. Not in creative mode. One copy can serve a whole server.
 - **Texts:** `vatracolonies.book.<id>.<page>` in the language file, six pages each, at most 14 lines of 114 pixels.
-- **Where they are:** `data/vatracolonies/loot_modifiers/books_*.json` match loot table names: libraries 30%, villages 10%, other chests 4%. The player who
+- **Where they are:** `data/vatracolonies/loot_modifiers/books_*.json` match loot table names: libraries 40%, villages 15%, other chests 6%. The player who
   opens the chest gets a book they haven't read, until they've read them all.

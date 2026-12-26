@@ -34,7 +34,7 @@ public final class SkillBooks {
     /** Ten minutes of play: the trees count 3,600 experience a minute. */
     public static final int EXPERIENCE = 36_000;
     public static final int PAGES = 6;
-    private static final int PER_TREE = 3;
+    private static final int PER_TREE = 7;
     private static final String READ = "vatra.books_read";
 
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, VatraColonies.MOD_ID);
