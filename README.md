@@ -61,6 +61,19 @@ top left corner. `text` can also be a translation key. `showScreenHints` in `con
 Every 30 seconds the mod asks Linux to take back memory the game has already freed. Without it, the C library holds on to that memory
 and the game's total can grow by gigabytes while travelling. Runs on clients and servers; does nothing on Windows and macOS.
 
+## Old worlds leave memory after a change of dimension (1.13.0)
+The game makes a new client world for every trip to or from the Nether or the End. Valkyrien Skies, Distant Horizons and Cold Sweat kept
+the old ones, with all their chunks, until the game ran out of memory. `EntitySectionStorageMixin` makes Valkyrien Skies' ship listener
+weak, and `client/OldWorlds` clears what the other two remember of worlds the player has left. Written against Valkyrien Skies
+2.3.0-beta.12, Distant Horizons 3.4.1 and Cold Sweat 2.3.13; if one of the last two changes, the log says it couldn't be cleared.
+
+Ten seconds after a change of dimension the old world's own chunk list and Fabric's copy of it (`fabric_getLoadedChunks`) are emptied too,
+because a few mods still remember one old world and Distant Horizons can hold one until its jobs are done.
+
+Two leaks on the world's side are fixed as well:
+- `LeftAnimals`: Cold Sweat only forgot creatures that died, not those whose area was unloaded. They are now forgotten when they leave the world.
+- `FamilyMixin`: Dynamic Trees added a branch block to its family's list for every tree that grew. Each block is now listed once.
+
 ## New worlds no longer freeze with giant ore veins (1.4.1)
 Large Ore Deposits rereads its vein list when a player joins their own world. If the world was still generating at that moment, it froze.
 The mod now skips that second read (`OreVeinReloadMixin`). Dedicated servers were never affected. A `/reload` still rereads the list.

@@ -38,6 +38,7 @@ public final class Titles {
             ALL.put(Skills.plastun(s), "vatra.title." + s);
         }
         for (String s : SkillAttributes.SCHOOLS) ALL.put(Skills.molfar(s + "_molfar"), "vatra.title." + s + "_molfar");
+        ALL.put("vatra.quest.big_game_hunter", "vatra.title.big_game_hunter"); // given by the quest "The Big Hunt"
     }
 
     private Titles() {}
