@@ -80,3 +80,9 @@ Vatra's skill trees are data files for Pufferfish's Skills, in the pack. Skills 
 Now there: Double Wood, Seed Pouch (only Dynamic Trees), Good Harvest, Coal Sack, Green Thumb, Patient Angler, Tools for Life and
 Child of the Carpathians. The mod also gives the Hutsul tree (`vatra:hutsul`) experience for felled trees by their size, ores (not with
 Silk Touch, less after 40 in ten minutes), ripe crops and fish. Needs Dynamic Trees; Pufferfish's Skills is optional.
+
+### Kozak (1.7.0)
+The Kozak tree (`vatra:kozak`) covers sabres, spears, two-handed swords, axes and maces, shields, riding and a hidden school.
+`skills/Weapons.java` sorts weapons by their Epic Fight type, `skills/KozakEvents.java` has the skills, `mixin/epicfight/` changes
+stamina cost, knockback and spear reach. Experience comes from damage to enemies (600 for a zombie-sized one, a quarter after 40 kills in
+one place in ten minutes). Finishing a school gives a title after the name; `/mytitle` switches it. Needs Epic Fight 20.9.7.
