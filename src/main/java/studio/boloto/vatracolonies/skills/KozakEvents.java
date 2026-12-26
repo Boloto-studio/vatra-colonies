@@ -1,5 +1,9 @@
 package studio.boloto.vatracolonies.skills;
 
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -64,10 +68,14 @@ public final class KozakEvents {
 
     // ---- hitting -------------------------------------------------------------------------------------------------
 
+    // Epic Knights replaces the hit of an armour-piercing weapon on armour, and of a silver one on the undead, with its own
+    private static final ResourceKey<DamageType> PIERCING = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("magistuarmory", "armor_piercing"));
+    private static final ResourceKey<DamageType> SILVER = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("magistuarmory", "silver"));
+
     /** The player who struck this blow by hand. Arrows, spells, thorns and bleeding don't count. */
     static ServerPlayer striker(DamageSource source) {
         return source.getEntity() instanceof ServerPlayer player && !(player instanceof FakePlayer) && source.getDirectEntity() == player
-                && source.is(DamageTypes.PLAYER_ATTACK) ? player : null;
+                && (source.is(DamageTypes.PLAYER_ATTACK) || source.is(PIERCING) || source.is(SILVER)) ? player : null;
     }
 
     static ItemStack weapon(DamageSource source, ServerPlayer player) {
@@ -119,7 +127,7 @@ public final class KozakEvents {
                 }
             }
             case SPEAR -> {
-                harder += add(player, "sharp_point", .1f) + add(player, "spearman", .1f) + add(player, "spear_master", .25f);
+                harder += add(player, "sharp_point", .2f) + add(player, "spearman", .2f) + add(player, "spear_master", .35f);
                 if (Skills.has(player, kozak("running_start")) && Fighter.within(player, fight.sprintTick, 10)) special *= 1.2f;
                 if (Skills.has(player, kozak("brace")) && charging(target, player)) special *= 1.25f;
                 if (Skills.has(player, kozak("first_strike")) && target.getHealth() >= target.getMaxHealth()) special *= 1.4f;
@@ -127,13 +135,13 @@ public final class KozakEvents {
                 if (Skills.has(player, kozak("pinned"))) pin(player, target, fight);
             }
             case TWO_HANDED -> {
-                harder += add(player, "big_swing", .1f) + add(player, "weight_of_steel", .1f) + add(player, "sword_master", .25f);
+                harder += add(player, "big_swing", .25f) + add(player, "weight_of_steel", .25f) + add(player, "sword_master", .5f);
                 if (Skills.has(player, kozak("crusher")) && targetPatch != null && targetPatch.isStunned()) special *= 1.2f;
                 if (Skills.has(player, kozak("harvest")) && patch != null && !patch.getCurrenltyHurtEntities().isEmpty()
                         && !patch.getCurrenltyHurtEntities().contains(target)) special *= 1.3f;
             }
             case AXE_AND_MACE -> {
-                harder += add(player, "heavy_head", .1f) + add(player, "woodcutters_swing", .1f) + add(player, "bulava_master", .25f);
+                harder += add(player, "heavy_head", .25f) + add(player, "woodcutters_swing", .25f) + add(player, "bulava_master", .5f);
                 if (Skills.has(player, kozak("berserker")) && player.getHealth() < player.getMaxHealth() / 2) special *= 1.25f;
             }
             default -> {}

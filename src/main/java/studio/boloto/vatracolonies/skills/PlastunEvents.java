@@ -158,7 +158,7 @@ public final class PlastunEvents {
             boolean crossbow = shot.getBoolean("crossbow");
             double far = target.position().distanceTo(new Vec3(shot.getDouble("x"), shot.getDouble("y"), shot.getDouble("z")));
             if (crossbow) {
-                harder += add(player, "heavy_bolt", .1f) + add(player, "crossbowman", .1f) + add(player, "crossbow_master", .25f);
+                harder += add(player, "heavy_bolt", .25f) + add(player, "crossbowman", .25f) + add(player, "crossbow_master", .5f);
                 if (far < 8) special *= 1 + add(player, "point_blank", .25f);
                 fight.crossbowTick = player.tickCount;
             } else {
@@ -172,7 +172,7 @@ public final class PlastunEvents {
             }
         }
         if (knife) {
-            harder += add(player, "sharp_knife", .1f) + add(player, "knife_fighter", .1f) + add(player, "knife_master", .25f);
+            harder += add(player, "sharp_knife", .1f) + add(player, "knife_fighter", .1f) + add(player, "knife_master", .15f);
             if (offHand) special *= 1 + add(player, "other_hand", .15f);
             Vec3 toPlayer = player.position().subtract(target.position()).multiply(1, 0, 1).normalize();
             if (Vec3.directionFromRotation(0, target.yBodyRot).dot(toPlayer) < -.4) special *= 1 + add(player, "back_stab", .4f);
@@ -181,7 +181,7 @@ public final class PlastunEvents {
                 fight.knifeTick = player.tickCount;
             }
         }
-        if (poisoned(target)) special *= 1 + add(player, "weakened", .25f) + add(player, "poison_master", .25f);
+        if (poisoned(target)) special *= 1 + add(player, "weakened", .1f) + add(player, "poison_master", .15f);
         if (unaware(target, player)) {
             if (Skills.has(player, plastun("shadow_master"))) special *= 2.5f;
             else special *= 1 + add(player, "ambush", .5f);
@@ -472,7 +472,7 @@ public final class PlastunEvents {
             boolean knife = Weapons.of(player.getMainHandItem()) == Weapons.KNIFE;
             int row = Fighter.within(player, fight.knifeTick, 60) ? fight.knifeHits : 0;
             bonus(player, "minecraft:generic.attack_speed", "quick_hand", .05, MULTIPLY_BASE, knife);
-            bonus(player, "minecraft:generic.attack_speed", "flurry", .05 * row, MULTIPLY_BASE, knife && row > 0);
+            bonus(player, "minecraft:generic.attack_speed", "flurry", .03 * row, MULTIPLY_BASE, knife && row > 0);
             bonus(player, "epicfight:armor_negation", "thin_blade", 10, ADDITION, knife);
         }
         if (player.tickCount % 20 == 0) {

@@ -117,6 +117,22 @@ Books found in chests that give experience in one skill tree, 36,000 (ten minute
 - **Where they are:** `data/vatracolonies/loot_modifiers/books_*.json` match loot table names: libraries 40%, villages 15%, other chests 6%. The player who
   opens the chest gets a book they haven't read, until they've read them all.
 
+### Balance (1.12.0)
+Damage per second against one standing target, measured in the game: no skills and iron, one finished school and diamond, whole tree and netherite.
+
+| | Start | One school | Whole tree | Whole tree, 15 armour |
+|---|---|---|---|---|
+| Sabre | 10 | 36 | 51 | 44 |
+| Spear | 9 | 31 | 46 | 41 |
+| Two-handed sword | 10 | 31 | 42 | 38 |
+| Axe / mace | 9 | 30-33 | 43 | 40 |
+| Knife | 12 | 34 | 67 | 62 |
+| Bow | 8 | 29 | 60 | 52 |
+| Crossbow | 6 | 29 | 55 | 50 |
+
+Spells over 30 seconds: 16-22 with one school (up to 31 in the first 10 seconds) and 35-67 with the whole tree. Holy does 3 and 9, because it heals.
+Epic Knights' armour-piercing and silver weapons use their own damage types, which `KozakEvents.striker` has to accept, or no skill works with them.
+
 ### Clean server shutdown (1.12.0)
 `server/CleanShutdown.java`. Custom NPCs, Recruits and Distant Horizons leave threads running, so a dedicated server stayed open after
 "stop" once a player had joined. The first two are closed by name. If anything is still running 10 seconds after the world is saved, the
