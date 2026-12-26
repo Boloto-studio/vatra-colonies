@@ -70,6 +70,7 @@ dependencies {
     compileOnly fg.deobf("blank:dynamictrees:1.4.1")
     compileOnly fg.deobf("blank:puffish_skills:0.15.1")
     compileOnly fg.deobf("blank:epicfight:20.9.7")
+    compileOnly fg.deobf("blank:irons_spellbooks:3.4.0.7")
 }
 
 tasks.named('processResources', ProcessResources).configure {

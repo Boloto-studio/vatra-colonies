@@ -92,3 +92,10 @@ The Plastun tree (`vatra:plastun`) covers bows, crossbows, tamed animals, knives
 `skills/PlastunEvents.java`. `skills/SkillAttributes.java` has five stats the player's own game must know (drawing, loading, walking while
 loading, sneaking, forest walking). Knife hits, shots and hunting give Plastun experience; shots over 30 blocks and hits from hiding give 25% more.
 `CustomHumanoidMobPatchMixin` also stops a crash in Epic Fight when a Recruits guard has no list of attacks (seen after `/reload` in single-player).
+
+### Molfar (1.9.0)
+The Molfar tree (`vatra:molfar`) covers general magic and all nine schools of Iron's Spellbooks. The code is in `skills/MolfarEvents.java`, and
+`mixin/spells/` changes mana cost, casting time and the mana check. Mana discounts and extra spell levels are stats (`vatracolonies:fire_cost`,
+`fire_level` and so on), because the player's own game shows them. Experience comes from spell damage to enemies, summoned creatures (75%), healing,
+and a little from casting. An enemy frozen by Frozen Solid can't be frozen again for 6 seconds. Blood Price takes half a heart per 10 missing mana.
+Needs Iron's Spellbooks 3.4.0.7.

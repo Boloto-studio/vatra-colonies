@@ -34,3 +34,5 @@ get puffish_skills-0.15.1.jar 67ec6eacc220ad051de6e3a378e6a4cc966e407ff7d0fcaf98
     https://cdn.modrinth.com/data/hqQqvaa4/versions/Ml2BrXHx/puffish_skills-0.15.1-1.20-forge.jar
 get epicfight-20.9.7.jar e9ae9a84d5b7072fc3109073cfde0ed630e445f665de72953777fa62d3d875bc \
     https://cdn.modrinth.com/data/vu3NZ5Ma/versions/s6BQ9MWw/epicfight-forge-20.9.7-1.20.1.jar
+get irons_spellbooks-3.4.0.7.jar 4a3ab36c02a128761f585e4719d6364a3aa3a10ffd6c8357b597c1aa52ace9d8 \
+    https://cdn.modrinth.com/data/s4OWxYQQ/versions/84HmrYr3/irons_spellbooks-1.20.1-3.4.0.7.jar

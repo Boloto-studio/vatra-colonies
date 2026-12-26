@@ -16,6 +16,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import studio.boloto.vatracolonies.VatraColonies;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 /**
  * Skills the player's own game has to know about, because it decides how the player moves and when a bow is drawn. The
  * game sends attributes to the client by itself, so these skills are attributes and not tags. 1 is normal.
@@ -23,9 +27,22 @@ import studio.boloto.vatracolonies.VatraColonies;
 public final class SkillAttributes {
     private static final DeferredRegister<Attribute> ALL = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, VatraColonies.MOD_ID);
     public static final RegistryObject<Attribute> BOW_DRAW = add("bow_draw"), CROSSBOW_LOAD = add("crossbow_load"),
-            LOADING_WALK = add("loading_walk"), SNEAK_SPEED = add("sneak_speed"), FOREST_WALK = add("forest_walk");
+            LOADING_WALK = add("loading_walk"), SNEAK_SPEED = add("sneak_speed"), FOREST_WALK = add("forest_walk"),
+            SNOW_WALK = add("snow_walk"), BAREFOOT = add("barefoot"), TELEPORT_COST = add("teleport_cost"), QUICK_SPARK = add("quick_spark"), BLOOD_PRICE = add("blood_price");
+    public static final List<String> SCHOOLS = List.of("fire", "lightning", "ice", "holy", "nature", "evocation", "ender", "blood", "eldritch");
+    /** Mana cost and extra levels for each magic school. The player's own game shows both and checks the mana for a staff. */
+    public static final Map<String, RegistryObject<Attribute>> SPELL_COST = each("_cost"), SPELL_LEVEL = each("_level");
 
     private SkillAttributes() {}
+
+    private static Map<String, RegistryObject<Attribute>> each(String end) {
+        return SCHOOLS.stream().collect(Collectors.toUnmodifiableMap(s -> s, s -> add(s + end)));
+    }
+
+    /** 1 without the skill, or for something we don't know. */
+    public static float value(Player player, RegistryObject<Attribute> attribute) {
+        return attribute == null ? 1 : (float) extra(player, attribute) + 1;
+    }
 
     private static RegistryObject<Attribute> add(String name) {
         return ALL.register(name, () -> new RangedAttribute("attribute.name.vatracolonies." + name, 1, 0, 10).setSyncable(true));

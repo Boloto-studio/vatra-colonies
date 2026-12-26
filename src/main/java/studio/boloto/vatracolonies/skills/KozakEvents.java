@@ -401,7 +401,7 @@ public final class KozakEvents {
         bonus(player, "epicfight:armor_negation", "dent", 10, ADDITION, weapon == Weapons.AXE_AND_MACE);
         boolean night = player.level().dimensionType().hasSkyLight() && player.level().isNight();
         bonus(player, "minecraft:generic.movement_speed", "wolf_blood", .08, MULTIPLY_BASE, night);
-        wolfEyes(player, night && Skills.has(player, kozak("wolf_eyes")) || player.isCrouching() && Skills.has(player, Skills.plastun("cat_eyes")));
+        wolfEyes(player, night && Skills.has(player, kozak("wolf_eyes")) || player.isCrouching() && Skills.has(player, Skills.plastun("cat_eyes")) || MolfarEvents.darkEyes(player));
 
         AbstractHorse horse = player.getVehicle() instanceof AbstractHorse h && h.getControllingPassenger() == player ? h : null;
         if (fight.horse != null && fight.horse != horse) saddle(fight.horse, player, false);

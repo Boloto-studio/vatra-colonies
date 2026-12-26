@@ -37,6 +37,7 @@ public final class Titles {
         for (String s : List.of("bow_master", "crossbow_master", "beast_master", "knife_master", "poison_master", "shadow_master", "lisovyk")) {
             ALL.put(Skills.plastun(s), "vatra.title." + s);
         }
+        for (String s : SkillAttributes.SCHOOLS) ALL.put(Skills.molfar(s + "_molfar"), "vatra.title." + s + "_molfar");
     }
 
     private Titles() {}
