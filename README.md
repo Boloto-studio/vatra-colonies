@@ -116,3 +116,8 @@ Books found in chests that give experience in one skill tree, 36,000 (ten minute
 - **Texts:** `vatracolonies.book.<id>.<page>` in the language file, six pages each, at most 14 lines of 114 pixels.
 - **Where they are:** `data/vatracolonies/loot_modifiers/books_*.json` match loot table names: libraries 40%, villages 15%, other chests 6%. The player who
   opens the chest gets a book they haven't read, until they've read them all.
+
+### Clean server shutdown (1.12.0)
+`server/CleanShutdown.java`. Custom NPCs, Recruits and Distant Horizons leave threads running, so a dedicated server stayed open after
+"stop" once a player had joined. The first two are closed by name. If anything is still running 10 seconds after the world is saved, the
+server ends itself and logs which threads were left.
