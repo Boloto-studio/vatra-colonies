@@ -69,6 +69,7 @@ dependencies {
     compileOnly fg.deobf("blank:glitchcore:1")
     compileOnly fg.deobf("blank:dynamictrees:1.4.1")
     compileOnly fg.deobf("blank:puffish_skills:0.15.1")
+    compileOnly fg.deobf("blank:epicfight:20.9.7")
 }
 
 tasks.named('processResources', ProcessResources).configure {

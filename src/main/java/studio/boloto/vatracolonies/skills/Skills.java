@@ -22,6 +22,11 @@ public final class Skills {
     public static final String CHILD_OF_THE_CARPATHIANS = "vatra.skill.child_of_the_carpathians";
 
     public static final ResourceLocation HUTSUL = new ResourceLocation("vatra", "hutsul");
+    public static final ResourceLocation KOZAK = new ResourceLocation("vatra", "kozak");
+
+    public static String kozak(String skill) {
+        return "vatra.skill.kozak." + skill;
+    }
 
     private Skills() {}
 

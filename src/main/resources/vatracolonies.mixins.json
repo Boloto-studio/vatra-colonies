@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "studio.boloto.vatracolonies.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["BranchBlockMixin", "EntityAIWorkFarmerMixin", "EventManagerMixin", "FarmFieldMixin", "FarmerFieldsModuleMixin", "ItemStackMixin", "OreVeinReloadMixin", "SuppliesHandlerMixin"],
+  "mixins": ["BranchBlockMixin", "EntityAIWorkFarmerMixin", "EventManagerMixin", "FarmFieldMixin", "FarmerFieldsModuleMixin", "ItemStackMixin", "OreVeinReloadMixin", "SuppliesHandlerMixin", "epicfight.AttackPhaseMixin", "epicfight.HurtableEntityPatchMixin", "epicfight.PlayerPatchMixin"],
   "injectors": { "defaultRequire": 1 }
 }
