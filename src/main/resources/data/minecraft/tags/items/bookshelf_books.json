@@ -2,9 +2,19 @@
   "replace": false,
   "values": [
     "vatracolonies:kozak_book_1",
+    "vatracolonies:kozak_book_2",
+    "vatracolonies:kozak_book_3",
     "vatracolonies:plastun_book_1",
+    "vatracolonies:plastun_book_2",
+    "vatracolonies:plastun_book_3",
     "vatracolonies:molfar_book_1",
+    "vatracolonies:molfar_book_2",
+    "vatracolonies:molfar_book_3",
     "vatracolonies:hutsul_book_1",
-    "vatracolonies:maister_book_1"
+    "vatracolonies:hutsul_book_2",
+    "vatracolonies:hutsul_book_3",
+    "vatracolonies:maister_book_1",
+    "vatracolonies:maister_book_2",
+    "vatracolonies:maister_book_3"
   ]
 }

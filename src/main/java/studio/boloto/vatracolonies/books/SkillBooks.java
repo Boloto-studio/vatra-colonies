@@ -34,6 +34,7 @@ public final class SkillBooks {
     /** Ten minutes of play: the trees count 3,600 experience a minute. */
     public static final int EXPERIENCE = 36_000;
     public static final int PAGES = 6;
+    private static final int PER_TREE = 3;
     private static final String READ = "vatra.books_read";
 
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, VatraColonies.MOD_ID);
@@ -41,7 +42,7 @@ public final class SkillBooks {
 
     static {
         for (ResourceLocation tree : List.of(Skills.KOZAK, Skills.PLASTUN, Skills.MOLFAR, Skills.HUTSUL, Skills.MAISTER)) {
-            for (int i = 1; i <= 1; i++) {
+            for (int i = 1; i <= PER_TREE; i++) {
                 String id = tree.getPath() + "_book_" + i;
                 ALL.put(id, ITEMS.register(id, () -> new SkillBookItem(id, tree)));
             }
