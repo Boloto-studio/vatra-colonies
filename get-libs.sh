@@ -36,3 +36,5 @@ get epicfight-20.9.7.jar e9ae9a84d5b7072fc3109073cfde0ed630e445f665de72953777fa6
     https://cdn.modrinth.com/data/vu3NZ5Ma/versions/s6BQ9MWw/epicfight-forge-20.9.7-1.20.1.jar
 get irons_spellbooks-3.4.0.7.jar 4a3ab36c02a128761f585e4719d6364a3aa3a10ffd6c8357b597c1aa52ace9d8 \
     https://cdn.modrinth.com/data/s4OWxYQQ/versions/84HmrYr3/irons_spellbooks-1.20.1-3.4.0.7.jar
+get create-6.0.8.jar 6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0 \
+    https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar

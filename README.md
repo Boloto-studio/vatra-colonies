@@ -99,3 +99,13 @@ The Molfar tree (`vatra:molfar`) covers general magic and all nine schools of Ir
 `fire_level` and so on), because the player's own game shows them. Experience comes from spell damage to enemies, summoned creatures (75%), healing,
 and a little from casting. An enemy frozen by Frozen Solid can't be frozen again for 6 seconds. Blood Price takes half a heart per 10 missing mana.
 Needs Iron's Spellbooks 3.4.0.7.
+
+### Maister (1.10.0)
+The Maister tree (`vatra:maister`) is the engineer's. The code is in `skills/MaisterEvents.java`.
+- **Locked recipes:** an item in the tag `vatra:maister/<skill>` can only be crafted by a player with that skill. The pack fills the tags. The check
+  sits in the game's own result slot (`mixin/ResultContainerMixin`), so it covers crafting tables and the inventory. Create's crafters, mixers and
+  presses can never make locked items, and a player can only teach citizens what they can make.
+- **Engineer's plans:** machines made in Mechanical Crafters have no player to check, so their recipes use up a plan, and the plan is what's locked.
+- **Better gear:** enchantments from skills are put on while the item is in the result slot, so the player sees them first. Golden Hands gives at most
+  level 3 and stays the same until one of that item is really crafted. A grindstone gives no experience for these items.
+- **Experience:** machine parts and metal gear by number of ingredients, ingots taken from furnaces, and anvil repairs. Repeating the same item gives a quarter.

@@ -28,6 +28,12 @@ public final class Skills {
 
     public static final ResourceLocation MOLFAR = new ResourceLocation("vatra", "molfar");
 
+    public static final ResourceLocation MAISTER = new ResourceLocation("vatra", "maister");
+
+    public static String maister(String skill) {
+        return "vatra.skill.maister." + skill;
+    }
+
     public static String molfar(String skill) {
         return "vatra.skill.molfar." + skill;
     }

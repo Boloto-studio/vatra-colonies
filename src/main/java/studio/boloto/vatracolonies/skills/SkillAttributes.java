@@ -28,7 +28,7 @@ public final class SkillAttributes {
     private static final DeferredRegister<Attribute> ALL = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, VatraColonies.MOD_ID);
     public static final RegistryObject<Attribute> BOW_DRAW = add("bow_draw"), CROSSBOW_LOAD = add("crossbow_load"),
             LOADING_WALK = add("loading_walk"), SNEAK_SPEED = add("sneak_speed"), FOREST_WALK = add("forest_walk"),
-            SNOW_WALK = add("snow_walk"), BAREFOOT = add("barefoot"), TELEPORT_COST = add("teleport_cost"), QUICK_SPARK = add("quick_spark"), BLOOD_PRICE = add("blood_price");
+            SNOW_WALK = add("snow_walk"), BAREFOOT = add("barefoot"), TELEPORT_COST = add("teleport_cost"), QUICK_SPARK = add("quick_spark"), BLOOD_PRICE = add("blood_price"), TRAINED_EYE = add("trained_eye");
     public static final List<String> SCHOOLS = List.of("fire", "lightning", "ice", "holy", "nature", "evocation", "ender", "blood", "eldritch");
     /** Mana cost and extra levels for each magic school. The player's own game shows both and checks the mana for a staff. */
     public static final Map<String, RegistryObject<Attribute>> SPELL_COST = each("_cost"), SPELL_LEVEL = each("_level");
