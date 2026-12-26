@@ -150,3 +150,8 @@ Epic Knights' armour-piercing and silver weapons use their own damage types, whi
 `server/CleanShutdown.java`. Custom NPCs, Recruits and Distant Horizons leave threads running, so a dedicated server stayed open after
 "stop" once a player had joined. The first two are closed by name. If anything is still running 10 seconds after the world is saved, the
 server ends itself and logs which threads were left.
+
+### Fresh Animations next to Epic Fight (1.14.0)
+`client/FightersKeepLooks.java`, `FilePackResourcesMixin`. Epic Fight animates zombies, endermen, piglins and 20 or so more creatures itself. Fresh
+Animations' textures for them have no eyes, because its own models add them. The game is told that pack doesn't have the models and textures of
+those creatures, so they stay as Epic Fight shows them and everything else (horses, wolves, cows) gets the new animations. The pack isn't edited.
