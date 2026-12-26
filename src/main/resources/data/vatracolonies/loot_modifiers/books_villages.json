@@ -1,0 +1,7 @@
+{
+  "type": "vatracolonies:books",
+  "conditions": [],
+  "tables": "[:/]village/",
+  "except": "spawn_bonus|minecolonies:|supply|dispenser|librar|[:/]mage|scriptor",
+  "chance": 0.1
+}

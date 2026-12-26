@@ -1,1 +1,9 @@
-{"replace": false, "entries": ["vatracolonies:skills"]}
+{
+  "replace": false,
+  "entries": [
+    "vatracolonies:skills",
+    "vatracolonies:books_libraries",
+    "vatracolonies:books_villages",
+    "vatracolonies:books_chests"
+  ]
+}

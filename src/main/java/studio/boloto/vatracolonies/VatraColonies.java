@@ -8,6 +8,8 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import studio.boloto.vatracolonies.books.BookLootModifier;
+import studio.boloto.vatracolonies.books.SkillBooks;
 import studio.boloto.vatracolonies.hints.HintConfig;
 import studio.boloto.vatracolonies.skills.HarvestModifier;
 import studio.boloto.vatracolonies.skills.SkillAttributes;
@@ -25,6 +27,8 @@ public class VatraColonies {
         Network.register();
         WarehouseManager.register(FMLJavaModLoadingContext.get().getModEventBus());
         SkillAttributes.register(FMLJavaModLoadingContext.get().getModEventBus());
+        SkillBooks.register(FMLJavaModLoadingContext.get().getModEventBus());
+        LOOT.register("books", () -> BookLootModifier.CODEC);
         LOOT.register("skills", () -> HarvestModifier.CODEC);
         LOOT.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, HintConfig.SPEC);

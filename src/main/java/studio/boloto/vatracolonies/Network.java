@@ -13,22 +13,32 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import sereneseasons.api.season.Season;
+import studio.boloto.vatracolonies.books.SkillBooks;
+import studio.boloto.vatracolonies.client.SkillBookScreen;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Messages the field menu sends to the server. The server checks everything again. */
+/** Messages between client and server, from the field menu and skill books. The server checks everything again. */
 public final class Network {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VatraColonies.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public record SetSeasonSeed(int colony, BlockPos field, Season season, ItemStack seed) {}
 
     public record SetClearing(int colony, BlockPos field, boolean clear) {}
+
+    /** The player reached the last page of a skill book. */
+    public record BookFinished(String book) {}
+
+    /** To the client: every book the player has read, and the one just finished ("" if none). */
+    public record BooksRead(List<String> read, String learned) {}
 
     private Network() {}
 
@@ -42,6 +52,25 @@ public final class Network {
                 buf -> new SetClearing(buf.readVarInt(), buf.readBlockPos(), buf.readBoolean()),
                 (m, ctx) -> onServer(ctx, m.colony(), m.field(), plan -> plan.setClearOutOfSeason(m.clear())),
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(2, BookFinished.class, (m, buf) -> buf.writeUtf(m.book(), 64), buf -> new BookFinished(buf.readUtf(64)),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        if (ctx.get().getSender() != null) SkillBooks.finish(ctx.get().getSender(), m.book());
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(3, BooksRead.class, (m, buf) -> {
+                    buf.writeCollection(m.read(), FriendlyByteBuf::writeUtf);
+                    buf.writeUtf(m.learned());
+                }, buf -> new BooksRead(buf.readList(FriendlyByteBuf::readUtf), buf.readUtf()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> SkillBookScreen.onRead(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendTo(ServerPlayer player, Object message) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
     }
 
     public static void sendToServer(Object message) {
