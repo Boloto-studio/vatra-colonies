@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "studio.boloto.vatracolonies.mixin.client",
   "compatibilityLevel": "JAVA_17",
-  "client": ["ConnectScreenMixin", "CreateWorldScreenMixin", "EntitySectionStorageMixin", "FarmerFieldsModuleViewMixin", "FilePackResourcesMixin", "GuiGraphicsMixin", "PanoramaRendererMixin", "ScreenMixin", "WindowFieldMixin", "WindowSwitchPackMixin", "WorldListEntryMixin", "WorldOpenFlowsMixin"],
+  "client": ["ConnectScreenMixin", "CreateWorldScreenMixin", "EntitySectionStorageMixin", "FarmerFieldsModuleViewMixin", "FilePackResourcesMixin", "GuiGraphicsMixin", "PanoramaRendererMixin", "PlayerInfoMixin", "ScreenMixin", "WindowFieldMixin", "WindowSwitchPackMixin", "WorldListEntryMixin", "WorldOpenFlowsMixin"],
   "injectors": { "defaultRequire": 1 }
 }

@@ -15,6 +15,8 @@ final class Camper {
     /** From the knee to the thing, and from there to where it is used. */
     private static final float REACH = 0.9f, LIFT = 1.6f;
     private static final float RISE = 1.25f, LOOK_END = 8.1f;
+    /** While looking at itself: it has turned to the viewer, and it has seen everything and is about to turn back. */
+    private static final float FACING = RISE + 0.6f, LOOKED = LOOK_END - RISE - 0.6f;
     /** Putting a thing back when something interrupts. */
     private static final float PUT_BACK = 1.1f;
     /** The hips are this much above the seat: half a thigh. */
@@ -26,6 +28,8 @@ final class Camper {
     private final float[][] path;
     private Act act = Act.SIT;
     private float since;
+    /** Something else was put on it while it was looking, so it looks once more. */
+    private boolean again;
     private Pose last;
     /** Where the things are, from the camper's feet: x to its left, z ahead. They move on their own paths and the hands go with them. */
     final Thing stick = new Thing(new Vector3f(-0.52f, 0.62f, 0.27f), new Vector3f(-0.12f, -1, 0.22f), new Vector3f(1, 0, 0.1f));
@@ -123,6 +127,13 @@ final class Camper {
         }
         act = next;
         since = now + wait;
+        again = false;
+    }
+
+    /** Gets up to look at itself. Already on its feet, it goes on and then starts over, without sitting down in between. */
+    void lookAtSelf(float now) {
+        if (act == Act.LOOK_AT_SELF) again = now - since > FACING;
+        else if (act == Act.SIT) start(Act.LOOK_AT_SELF, now);
     }
 
     /** Seconds since the current act began. Below 0 while something is still being put back. */
@@ -132,8 +143,15 @@ final class Camper {
 
     Pose update(float now) {
         float t = now - since;
+        if (act == Act.LOOK_AT_SELF && again && lastNow - since < LOOKED && t >= LOOKED) {
+            again = false;
+            since = now - FACING;
+            t = FACING;
+        }
         if (act == Act.LOOK_AT_SELF && t > LOOK_END) {
+            boolean more = again;
             start(Act.SIT, now);
+            if (more) start(Act.LOOK_AT_SELF, now);
             t = 0;
         }
         stirring = 0;

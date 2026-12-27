@@ -173,3 +173,11 @@ MineColonies' own jar, camera, seat, walking path). F3+T reads that file again. 
 - Blocks are lit once and kept in two buffers, moonlight and firelight; only the fire's strength changes per frame. A joined world frees them.
 - Blocks drawn by code (chests, beds, signs, banners) can't be shown without a world and are left out.
 - `CampLight`, `Camper`, `CamperBody` and `Pose` don't use the game's classes, so poses can be checked outside the game.
+
+**Changing the skin.** `SkinScreen` is opened by a FancyMenu button (action "open screen", value `studio.boloto.vatracolonies.menu.SkinScreen`), so keep
+its name and its constructor without parameters. A picture is dropped in, chosen in a file window or picked from the `skins/` folder in the game folder; the camper tries it on.
+- `SkinPicture` checks and converts (64x64, or old 64x32), and every picture is written anew before it is saved or sent.
+- Only "Yes" on the second step sends anything. `SkinUpload` sends the skin and the player's session token to one fixed Minecraft address. **Never log an
+  exception from it:** Java's messages can quote the token.
+- `[livingMenu] skinUploadTest = true` sends nothing and pretends that it worked. It also works without a Minecraft account.
+- After a change, `PlayerInfoMixin` shows the new skin on the player in worlds until the game restarts.
