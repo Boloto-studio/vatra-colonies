@@ -186,3 +186,7 @@ its name and its constructor without parameters. A picture is dropped in, chosen
 Package `report`. `ReportScreen` is the "Report a bug" form, `CrashScreen` appears on the main menu after a crash. `LogCleaner` removes names, addresses, chat and
 sign-in tokens from logs before anything is sent. The picture is sent as it is. Address: `[bugReports] address` in `vatracolonies-client.toml`; empty means reports are
 only saved in `vatra-reports/`. Nothing is sent unless the player presses Send.
+
+## Vatra's own music (1.22.0)
+Reactive Music plays either its built-in songs or a custom list, never both. The pack's list is `resourcepacks/VatraMusic/ReactiveMusic.yaml`
+with its songs in `music/`. `SongLoaderMixin` takes any song missing from that folder out of Reactive Music itself.
