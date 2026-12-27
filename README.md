@@ -130,6 +130,15 @@ Books found in chests that give experience in one skill tree, 36,000 (ten minute
 - **Where they are:** `data/vatracolonies/loot_modifiers/books_*.json` match loot table names: libraries 40%, villages 15%, other chests 6%. The player who
   opens the chest gets a book they haven't read, until they've read them all.
 
+### Jewellery
+Six rings and six necklaces with a small bonus while worn in a Curios slot (the pack gives players 2 ring slots and 1 necklace slot). The code is in
+`jewellery/`: `Jewellery.java` is the table of pieces and bonuses, `WornPiece.java` is what Curios asks about them.
+- **Bonuses** are attributes of other mods, looked up by name. One that doesn't exist is skipped, and without Curios the pieces are ordinary items.
+- **Wearing:** only one of the same piece at a time, and only in its own slot, not in Curios' general slot.
+- **Tooltip:** Curios lists the attributes by itself. Where that is unclear or wrong ("+0.5 Knockback Resistance" for 5%), our own text
+  `vatracolonies.jewellery.<id>.<n>` replaces it.
+- **Recipes and chests** are in the pack: `kubejs/server_scripts/jewellery.js`.
+
 ### Balance (1.12.0)
 Damage per second against one standing target, measured in the game: no skills and iron, one finished school and diamond, whole tree and netherite.
 

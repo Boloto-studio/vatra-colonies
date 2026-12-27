@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "vatracolonies:lapis_ring",
+    "vatracolonies:amethyst_ring",
+    "vatracolonies:emerald_ring",
+    "vatracolonies:sapphire_ring",
+    "vatracolonies:rose_quartz_ring",
+    "vatracolonies:diamond_ring"
+  ]
+}
