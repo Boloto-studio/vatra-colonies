@@ -7,11 +7,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
-/** The player's own skin, loaded the way the game loads it for players in a world. The default one until then, or when offline. */
-final class CamperSkin {
-    private static ResourceLocation own;
-    private static boolean ownSlim, asked;
+/**
+ * What the character wears: a skin being tried on, else the one the player changed to since the game started, else the account's own, loaded
+ * the way the game loads it for players in a world. The default one until that is there, or when offline.
+ */
+public final class CamperSkin {
+    private record Worn(ResourceLocation texture, boolean slim) {}
+
+    @Nullable
+    private static Worn own, changed, tried;
+    private static boolean asked;
 
     private CamperSkin() {}
 
@@ -22,24 +29,53 @@ final class CamperSkin {
         if (profile.getId() == null) return;
         // runs in the background and answers on the game's own thread, once the picture is there; offline it never answers
         Minecraft.getInstance().getSkinManager().registerSkins(profile, (type, location, texture) -> {
-            if (type == MinecraftProfileTexture.Type.SKIN) set(location, "slim".equals(texture.getMetadata("model")));
+            if (type == MinecraftProfileTexture.Type.SKIN) own = new Worn(location, "slim".equals(texture.getMetadata("model")));
         }, false);
     }
 
-    /** @return true if the character wore another skin of the player's before */
-    static boolean set(ResourceLocation skin, boolean slim) {
-        boolean changed = own != null && !own.equals(skin);
-        own = skin;
-        ownSlim = slim;
-        return changed;
+    /** Only on the camper, until {@link #takeOff}. The texture must be registered already. */
+    static void tryOn(ResourceLocation skin, boolean slim) {
+        tried = new Worn(skin, slim);
+    }
+
+    static void takeOff() {
+        tried = null;
+    }
+
+    /** The player's skin really is this one now. */
+    static void change(ResourceLocation skin, boolean slim) {
+        changed = new Worn(skin, slim);
     }
 
     static ResourceLocation texture() {
-        return own != null ? own : DefaultPlayerSkin.getDefaultSkin(id());
+        Worn worn = worn();
+        return worn != null ? worn.texture : DefaultPlayerSkin.getDefaultSkin(id());
     }
 
     static boolean slim() {
-        return own != null ? ownSlim : "slim".equals(DefaultPlayerSkin.getSkinModelName(id()));
+        Worn worn = worn();
+        return worn != null ? worn.slim : "slim".equals(DefaultPlayerSkin.getSkinModelName(id()));
+    }
+
+    @Nullable
+    private static Worn worn() {
+        return tried != null ? tried : changed != null ? changed : own;
+    }
+
+    /** For worlds joined after a change: the game would go on showing this player the old skin until a restart. @return null for everyone else */
+    @Nullable
+    public static ResourceLocation changedTexture(GameProfile player) {
+        return isChanged(player) ? changed.texture : null;
+    }
+
+    /** @return "slim", "default" or null if this player's skin wasn't changed */
+    @Nullable
+    public static String changedModel(GameProfile player) {
+        return isChanged(player) ? changed.slim ? "slim" : "default" : null;
+    }
+
+    private static boolean isChanged(GameProfile player) {
+        return changed != null && id().equals(player.getId());
     }
 
     private static UUID id() {

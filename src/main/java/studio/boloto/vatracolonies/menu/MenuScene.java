@@ -148,14 +148,15 @@ public final class MenuScene {
         return current == null ? Float.MAX_VALUE : current.camper.into(current.now());
     }
 
-    /** Hook for a skin changer: puts a skin on the camper, who gets up to look at it. The texture must be registered already. */
-    public static void wearSkin(ResourceLocation skin, boolean slim) {
-        CamperSkin.set(skin, slim);
-        lookAtSelf();
+    /** The camp as it is, for the skin screen. */
+    static boolean drawPlain(GuiGraphics g) {
+        if (Minecraft.getInstance().level != null || !MenuConfig.on(MenuConfig.enabled)) return false;
+        g.flush();
+        return draw(false);
     }
 
     public static void lookAtSelf() {
-        if (current != null && current.camper.act() != Camper.Act.WALK_OFF) current.camper.start(Camper.Act.LOOK_AT_SELF, current.now());
+        if (current != null) current.camper.lookAtSelf(current.now());
     }
 
     /** For tests: "walk", "look" or "join", which plays everything joining does and then returns to the title screen. */
