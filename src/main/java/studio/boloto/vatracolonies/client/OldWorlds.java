@@ -4,7 +4,13 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.entity.EntityLookup;
+import net.minecraft.world.level.entity.EntitySectionStorage;
+import net.minecraft.world.level.entity.EntityTickList;
+import net.minecraft.world.level.entity.TransientEntitySectionManager;
+import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -69,6 +75,40 @@ public final class OldWorlds {
         final AtomicReferenceArray<LevelChunk> chunks = chunksOf(ObfuscationReflectionHelper.getPrivateValue(ClientChunkCache.class, level.getChunkSource(), "f_104410_"));
         for (int i = 0; i < chunks.length(); i++) chunks.set(i, null);
         clearFabric(level);
+        try {
+            dropContents(level);
+        } catch (final RuntimeException e) {
+            LOG.warn("Couldn't empty an old world completely, memory use may grow", e);
+        }
+    }
+
+    /**
+     * Citadel, Iron's Spellbooks, Immersive Melodies and others remember the last creature they drew or heard, and that creature
+     * remembers its world. Working blocks lead back to their chunks and creatures to each other, so a city stayed in memory in full.
+     */
+    private static void dropContents(final ClientLevel level) {
+        ((List<?>) get(Level.class, level, "f_151512_")).clear(); // working blocks
+        ((List<?>) get(Level.class, level, "f_151503_")).clear();
+        final Object entities = get(ClientLevel.class, level, "f_171631_");
+        final Object lookup = get(TransientEntitySectionManager.class, entities, "f_157637_");
+        ((Map<?, ?>) get(EntityLookup.class, lookup, "f_156807_")).clear();
+        ((Map<?, ?>) get(EntityLookup.class, lookup, "f_156808_")).clear();
+        final Object sections = get(TransientEntitySectionManager.class, entities, "f_157638_");
+        ((Map<?, ?>) get(EntitySectionStorage.class, sections, "f_156852_")).clear();
+        ((Set<?>) get(EntitySectionStorage.class, sections, "f_156853_")).clear();
+        final Object ticking = get(ClientLevel.class, level, "f_171630_");
+        for (final String name : List.of("f_156903_", "f_156904_")) ((Map<?, ?>) get(EntityTickList.class, ticking, name)).clear();
+        level.players().clear();
+        level.clearTintCaches();
+        // the game itself allows for a world without light data
+        final LevelLightEngine light = level.getChunkSource().getLightEngine();
+        ObfuscationReflectionHelper.setPrivateValue(LevelLightEngine.class, light, null, "f_75802_");
+        ObfuscationReflectionHelper.setPrivateValue(LevelLightEngine.class, light, null, "f_75803_");
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Object get(final Class owner, final Object from, final String name) {
+        return ObfuscationReflectionHelper.getPrivateValue(owner, from, name);
     }
 
     /** Fabric's own list of a world's chunks (it comes along inside other mods) is never emptied for a world that is left. */
