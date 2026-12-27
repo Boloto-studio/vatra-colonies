@@ -2,6 +2,7 @@ package studio.boloto.vatracolonies.hints;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 import studio.boloto.vatracolonies.menu.MenuConfig;
+import studio.boloto.vatracolonies.report.ReportConfig;
 
 /** config/vatracolonies-client.toml */
 public final class HintConfig {
@@ -12,6 +13,7 @@ public final class HintConfig {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         SHOW = builder.comment("Explain a screen step by step the first time it opens. The \"?\" button works either way.").define("showScreenHints", true);
         MenuConfig.define(builder);
+        ReportConfig.define(builder);
         SPEC = builder.build();
     }
 

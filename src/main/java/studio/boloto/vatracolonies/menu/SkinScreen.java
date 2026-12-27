@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
@@ -15,11 +14,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
@@ -31,37 +27,26 @@ import studio.boloto.vatracolonies.menu.SkinShelf.Skin;
  * Picks a skin, with the camp in full view and the character trying it on. Nothing leaves the computer until "Yes" on the second step.
  * FancyMenu's button opens this by its class name, so it must keep its name and a constructor without parameters.
  */
-public final class SkinScreen extends Screen {
+public final class SkinScreen extends PanelScreen {
     private enum Step { CHOOSE, SURE, SENDING }
 
-    private record Line(FormattedCharSequence text, int y, int color) {}
-
     private static final Logger LOG = LogUtils.getLogger();
-    /** From the pack's menu parts. Without the pack, plain colours are used. */
-    private static final ResourceLocation PAPER = kit("panel_paper"), SLOT = kit("slot"), RED = kit("button_red"), RED_HOVER = kit("button_red_hover");
-    private static final int INK = 0xFF351406, SOFT_INK = 0xFF7A4F33, BAD = 0xFF93171D, GOOD = 0xFF2C5A34;
-    private static final int EDGE = 6, PAD = 12, CELL = 20, ROW = 23;
+    /** A face is 16 pixels, drawn twice as big. */
+    private static final int CELL = 38;
     /** Only one file window at a time, even when this screen is closed and opened again. */
     private static boolean choosing;
 
-    @Nullable
-    private final Screen before = Minecraft.getInstance().screen;
-    private final List<Line> lines = new ArrayList<>();
     private List<Skin> saved = List.of();
     private Step step = Step.CHOOSE;
     @Nullable
     private Skin picked;
     @Nullable
     private Component message;
-    private int messageColor, scroll, scrollEnd, panel;
-    private boolean kit, loaded;
+    private int messageColor, scroll, scrollEnd;
+    private boolean loaded;
 
     public SkinScreen() {
         super(Component.translatable("vatracolonies.skin.title"));
-    }
-
-    private static ResourceLocation kit(String name) {
-        return new ResourceLocation("vatra", "textures/gui/kit/" + name + ".png");
     }
 
     private static Component say(String key, Object... with) {
@@ -71,43 +56,19 @@ public final class SkinScreen extends Screen {
     // ---- layout
 
     @Override
-    protected void init() {
+    protected int build() {
         if (!loaded) saved = SkinShelf.saved();
         loaded = true;
-        kit = minecraft.getResourceManager().getResource(PAPER).isPresent();
-        lines.clear();
-        panel = Math.min(220, width / 2 - EDGE);
-        switch (step) {
+        return switch (step) {
             case CHOOSE -> choose();
             case SURE -> sure();
-            case SENDING -> write(say("sending"), write(title, top(), INK) + 6, INK);
-        }
+            case SENDING -> write(say("sending"), write(title, top(), TEXT) + 6, TEXT);
+        };
     }
 
-    private int left() {
-        return EDGE + PAD;
-    }
-
-    private int inner() {
-        return panel - 2 * PAD;
-    }
-
-    private static int top() {
-        return EDGE + PAD;
-    }
-
-    /** @return where the next thing goes */
-    private int write(Component text, int y, int color) {
-        for (FormattedCharSequence line : font.split(text, inner())) {
-            lines.add(new Line(line, y, color));
-            y += 9;
-        }
-        return y;
-    }
-
-    private void choose() {
-        int y = write(title.copy().withStyle(ChatFormatting.BOLD), top(), INK) + 3;
-        y = write(say("hint"), y, SOFT_INK) + 3;
+    private int choose() {
+        int y = write(title.copy().withStyle(ChatFormatting.BOLD), top(), TEXT) + 3;
+        y = write(say("hint"), y, SOFT) + 3;
         Button file = addRenderableWidget(Button.builder(say(choosing ? "choosing" : "choose"), b -> chooseFile()).bounds(left(), y, inner(), 20).build());
         file.active = !choosing;
         y += ROW;
@@ -118,35 +79,33 @@ public final class SkinScreen extends Screen {
                     CamperSkin.tryOn(picked.texture(), slim);
                 }));
         arms.active = picked != null;
-        y += ROW;
+        y += ROW + 3;
 
-        // from the bottom up: back, change, and what it means or what just happened
-        int bottom = height - EDGE - PAD - 20;
-        addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose()).bounds(left(), bottom, inner(), 20).build());
-        bottom -= ROW;
-        Button change = addRenderableWidget(new RedButton(left(), bottom, inner(), say("change"), b -> askFirst()));
-        change.active = picked != null;
+        // what has to fit below the skins: what it means or what just happened, change, back
         Component note = message != null ? message : say("everywhere");
-        bottom -= 9 * font.split(note, inner()).size() + 3;
-        write(note, bottom, message != null ? messageColor : INK);
-
-        int columns = Math.max(1, inner() / CELL), rows = (bottom - 3 - y - 11) / CELL;
-        if (rows < 1) return; // a tiny window and a long message
-        scrollEnd = Math.max(0, (saved.size() + columns - 1) / columns - rows);
+        int below = 5 + linesOf(note) + 4 + ROW + 20;
+        int columns = Math.max(1, (inner() + 2) / CELL), all = (saved.size() + columns - 1) / columns;
+        int rows = Math.min(all, Math.max(0, (lowest() - below - y - 11) / CELL));
+        scrollEnd = Math.max(0, all - rows);
         scroll = Math.min(scroll, scrollEnd);
-        write(say(saved.isEmpty() ? "saved_none" : scrollEnd > 0 ? "saved_more" : "saved"), y, SOFT_INK);
-        y += 11;
+        if (rows > 0 || saved.isEmpty()) y = write(say(saved.isEmpty() ? "saved_none" : scrollEnd > 0 ? "saved_more" : "saved"), y, SOFT) + 3;
         for (int i = 0; i < rows * columns && i + scroll * columns < saved.size(); i++) {
             int n = i + scroll * columns;
             addRenderableWidget(new Face(left() + i % columns * CELL, y + i / columns * CELL, saved.get(n), n + 1));
         }
+        y = write(note, y + rows * CELL + 5, message != null ? messageColor : TEXT) + 4;
+        Button change = addRenderableWidget(new RedButton(left(), y, inner(), say("change"), b -> askFirst()));
+        change.active = picked != null;
+        addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose()).bounds(left(), y + ROW, inner(), 20).build());
+        return y + ROW + 20;
     }
 
-    private void sure() {
+    private int sure() {
         int y = write(say("sure").copy().withStyle(ChatFormatting.BOLD), top(), BAD) + 6;
-        y = write(say("sure.text", minecraft.getUser().getName()), y, INK) + 8;
+        y = write(say("sure.text", minecraft.getUser().getName()), y, TEXT) + 8;
         addRenderableWidget(new RedButton(left(), y, inner(), say("sure.yes"), b -> change()));
         addRenderableWidget(Button.builder(say("sure.no"), b -> show(Step.CHOOSE, null, 0)).bounds(left(), y + ROW, inner(), 20).build());
+        return y + ROW + 20;
     }
 
     private void show(Step step, @Nullable Component message, int color) {
@@ -279,15 +238,6 @@ public final class SkinScreen extends Screen {
     // ---- the rest of the screen
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        if (!MenuScene.drawPlain(g)) renderBackground(g);
-        if (kit) slices(g, PAPER, EDGE, EDGE, panel, height - 2 * EDGE, 12, 12, 64, 64);
-        else g.fill(EDGE, EDGE, EDGE + panel, height - EDGE, 0xFFFFDCC1);
-        for (Line line : lines) g.drawString(font, line.text, left(), line.y, line.color, false);
-        super.render(g, mouseX, mouseY, partialTick);
-    }
-
-    @Override
     public boolean mouseScrolled(double x, double y, double amount) {
         int to = Math.max(0, Math.min(scrollEnd, scroll - (int) Math.signum(amount)));
         if (step != Step.CHOOSE || to == scroll) return super.mouseScrolled(x, y, amount);
@@ -302,49 +252,8 @@ public final class SkinScreen extends Screen {
     }
 
     @Override
-    public void onClose() {
-        minecraft.setScreen(before);
-    }
-
-    @Override
     public void removed() {
         CamperSkin.takeOff();
-    }
-
-    /** Draws a picture at any size: corners stay as they are, edges and middle repeat. */
-    private static void slices(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h, int borderX, int borderY, int textureW, int textureH) {
-        for (int[] row : cuts(h, borderY, textureH)) {
-            for (int[] column : cuts(w, borderX, textureW)) {
-                g.blit(texture, x + column[0], y + row[0], column[1], row[1], column[2], row[2], textureW, textureH);
-            }
-        }
-    }
-
-    /** Pieces along one side: where it goes, where it is in the picture, how long. */
-    private static List<int[]> cuts(int size, int border, int texture) {
-        List<int[]> cuts = new ArrayList<>();
-        cuts.add(new int[]{0, 0, border});
-        int middle = texture - 2 * border;
-        for (int at = border; at < size - border; at += middle) cuts.add(new int[]{at, border, Math.min(middle, size - border - at)});
-        cuts.add(new int[]{size - border, texture - border, border});
-        return cuts;
-    }
-
-    /** The main action, in wax red. */
-    private final class RedButton extends Button {
-        RedButton(int x, int y, int width, Component text, OnPress press) {
-            super(x, y, width, 20, text, press, DEFAULT_NARRATION);
-        }
-
-        @Override
-        public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            if (!kit || !active) {
-                super.renderWidget(g, mouseX, mouseY, partialTick);
-                return;
-            }
-            slices(g, isHoveredOrFocused() ? RED_HOVER : RED, getX(), getY(), width, height, 20, 4, 200, 20);
-            renderString(g, font, isHoveredOrFocused() ? 0xFFFFFFA0 : 0xFFFFFFFF);
-        }
     }
 
     /** One of the player's skins: its face in a slot. */
@@ -352,7 +261,7 @@ public final class SkinScreen extends Screen {
         private final Skin skin;
 
         Face(int x, int y, Skin skin, int number) {
-            super(x, y, 18, 18, say("face", number));
+            super(x, y, 36, 36, say("face", number));
             this.skin = skin;
         }
 
@@ -364,10 +273,10 @@ public final class SkinScreen extends Screen {
         @Override
         public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             boolean chosen = picked != null && picked.id().equals(skin.id());
-            if (chosen || isHoveredOrFocused()) g.fill(getX() - 1, getY() - 1, getX() + 19, getY() + 19, chosen ? 0xFFB22520 : 0xFFC19759);
-            if (kit) g.blit(SLOT, getX(), getY(), 0, 0, 18, 18, 18, 18);
-            else g.fill(getX(), getY(), getX() + 18, getY() + 18, 0xFF351406);
-            PlayerFaceRenderer.draw(g, skin.texture(), getX() + 1, getY() + 1, 16);
+            if (chosen || isHoveredOrFocused()) g.fill(getX() - 1, getY() - 1, getX() + 37, getY() + 37, chosen ? 0xFFB22520 : 0xFFC19759);
+            if (kit) g.blit(SLOT, getX(), getY(), 36, 36, 0, 0, 18, 18, 18, 18);
+            else g.fill(getX(), getY(), getX() + 36, getY() + 36, 0xFF351406);
+            PlayerFaceRenderer.draw(g, skin.texture(), getX() + 2, getY() + 2, 32);
         }
 
         @Override

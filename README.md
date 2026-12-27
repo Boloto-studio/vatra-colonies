@@ -181,3 +181,8 @@ its name and its constructor without parameters. A picture is dropped in, chosen
   exception from it:** Java's messages can quote the token.
 - `[livingMenu] skinUploadTest = true` sends nothing and pretends that it worked. It also works without a Minecraft account.
 - After a change, `PlayerInfoMixin` shows the new skin on the player in worlds until the game restarts.
+
+## Bug reports (1.21.0)
+Package `report`. `ReportScreen` is the "Report a bug" form, `CrashScreen` appears on the main menu after a crash. `LogCleaner` removes names, addresses, chat and
+sign-in tokens from logs before anything is sent. The picture is sent as it is. Address: `[bugReports] address` in `vatracolonies-client.toml`; empty means reports are
+only saved in `vatra-reports/`. Nothing is sent unless the player presses Send.
