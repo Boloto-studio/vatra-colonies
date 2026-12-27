@@ -383,7 +383,7 @@ public final class MenuScene {
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
         Vector3f n = new Vector3f(), c = new Vector3f(), f = new Vector3f();
-        body.draw(pose, 1, CamperSkin.slim(), (x, y, z, nx, ny, nz, u, v) -> {
+        body.draw(pose, camper.hand, camper.grip, 1, CamperSkin.slim(), (x, y, z, nx, ny, nz, u, v) -> {
             shade(x, y, z, n.set(nx, ny, nz), flicker, c, f);
             b.vertex(x, y, z).color(c.x, c.y, c.z, 1f).uv(u, v).endVertex();
         });
@@ -392,8 +392,8 @@ public final class MenuScene {
         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
         RenderSystem.disableCull();
         b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-        item(b, stick, camper.stickInHand ? MenuItems.held(body.rightHand, pose.v[Pose.STICK_ANGLE], 0, 0.85f) : MenuItems.lying(scene, false), flicker);
-        item(b, blade, camper.bladeInHand ? MenuItems.held(body.rightHand, pose.v[Pose.BLADE_ANGLE], pose.v[Pose.BLADE_TURN], 0.85f) : MenuItems.lying(scene, true), flicker);
+        item(b, stick, MenuItems.at(scene, camper.stick, 0.85f), flicker);
+        item(b, blade, MenuItems.at(scene, camper.blade, 0.85f), flicker);
         BufferUploader.drawWithShader(b.end());
         RenderSystem.enableCull();
     }

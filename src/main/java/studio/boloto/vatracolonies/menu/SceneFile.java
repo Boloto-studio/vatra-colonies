@@ -20,7 +20,7 @@ final class SceneFile {
     float[] camper;
     float facing;
     String stump = "minecraft:spruce_log";
-    float stumpWidth = 0.7f, stumpHeight = 0.5f;
+    float stumpWidth = 0.6f, stumpHeight = 0.25f;
     /** Points to walk through when leaving. */
     float[][] walk;
     String stick = "minecraft:stick", blade = "minecraft:iron_sword";

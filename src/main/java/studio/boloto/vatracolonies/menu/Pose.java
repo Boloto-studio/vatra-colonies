@@ -10,7 +10,7 @@ final class Pose {
             R_ARM = 11, L_ARM = 15,
             // each foot from the spot on the ground: forward, up, outwards
             R_FOOT = 19, L_FOOT = 22,
-            STICK_ANGLE = 25, BLADE_ANGLE = 26, BLADE_TURN = 27, SIZE = 28;
+            SIZE = 25;
 
     final float[] v = new float[SIZE];
 

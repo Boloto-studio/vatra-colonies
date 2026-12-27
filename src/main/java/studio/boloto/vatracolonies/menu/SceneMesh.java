@@ -132,9 +132,9 @@ final class SceneMesh implements AutoCloseable {
     private void stump(SceneFile scene) throws CommandSyntaxException {
         BlockState state = SceneBlocks.parse(scene.stump);
         BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
-        float turn = (float) Math.toRadians(scene.facing), behind = 0.52f;
+        float turn = (float) Math.toRadians(scene.facing), behind = 0.47f;
         Matrix4f at = new Matrix4f().translate(scene.camper[0] - (float) Math.sin(turn) * behind, 1, scene.camper[1] - (float) Math.cos(turn) * behind).rotateY(turn)
-                .scale(scene.stumpWidth, scene.stumpHeight, scene.stumpWidth).translate(-0.5f, 0, -0.5f);
+                .scale(scene.stumpWidth, 1, scene.stumpWidth).translate(-0.5f, scene.stumpHeight - 1, -0.5f); // the rest of the log is in the ground
         RandomSource random = RandomSource.create(1);
         for (Direction side : Direction.values()) {
             for (BakedQuad quad : model.getQuads(state, side, random, ModelData.EMPTY, null)) add(unpack(quad, at), -1);

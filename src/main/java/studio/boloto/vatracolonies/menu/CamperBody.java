@@ -18,12 +18,16 @@ final class CamperBody {
     static final float LEG = 6 * PX;
     private static final float RAD = (float) (Math.PI / 180);
 
-    /** The right hand after draw, for whatever it holds: up is along the forearm towards the elbow. */
-    final Matrix4f rightHand = new Matrix4f();
+    /** Each hand after draw, right then left, from the camper's feet. */
+    final Vector3f[] hands = {new Vector3f(), new Vector3f()};
     private final Vector3f a = new Vector3f(), b = new Vector3f();
     private Out out;
 
-    void draw(Pose pose, float groundY, boolean slim, Out out) {
+    /**
+     * @param want where the hands should be, from the camper's feet, right then left
+     * @param grip how much, from 0 (the arms stay as in the pose) to 1
+     */
+    void draw(Pose pose, Vector3f[] want, float[] grip, float groundY, boolean slim, Out out) {
         this.out = out;
         float[] p = pose.v;
         Matrix4f root = new Matrix4f().translate(p[Pose.X], groundY, p[Pose.Z]).rotateY(p[Pose.YAW] * RAD);
@@ -40,28 +44,75 @@ final class CamperBody {
         box(head, -4, 0, -4, 8, 8, 8, 0, 0, 0);
         box(head, -4, 0, -4, 8, 8, 8, 32, 0, 0.5f);
 
-        arm(chest, p, Pose.R_ARM, -1, slim, 40, 16, 40, 32);
-        arm(chest, p, Pose.L_ARM, 1, slim, 32, 48, 48, 48);
+        Matrix4f fromFeet = new Matrix4f(root).invert().mul(chest);
+        arm(chest, fromFeet, want[0], grip[0], p, Pose.R_ARM, -1, slim, 40, 16, 40, 32);
+        arm(chest, fromFeet, want[1], grip[1], p, Pose.L_ARM, 1, slim, 32, 48, 48, 48);
     }
 
     private void leg(Matrix4f hips, float[] p, int at, int side, int u, int v, int u2, int v2) {
         // two equal halves between the hip and the foot: the bend of the knee follows from the distance
-        float forward = p[at] - p[Pose.HIP_Z], down = p[Pose.HIP_Y] - p[at + 1];
-        float reach = Math.min((float) Math.sqrt(forward * forward + down * down), 2 * LEG * 0.9995f);
-        float half = (float) Math.acos(reach / (2 * LEG)); // the thigh's angle away from the straight line
-        float line = (float) Math.atan2(forward, down);
+        float forward = p[at] - p[Pose.HIP_Z], lift = 0, half = 0, line = 0;
+        for (int i = 0; i < 4; i++) { // a leaning shin stands on the edge of its foot, so the ankle is a little higher
+            float down = p[Pose.HIP_Y] - p[at + 1] - lift;
+            float reach = Math.min((float) Math.sqrt(forward * forward + down * down), 2 * LEG * 0.9995f);
+            half = (float) Math.acos(reach / (2 * LEG)); // the thigh's angle away from the straight line
+            line = (float) Math.atan2(forward, down);
+            lift = 2 * PX * Math.abs((float) Math.sin(line - half));
+        }
         Matrix4f m = new Matrix4f(hips).translate(side * 2 * PX, 0, 0).rotateY(side * p[at + 2] * RAD).rotateX(-(line + half)).scale(PX);
         limb(m, -2, 4, 0, 6, 12, 2 * half, u, v, 0);
         limb(m, -2, 4, 0, 6, 12, 2 * half, u2, v2, 0.25f);
     }
 
-    private void arm(Matrix4f chest, float[] p, int at, int side, boolean slim, int u, int v, int u2, int v2) {
+    private void arm(Matrix4f chest, Matrix4f fromFeet, Vector3f want, float grip, float[] p, int at, int side, boolean slim, int u, int v, int u2, int v2) {
         int w = slim ? 3 : 4;
-        Matrix4f m = new Matrix4f(chest).translate(side * 5, 10, 0).rotateY(side * p[at + 1] * RAD).rotateX(-p[at] * RAD).rotateZ(side * p[at + 2] * RAD);
-        float x = side > 0 ? -1 : 1 - w, bend = -p[at + 3] * RAD;
+        float[] angles = {p[at], p[at + 1], p[at + 2], p[at + 3]};
+        Vector3f hand = hands[side < 0 ? 0 : 1];
+        if (grip > 0) {
+            hand(fromFeet, angles, side, w, hand);
+            reach(fromFeet, angles, side, w, new Vector3f(hand).lerp(want, grip));
+        }
+        hand(fromFeet, angles, side, w, hand);
+        Matrix4f m = shoulder(chest, angles, side);
+        float x = side > 0 ? -1 : 1 - w, bend = -angles[3] * RAD;
         limb(m, x, w, 2, 6, 12, bend, u, v, 0);
         limb(m, x, w, 2, 6, 12, bend, u2, v2, 0.25f);
-        if (side < 0) rightHand.set(m).translate(x + w / 2f, -4, 0).rotateX(bend).translate(0, -5, 0);
+    }
+
+    private static Matrix4f shoulder(Matrix4f chest, float[] angles, int side) {
+        return new Matrix4f(chest).translate(side * 5, 10, 0).rotateY(side * angles[1] * RAD).rotateX(-angles[0] * RAD).rotateZ(side * angles[2] * RAD);
+    }
+
+    private static void hand(Matrix4f chest, float[] angles, int side, int w, Vector3f out) {
+        float x = (side > 0 ? -1 : 1 - w) + w / 2f;
+        shoulder(chest, angles, side).translate(x, -4, 0).rotateX(-angles[3] * RAD).transformPosition(0, -5, 0, out);
+    }
+
+    /**
+     * Bends the arm so that the hand gets to a spot, changing the pose's angles as little as it can. Always the same number of steps from the
+     * same start, so a smoothly moving spot gives a smoothly moving arm. (Damped least squares; a 3 by 4 system each step.)
+     */
+    private static void reach(Matrix4f chest, float[] angles, int side, int w, Vector3f want) {
+        Vector3f now = new Vector3f(), moved = new Vector3f();
+        Vector3f[] by = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+        for (int step = 0; step < 14; step++) {
+            hand(chest, angles, side, w, now);
+            Vector3f miss = new Vector3f(want).sub(now);
+            if (miss.lengthSquared() < 1e-8f) return;
+            org.joml.Matrix3f square = new org.joml.Matrix3f().scaling(2e-7f);
+            for (int i = 0; i < 4; i++) {
+                angles[i] += 0.5f;
+                hand(chest, angles, side, w, moved);
+                angles[i] -= 0.5f;
+                Vector3f d = by[i].set(moved).sub(now).mul(2);
+                square.m00 += d.x * d.x; square.m01 += d.x * d.y; square.m02 += d.x * d.z;
+                square.m10 += d.y * d.x; square.m11 += d.y * d.y; square.m12 += d.y * d.z;
+                square.m20 += d.z * d.x; square.m21 += d.z * d.y; square.m22 += d.z * d.z;
+            }
+            square.invert().transform(miss);
+            for (int i = 0; i < 4; i++) angles[i] += Math.max(-25, Math.min(25, by[i].dot(miss)));
+            angles[3] = Math.max(3, Math.min(135, angles[3]));
+        }
     }
 
     /** A 4 deep arm or leg hanging down from y = top, bent at its middle. The cut runs through the middle of the bend, so no gap opens. */
