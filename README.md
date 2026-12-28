@@ -190,3 +190,16 @@ only saved in `vatra-reports/`. Nothing is sent unless the player presses Send.
 ## Vatra's own music (1.22.0)
 Reactive Music plays either its built-in songs or a custom list, never both. The pack's list is `resourcepacks/VatraMusic/ReactiveMusic.yaml`
 with its songs in `music/`. `SongLoaderMixin` takes any song missing from that folder out of Reactive Music itself.
+
+## World rules (package `world`)
+Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the pack's `defaultconfigs/` to change it for new worlds). Players get the server's values.
+- **Spawners run out** (`BaseSpawnerMixin`). Each picks 24-40 creatures on its first wave, saves what's left in itself (`VatraSpawnsLeft`), ignores light and then goes out with
+  a puff of smoke. Until then it is as hard as obsidian and survives explosions; afterwards it breaks in a moment. `{VatraEndless:1b}` in a spawner's data leaves it as in
+  vanilla, and a spawn egg fills it up again. Ice and Fire's dread spawner counts too, but keeps its flame and hardness. Valhelsia's special spawner has its own code and
+  is already finite. Create's drills still break a burning spawner at normal speed.
+- **Big trees take longer to fell** (`BreakTimes`): 0.48 hardness per log that would fall, never less than Dynamic Trees' own. With a stone axe a 210-log redwood takes 38 s
+  (was 7.5), ordinary trees are unchanged. Only players are slowed: don't raise `maxTreeHardness` in Dynamic Trees' config, because foresters read that.
+- **Village chests are watched** (`VillageChests`). Chests the world filled inside a village count what a player takes (up to 4 of one item = one thing): a warning after 5,
+  anger after 10, one forgotten every 10 minutes. Anger is the villagers' opinion of the player set to -175, so prices rise and guards attack for one to two game days.
+- **Guards really defend villages** (`DefendVillageMixin`). Recruits' own check is the wrong way round and never found a villager. Hired soldiers stay out of it.
+  `guardsWhenAngry` (draft, 0 = off) calls more guards when a village has too few.

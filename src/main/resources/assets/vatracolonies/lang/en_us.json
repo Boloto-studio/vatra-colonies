@@ -391,5 +391,7 @@
   "vatracolonies.report.crash.what": "What were you doing?",
   "vatracolonies.report.crash.never": "Don't ask about crashes again",
   "vatracolonies.report.crash.send": "Send the report",
-  "vatracolonies.report.crash.not_now": "Not now"
+  "vatracolonies.report.crash.not_now": "Not now",
+  "vatracolonies.village.warning": "The villagers are watching you. Take much more and they will defend what is theirs.",
+  "vatracolonies.village.angry": "Thief! The village's guards are after you."
 }

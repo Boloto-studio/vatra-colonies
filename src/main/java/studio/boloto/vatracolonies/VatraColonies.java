@@ -16,6 +16,7 @@ import studio.boloto.vatracolonies.money.MoneyChanger;
 import studio.boloto.vatracolonies.skills.HarvestModifier;
 import studio.boloto.vatracolonies.skills.SkillAttributes;
 import studio.boloto.vatracolonies.warehouse.WarehouseManager;
+import studio.boloto.vatracolonies.world.WorldConfig;
 
 @Mod(VatraColonies.MOD_ID)
 public class VatraColonies {
@@ -36,5 +37,6 @@ public class VatraColonies {
         LOOT.register("skills", () -> HarvestModifier.CODEC);
         LOOT.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, HintConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, WorldConfig.SPEC);
     }
 }
