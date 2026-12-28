@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -18,10 +19,6 @@ final class Journal extends MenuScreen {
     private static final int LEFT = 100, RIGHT = 332, TOP = 70, WIDE = 208, TALL = 242;
 
     enum State { LOCKED, OPEN, REWARD, DONE }
-
-    interface Picture {
-        void draw(GuiGraphics g, int x, int y);
-    }
 
     record Goal(String text, boolean done) {}
 
@@ -34,7 +31,7 @@ final class Journal extends MenuScreen {
      * @param act    takes the reward or ticks the quest off, null if there's nothing to press
      * @param before indexes of the quests this one follows
      */
-    record Step(long id, String title, Picture picture, State state, List<Goal> goals, List<Component> about, List<Gift> gifts, String after, float x, float y, boolean big,
+    record Step(long id, String title, Book.Picture picture, State state, List<Goal> goals, List<Component> about, List<Gift> gifts, String after, float x, float y, boolean big,
                 @Nullable Runnable act, List<Integer> before) {}
 
     record Chapter(String title, List<Step> steps) {}
@@ -113,13 +110,14 @@ final class Journal extends MenuScreen {
 
     @Override
     protected void build() {
-        addRenderableWidget(new Book.Mark(50, 72, "journal", PauseMenu.text("journal.story"), page == 0, () -> turn(0)));
+        addRenderableWidget(new Book.Mark(50, 72, Book.item(Items.WRITABLE_BOOK), PauseMenu.text("journal.story"), page == 0, () -> turn(0)));
         for (int k = 0; k < chapters.size(); k++) {
             int to = k + 1;
-            addRenderableWidget(new Book.Mark(50, 100 + k * 28, "compass", Component.literal(chapters.get(k).title), page == to, () -> turn(to)));
+            addRenderableWidget(new Book.Mark(50, 100 + k * 28, Book.item(Items.COMPASS), Component.literal(chapters.get(k).title), page == to, () -> turn(to)));
         }
         if (page == 0) story();
         else map();
+        BookTabs.of(100, 20, BookTabs.Tab.JOURNAL, before).forEach(this::addRenderableWidget);
     }
 
     private void turn(int to) {
@@ -173,13 +171,13 @@ final class Journal extends MenuScreen {
             y1 = Math.max(y1, s.y);
         }
         // the quests keep their places from the mod's map, as far apart as the page allows
-        float sx = Math.min(16.2f, (WIDE - 22) / Math.max(1, x1 - x0)), sy = Math.min(22, (TALL - 22) / Math.max(1, y1 - y0));
+        float sx = Math.min(16.2f, (WIDE - 24) / Math.max(1, x1 - x0)), sy = Math.min(22, (TALL - 24) / Math.max(1, y1 - y0));
         nodeX = new int[steps.size()];
         nodeY = new int[steps.size()];
         for (int k = 0; k < steps.size(); k++) {
             Step s = steps.get(k);
             nodeX[k] = LEFT + Math.round((s.x - x0) * sx);
-            nodeY[k] = TOP + Math.round((TALL - 22 - (y1 - y0) * sy) / 2 + (s.y - y0) * sy);
+            nodeY[k] = TOP + Math.round((TALL - 24 - (y1 - y0) * sy) / 2 + (s.y - y0) * sy);
             addRenderableWidget(new Node(nodeX[k], nodeY[k], s, s == open, () -> {
                 step = s.id;
                 rebuildWidgets();
@@ -370,7 +368,7 @@ final class Journal extends MenuScreen {
 
     /** From one quest to the next: stitches along a line, or along a trunk when they aren't side by side. */
     private void path(GuiGraphics g, Step to, int from, int k) {
-        int x0 = nodeX[from] + 22, y0 = nodeY[from] + 10, x1 = nodeX[k], y1 = nodeY[k] + 10;
+        int x0 = nodeX[from] + 24, y0 = nodeY[from] + 11, x1 = nodeX[k], y1 = nodeY[k] + 11;
         if (y0 == y1) {
             int color = to.state == State.LOCKED ? 0xFFC79A78 : 0xFF4C6C52;
             for (int x = x0 + 1; x < x1; x += 3) g.fill(x, y0, Math.min(x + 2, x1), y0 + 3, color);
@@ -387,7 +385,7 @@ final class Journal extends MenuScreen {
         private final boolean on;
 
         Node(int x, int y, Step step, boolean on, Runnable action) {
-            super(x, y, 22, 22, Component.literal(step.title), action);
+            super(x - (step.big ? 2 : 0), y - (step.big ? 2 : 0), step.big ? 28 : 24, step.big ? 28 : 24, Component.literal(step.title), action);
             this.step = step;
             this.on = on;
             tip = getMessage();
@@ -401,25 +399,21 @@ final class Journal extends MenuScreen {
         @Override
         protected void draw(GuiGraphics g, int mouseX, int mouseY) {
             State state = step.state;
-            if (on) Book.frame(g, -2, -2, 26, 26, Book.RED);
-            int edge = state == State.LOCKED ? 0xFFA97A58 : state == State.DONE ? 0xFF4C6C52 : Book.RED, page = state == State.LOCKED ? 0xFFE8C5A4 : state == State.DONE ? 0xFFD5D3A0 : 0xFFFFF0D8;
-            g.fill(0, 0, 22, 22, lit() && state != State.DONE ? 0xFFFFF0D8 : page);
-            Book.frame(g, 0, 0, 22, 22, edge);
-            if (state == State.OPEN || state == State.REWARD) Book.frame(g, 1, 1, 20, 20, 0xFFE0AC48);
-            step.picture.draw(g, 3, 3);
+            if (on) Book.frame(g, -2, -2, width + 4, height + 4, Book.RED);
+            if (lit()) g.setColor(1.1f, 1.1f, 1.1f, 1);
+            Book.node(g, step.big ? "goal" : "task", state == State.LOCKED ? "no" : state == State.DONE ? "done" : "now", 0, 0);
+            int in = (width - 16) / 2;
+            step.picture.draw(g, in, in);
             g.flush();
+            g.setColor(1, 1, 1, 1);
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
-            if (state == State.LOCKED) g.fill(2, 2, 20, 20, 0xA8E8C5A4);
-            if (state == State.DONE) {
-                g.fill(16, 17, 26, 25, 0xFF600016);
-                g.fill(17, 16, 25, 26, 0xFF600016);
-                g.fill(17, 17, 25, 25, 0xFFB22520);
-                g.fill(18, 17, 24, 18, 0xFFCC443B);
-            } else if (state == State.REWARD && (Motion.still() || Motion.now() / 500 % 2 == 0)) {
-                g.fill(17, -3, 25, 5, Art.DARK);
-                g.fill(18, -2, 24, 4, Art.GOLD);
-                g.fill(18, -2, 24, -1, Art.PALE_GOLD);
+            if (state == State.LOCKED) g.fill(in, in, in + 16, in + 16, 0x99DDB594);
+            if (state == State.DONE) Book.seal(g, width - 7, height - 7);
+            else if (state == State.REWARD && (Motion.still() || Motion.now() / 500 % 2 == 0)) {
+                g.fill(width - 6, -3, width + 2, 5, Art.DARK);
+                g.fill(width - 5, -2, width + 1, 4, Art.GOLD);
+                g.fill(width - 5, -2, width + 1, -1, Art.PALE_GOLD);
             }
             g.pose().popPose();
         }

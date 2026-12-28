@@ -4,7 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 /** The [menus] part of config/vatracolonies-client.toml: every replaced screen can be given back to the game (and to FancyMenu). */
 public final class MenusConfig {
-    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal;
+    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal, tabs, factions, skills;
 
     private MenusConfig() {}
 
@@ -36,6 +36,9 @@ public final class MenusConfig {
         itemWall = builder.comment("JEI's list of every item at the side of the screen.").define("itemWall", false);
         worlds = builder.comment("Vatra's own list of worlds and its New game page. Off: the usual ones.").define("newWorlds", true);
         journal = builder.comment("One journal for the story's quests and the first steps. Off: the quest mods' own windows. Whoever edits quests gets those anyway.").define("newJournal", true);
+        tabs = builder.comment("Leather tabs above the inventory, in place of Custom NPCs' grey ones.").define("newTabs", true);
+        factions = builder.comment("Vatra's own book of factions and alliances. Off: the windows of Custom NPCs and Recruits.").define("newFactions", true);
+        skills = builder.comment("Vatra's own skill trees screen. Off: the one of Pufferfish's Skills.").define("newSkills", true);
         builder.pop();
     }
 }

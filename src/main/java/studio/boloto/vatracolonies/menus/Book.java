@@ -7,11 +7,41 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 
 /** What the leather books have in common: the cover, the pages and what is written on them. */
 final class Book {
     static final ResourceLocation LEATHER = Art.of("panel_leather");
     static final int INK = Art.INK, SOFT = 0xFF7A4F33, RED = 0xFF93171D, GREEN = 0xFF3C5C42;
+
+    /** Something 16 by 16. */
+    interface Picture {
+        void draw(GuiGraphics g, int x, int y);
+    }
+
+    static Picture item(ItemLike item) {
+        return (g, x, y) -> g.renderFakeItem(new ItemStack(item), x, y);
+    }
+
+    static Picture picture(String name) {
+        ResourceLocation texture = Art.of(name);
+        return (g, x, y) -> Art.picture(g, texture, x, y, 16, 16);
+    }
+
+    /** The round and spiked frames of quests and skills. @param kind task (24 wide), goal (28) or challenge (32); @param state no, now or done */
+    static void node(GuiGraphics g, String kind, String state, int x, int y) {
+        int size = size(kind);
+        Art.picture(g, Art.of("frame_" + kind + "_" + state), x, y, size, size);
+    }
+
+    static int size(String kind) {
+        return kind.equals("challenge") ? 32 : kind.equals("goal") ? 28 : 24;
+    }
+
+    static void seal(GuiGraphics g, int x, int y) {
+        Art.picture(g, Art.of("seal"), x, y, 10, 10);
+    }
 
     private Book() {}
 
@@ -52,7 +82,11 @@ final class Book {
     }
 
     static void divider(GuiGraphics g, int x, int y) {
-        Art.picture(g, Art.DIVIDER, x, y, 160, 9);
+        divider(g, x, y, 160);
+    }
+
+    static void divider(GuiGraphics g, int x, int y, int w) {
+        g.blit(Art.DIVIDER, x, y, 0, 0, w, 9, 160, 9);
     }
 
     static void line(GuiGraphics g, Component text, int x, int y, int color) {
@@ -87,12 +121,12 @@ final class Book {
 
     /** A leather bookmark at the left edge of a cover; the open page's is red and sticks out further. */
     static final class Mark extends Wood {
-        private final ResourceLocation stamp;
+        private final Picture picture;
         private final boolean on;
 
-        Mark(int x, int y, String stamp, Component name, boolean on, Runnable action) {
+        Mark(int x, int y, Picture picture, Component name, boolean on, Runnable action) {
             super(x, y, 30, 24, name, action);
-            this.stamp = Art.of("stamp_" + stamp);
+            this.picture = picture;
             this.on = on;
             if (!on) tip = name; // it would cover the page's title
         }
@@ -109,7 +143,7 @@ final class Book {
             g.fill(out + 1, 1, 30, 23, on ? 0xFF93171D : lit() ? 0xFF7A4F33 : 0xFF683F23);
             g.fill(out + 1, 1, 30, 2, on ? 0xFFCC443B : 0xFF7A4F33);
             g.fill(out + 1, 22, 30, 23, on ? 0xFF7D0D19 : 0xFF45230F);
-            Art.picture(g, stamp, out + 7, 4, 16, 16);
+            picture.draw(g, out + 7, 4);
         }
     }
 

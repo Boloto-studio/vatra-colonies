@@ -137,6 +137,49 @@ public final class ScreenSwap {
                 return before;
             }
         },
+        /** The windows of two mods in one book; if it breaks it just closes, like the journal. */
+        FACTIONS {
+            @Override
+            boolean replaces(Screen screen) {
+                return AllianceBook.replaces(screen);
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.factions;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return AllianceBook.inPlaceOf(usual, Minecraft.getInstance().screen);
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
+            }
+        },
+        SKILLS {
+            @Override
+            boolean replaces(Screen screen) {
+                return screen.getClass().getName().equals("net.puffish.skillsmod.client.gui.SkillsScreen");
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.skills;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return SkillBook.inPlaceOf(usual, Minecraft.getInstance().screen);
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
+            }
+        },
         /** The crafting guide replaces no screen; without it the pages beside the crafting grid are Minecraft's own again. */
         GUIDE {
             @Override

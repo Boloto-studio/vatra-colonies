@@ -373,7 +373,7 @@ final class PauseMenu extends MenuScreen {
         }
     }
 
-    private static final class PathIcons {
+    static final class PathIcons {
         static ItemStack of(ResourceLocation path) {
             ResourceLocation item = switch (path.getPath()) {
                 case "hutsul" -> new ResourceLocation("slavicarmory", "steel_rus_axe");
