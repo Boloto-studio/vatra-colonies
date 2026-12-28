@@ -214,6 +214,10 @@ screen with its FancyMenu layout. If one of ours fails, that is logged once and 
 - The art comes from the approved preview: `ui-kit/generated/menus_v1/mod_textures.py` writes `textures/gui/menus/`.
 - **Pause menu** (`PauseMenu`): the title shown decides the pose (`menu/Stances`, numbers from the preview's `body.js`). The server sends the earned titles
   (`Network.TitleList`). `OtherMods` opens other mods' screens, directly or by counting one press of their key; without the mod its button is grey.
+- **Settings** (`SettingsMenu`, pages in `SettingsPages`): the approved rows first, then buttons to every screen of the game and of Embeddium, Oculus, Distant Horizons,
+  Xaero's Minimap and Simple Voice Chat. "All of Minecraft's settings" opens the usual screen. The quick choices are the three `Choice` lines; shadow levels are words of Complementary's own settings.
+- **Main menu** (`MainMenu`): still a `TitleScreen`, because the camp and the crash question look for one. Multiplayer joins the address in `config/fancymenu/assets/server.txt`,
+  Singleplayer opens FancyMenu's page `singleplayer`, the version comes from `config/vatra-version.txt`. `LastPlayed` remembers the last place in `vatra_last_world.txt`.
 
 ## World rules (package `world`)
 Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the pack's `defaultconfigs/` to change it for new worlds). Players get the server's values.

@@ -163,6 +163,17 @@ final class OtherMods {
         }
     }
 
+    /** One of the pack's own FancyMenu pages, or null if it isn't there. */
+    @Nullable
+    static Screen page(String name, Screen before) {
+        Screen[] page = new Screen[1];
+        attempt("the page " + name, () -> {
+            Class<?> pages = Class.forName("de.keksuccino.fancymenu.customization.customgui.CustomGuiHandler");
+            if ((boolean) pages.getMethod("guiExists", String.class).invoke(null, name)) page[0] = (Screen) pages.getMethod("constructInstance", String.class, Screen.class, Screen.class).invoke(null, name, before, null);
+        });
+        return page[0];
+    }
+
     // ---- for the settings
 
     /** A mod's own settings, the way Forge's list of mods opens them. */

@@ -626,5 +626,16 @@
   "vatracolonies.settings.darkness": "Darkness pulses",
   "vatracolonies.settings.darkness.tip": "How strongly the view darkens near a Warden or sculk shrieker.",
   "vatracolonies.settings.access_more": "More accessibility",
-  "vatracolonies.settings.access_more.tip": "The rest: chat, text and narrator settings."
+  "vatracolonies.settings.access_more.tip": "The rest: chat, text and narrator settings.",
+  "vatracolonies.menus.continue": "Continue",
+  "vatracolonies.menus.continue.day": "%s, day %s",
+  "vatracolonies.menus.continue.tip": "Go straight back into your last world",
+  "vatracolonies.menus.continue.server": "Go straight back to your last server",
+  "vatracolonies.menus.singleplayer": "Singleplayer",
+  "vatracolonies.menus.multiplayer": "Multiplayer",
+  "vatracolonies.menus.multiplayer.tip": "Join the Vatra server. Hold Shift for the list of servers.",
+  "vatracolonies.menus.website": "Website",
+  "vatracolonies.menus.change_skin": "Change skin",
+  "vatracolonies.menus.language": "Language: %s",
+  "vatracolonies.menus.quit": "Quit"
 }

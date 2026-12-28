@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
@@ -69,6 +70,27 @@ public final class ScreenSwap {
             @Override
             Screen usual(@Nullable Screen before) {
                 return new OptionsScreen(before, Minecraft.getInstance().options);
+            }
+        },
+        MAIN {
+            @Override
+            boolean replaces(Screen screen) {
+                return screen.getClass() == TitleScreen.class && !Minecraft.getInstance().isDemo();
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.main;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new MainMenu();
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return new TitleScreen();
             }
         };
 

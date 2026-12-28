@@ -42,6 +42,12 @@ final class SettingsMenu extends MenuScreen {
         super(ScreenSwap.Kind.SETTINGS, PauseMenu.text("settings"), before);
     }
 
+    /** Opens on another page than the first. */
+    SettingsMenu at(Tab tab) {
+        this.tab = tab;
+        return this;
+    }
+
     static Component text(String key, Object... with) {
         return Component.translatable("vatracolonies.settings." + key, with);
     }
