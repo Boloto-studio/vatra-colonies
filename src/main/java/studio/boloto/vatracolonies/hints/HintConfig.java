@@ -2,6 +2,7 @@ package studio.boloto.vatracolonies.hints;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 import studio.boloto.vatracolonies.camera.CameraConfig;
+import studio.boloto.vatracolonies.fighting.FightConfig;
 import studio.boloto.vatracolonies.menu.MenuConfig;
 import studio.boloto.vatracolonies.report.ReportConfig;
 
@@ -16,6 +17,7 @@ public final class HintConfig {
         MenuConfig.define(builder);
         ReportConfig.define(builder);
         CameraConfig.define(builder);
+        FightConfig.defineClient(builder);
         SPEC = builder.build();
     }
 

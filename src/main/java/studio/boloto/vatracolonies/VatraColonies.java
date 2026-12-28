@@ -14,6 +14,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import studio.boloto.vatracolonies.books.BookLootModifier;
 import studio.boloto.vatracolonies.books.SkillBooks;
+import studio.boloto.vatracolonies.fighting.FightConfig;
 import studio.boloto.vatracolonies.hints.HintConfig;
 import studio.boloto.vatracolonies.jewellery.Jewellery;
 import studio.boloto.vatracolonies.money.MoneyChanger;
@@ -44,5 +45,6 @@ public class VatraColonies {
             if (FMLEnvironment.dist.isClient()) FighterBodies.register(FMLJavaModLoadingContext.get().getModEventBus());
         }
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, HintConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, FightConfig.SPEC);
     }
 }
