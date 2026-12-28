@@ -12,7 +12,7 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 
 /** A menu drawn for 640 by 360 units, see {@link Fit}. All positions in here are in those units. */
-abstract class MenuScreen extends Screen {
+public abstract class MenuScreen extends Screen {
     private final ScreenSwap.Kind kind;
     @Nullable
     protected final Screen before;
@@ -21,7 +21,7 @@ abstract class MenuScreen extends Screen {
     protected Fit fit = new Fit(1, 0, 0, Fit.W, Fit.H);
     private boolean failed;
 
-    MenuScreen(ScreenSwap.Kind kind, Component title, @Nullable Screen before) {
+    protected MenuScreen(ScreenSwap.Kind kind, Component title, @Nullable Screen before) {
         super(title);
         this.kind = kind;
         this.before = before;
@@ -99,7 +99,7 @@ abstract class MenuScreen extends Screen {
         if (tip != null) tip(g, fit, tip, mouseX, mouseY);
     }
 
-    static void tip(GuiGraphics g, Fit fit, Component text, int mouseX, int mouseY) {
+    public static void tip(GuiGraphics g, Fit fit, Component text, int mouseX, int mouseY) {
         var font = Minecraft.getInstance().font;
         List<FormattedCharSequence> lines = font.split(text, 210);
         int w = lines.stream().mapToInt(font::width).max().orElse(0) + 16, h = lines.size() * 10 + 11;

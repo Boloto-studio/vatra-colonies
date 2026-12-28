@@ -33,7 +33,7 @@ import org.slf4j.Logger;
  * Opens other mods' screens. Every mod is optional: its button is grey without it. Screens that are public are opened directly; the others
  * by counting one press of the mod's own key, which works no matter what key it is on, or if it has none.
  */
-final class OtherMods {
+public final class OtherMods {
     private static final Logger LOG = LogUtils.getLogger();
     private static final Set<String> COMPLAINED = new HashSet<>();
 
@@ -43,7 +43,7 @@ final class OtherMods {
 
     private OtherMods() {}
 
-    static boolean has(String mod) {
+    public static boolean has(String mod) {
         return ModList.get().isLoaded(mod);
     }
 
@@ -233,7 +233,7 @@ final class OtherMods {
         return on[0];
     }
 
-    static void itemList(boolean on) {
+    public static void itemList(boolean on) {
         if (itemList() != on) attempt("the item list switch", () -> ask("mezz.jei.common.config.IClientToggleState", items(), "toggleOverlayEnabled"));
     }
 

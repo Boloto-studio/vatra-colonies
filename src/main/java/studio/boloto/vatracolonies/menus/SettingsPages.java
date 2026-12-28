@@ -187,7 +187,10 @@ final class SettingsPages {
             open("minimap_more", () -> OtherMods.settings("xaerominimap", menu));
         }
         toggle("hints", HintConfig.SHOW);
-        if (OtherMods.has("jei")) choose("items", 2, OtherMods.itemList() ? 0 : 1, k -> text("items." + k), k -> OtherMods.itemList(k == 0));
+        if (OtherMods.has("jei")) choose("items", 2, OtherMods.itemList() ? 0 : 1, k -> text("items." + k), k -> {
+            OtherMods.itemList(k == 0);
+            set(MenusConfig.itemWall, k == 0);
+        });
         TextButton[] again = new TextButton[1];
         again[0] = button("hints_again", text("hints_again.button"), () -> {
             ScreenHints.forgetSeen();

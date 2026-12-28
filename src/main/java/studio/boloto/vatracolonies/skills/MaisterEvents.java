@@ -101,6 +101,11 @@ public final class MaisterEvents {
         return lock(recipe.getResultItem(server == null ? RegistryAccess.EMPTY : server.registryAccess())) != null;
     }
 
+    /** The locks this player can already open, for the crafting guide. */
+    public static List<String> open(ServerPlayer player) {
+        return LOCKS.keySet().stream().filter(lock -> player.isCreative() || has(player, lock)).toList();
+    }
+
     public static boolean refuses(ServerPlayer player, ItemStack made) {
         String lock = lock(made);
         if (lock == null || player.isCreative() || has(player, lock)) return false;

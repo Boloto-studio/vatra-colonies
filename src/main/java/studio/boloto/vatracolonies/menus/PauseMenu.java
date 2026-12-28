@@ -72,7 +72,8 @@ final class PauseMenu extends MenuScreen {
         left(3, 155, alone ? new TextButton(26, 155, 160, text("invite"), () -> minecraft.setScreen(new ShareToLanScreen(this))).tip(text("invite.tip"))
                 : new TextButton(26, 155, 160, text("players"), () -> minecraft.setScreen(new SocialInteractionsScreen())).tip(text("players.tip")));
         left(4, 184, new TextButton(26, 184, 160, text("report"), () -> minecraft.setScreen(new ReportScreen())));
-        left(5, 228, new TextButton(26, 228, 160, text(minecraft.isLocalServer() ? "save_and_quit" : "disconnect"), this::leave).red(true));
+        if (OtherMods.has("jei") && MenusConfig.guideOn()) left(5, 213, new TextButton(26, 213, 160, text("guide"), () -> studio.boloto.vatracolonies.guide.GuideScreen.open(this)).tip(text("guide.tip")));
+        left(6, 250, new TextButton(26, 250, 160, text(minecraft.isLocalServer() ? "save_and_quit" : "disconnect"), this::leave).red(true));
 
         rising.clear();
         rising.add(addRenderableWidget(new TitleLine()));

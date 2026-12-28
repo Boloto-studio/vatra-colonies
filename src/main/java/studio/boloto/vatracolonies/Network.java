@@ -23,12 +23,15 @@ import studio.boloto.vatracolonies.skills.Titles;
 
 import java.util.List;
 import java.util.Optional;
+import studio.boloto.vatracolonies.guide.GridFill;
+import studio.boloto.vatracolonies.guide.Locks;
+import studio.boloto.vatracolonies.skills.MaisterEvents;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /** Messages between client and server, from the field menu, skill books and the pause menu. The server checks everything again. */
 public final class Network {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VatraColonies.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -47,6 +50,14 @@ public final class Network {
 
     /** The player picked a title in the pause menu. */
     public record ChooseTitle(String title) {}
+
+    /** Put a recipe into the crafting grid, as if the player had moved everything there by hand. */
+    public record FillGrid(ResourceLocation recipe, int times) {}
+
+    /** The crafting guide asks which locked recipes the player may make. */
+    public record AskLocks() {}
+
+    public record OpenLocks(List<String> skills) {}
 
     private Network() {}
 
@@ -90,6 +101,29 @@ public final class Network {
                     });
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(6, FillGrid.class, (m, buf) -> {
+                    buf.writeResourceLocation(m.recipe());
+                    buf.writeVarInt(m.times());
+                }, buf -> new FillGrid(buf.readResourceLocation(), buf.readVarInt()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        if (ctx.get().getSender() != null) GridFill.fill(ctx.get().getSender(), m.recipe(), m.times());
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(7, AskLocks.class, (m, buf) -> {}, buf -> new AskLocks(),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        if (ctx.get().getSender() != null) sendTo(ctx.get().getSender(), new OpenLocks(MaisterEvents.open(ctx.get().getSender())));
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(8, OpenLocks.class, (m, buf) -> buf.writeCollection(m.skills(), FriendlyByteBuf::writeUtf),
+                buf -> new OpenLocks(buf.readList(FriendlyByteBuf::readUtf)),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> Locks.received(m.skills()));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendTo(ServerPlayer player, Object message) {
