@@ -23,7 +23,7 @@ public final class HudConfig {
         return HintConfig.SPEC.isLoaded() && newHud.get();
     }
 
-    static boolean calm() {
+    public static boolean calm() {
         return HintConfig.SPEC.isLoaded() && lessMotion.get();
     }
 
