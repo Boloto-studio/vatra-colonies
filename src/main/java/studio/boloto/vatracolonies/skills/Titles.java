@@ -7,28 +7,34 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import studio.boloto.vatracolonies.Network;
 import studio.boloto.vatracolonies.VatraColonies;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Master titles next to a player's name: chat, player list and above the head. A new title is shown at once, and
- * /mytitle picks another one you've earned. Clients learn it from the player list, see client/TitleNames.
+ * the pause menu or /mytitle picks another one you've earned. Clients learn it from the player list, see client/TitleNames.
  */
 @Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID)
 public final class Titles {
     public static final String MARK = "vatra:title";
-    private static final String CHOSEN = "vatra.title", SEEN = "vatra.titles_seen", NONE = "none";
-    private static final Map<String, String> ALL = new LinkedHashMap<>(); // skill tag -> language key
+    public static final String NONE = "none";
+    private static final String CHOSEN = "vatra.title", SEEN = "vatra.titles_seen";
+    private static final Map<String, String> ALL = new LinkedHashMap<>(); // skill tag, or name of a whole tree -> language key
+    private static final Map<String, ResourceLocation> TREES = new HashMap<>();
 
     static {
         for (String s : List.of("sabre_master", "master_rider", "shield_master", "spear_master", "sword_master", "bulava_master", "kharakternyk")) {
@@ -38,6 +44,11 @@ public final class Titles {
             ALL.put(Skills.plastun(s), "vatra.title." + s);
         }
         for (String s : SkillAttributes.SCHOOLS) ALL.put(Skills.molfar(s + "_molfar"), "vatra.title." + s + "_molfar");
+        // no single skill ends these two paths: the title is for learning everything in the tree
+        TREES.put(Skills.HUTSUL.toString(), Skills.HUTSUL);
+        ALL.put(Skills.HUTSUL.toString(), "vatra.title.forest_keeper");
+        TREES.put(Skills.MAISTER.toString(), Skills.MAISTER);
+        ALL.put(Skills.MAISTER.toString(), "vatra.title.master_engineer");
         ALL.put("vatra.quest.big_game_hunter", "vatra.title.big_game_hunter"); // given by the quest "The Big Hunt"
     }
 
@@ -50,10 +61,11 @@ public final class Titles {
     }
 
     private static List<String> earned(Player player) {
-        return ALL.keySet().stream().filter(player.getTags()::contains).toList();
+        return ALL.keySet().stream().filter(title -> TREES.containsKey(title) ? player instanceof ServerPlayer p && Skills.finished(p, TREES.get(title)) : player.getTags().contains(title)).toList();
     }
 
     static void update(ServerPlayer player) {
+        if (player.tickCount == 20) tell(player); // when logging in the skill trees may not have been ready
         CompoundTag data = data(player);
         List<String> earned = earned(player);
         String seen = String.join(",", earned);
@@ -70,11 +82,43 @@ public final class Titles {
     private static void refresh(ServerPlayer player) {
         player.refreshDisplayName();
         player.refreshTabListName();
+        tell(player);
+    }
+
+    /** The pause menu lists the earned titles; clients can't see a player's tags. */
+    private static void tell(ServerPlayer player) {
+        if (player.connection == null || player instanceof FakePlayer) return;
+        Network.sendTo(player, new Network.TitleList(earned(player).stream().map(Titles::id).toList(), chosen(player)));
+    }
+
+    private static String chosen(Player player) {
+        String title = data(player).getString(CHOSEN);
+        return ALL.containsKey(title) ? id(title) : NONE;
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) tell(player);
+    }
+
+    /** @param wanted the short name of a title, or "none" @return false if the player hasn't earned it */
+    public static boolean choose(ServerPlayer player, String wanted) {
+        String title = wanted.equals(NONE) ? NONE : earned(player).stream().filter(t -> id(t).equals(wanted)).findFirst().orElse(null);
+        if (title == null) return false;
+        data(player).putString(CHOSEN, title);
+        refresh(player);
+        return true;
+    }
+
+    /** A title in the reader's language, from its short name. */
+    public static MutableComponent text(String id) {
+        String key = "vatra.title." + id;
+        return Component.translatableWithFallback(key, english(key));
     }
 
     private static MutableComponent title(Player player) {
-        String key = ALL.get(data(player).getString(CHOSEN));
-        return key == null ? null : Component.literal(" ").append(Component.translatableWithFallback(key, english(key)))
+        String chosen = chosen(player);
+        return chosen.equals(NONE) ? null : Component.literal(" ").append(text(chosen))
                 .withStyle(s -> s.withColor(ChatFormatting.GOLD).withInsertion(MARK));
     }
 
@@ -98,14 +142,10 @@ public final class Titles {
                         java.util.stream.Stream.concat(earned(c.getSource().getPlayerOrException()).stream().map(Titles::id), java.util.stream.Stream.of(NONE)), b))
                 .executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
-                    String wanted = StringArgumentType.getString(c, "title");
-                    String chosen = wanted.equals(NONE) ? NONE : earned(player).stream().filter(t -> id(t).equals(wanted)).findFirst().orElse(null);
-                    if (chosen == null) {
+                    if (!choose(player, StringArgumentType.getString(c, "title"))) {
                         c.getSource().sendFailure(Component.translatable("vatra.title.not_earned"));
                         return 0;
                     }
-                    data(player).putString(CHOSEN, chosen);
-                    refresh(player);
                     c.getSource().sendSuccess(() -> Component.translatable("vatra.title.changed", player.getDisplayName()), false);
                     return 1;
                 })));
@@ -113,10 +153,15 @@ public final class Titles {
 
     /** For the server's own log, which has no translations: "sabre_master" -> "Sabre Master". */
     private static String english(String key) {
-        return org.apache.commons.lang3.text.WordUtils.capitalizeFully(id(key).replace('_', ' '));
+        return org.apache.commons.lang3.text.WordUtils.capitalizeFully(last(key).replace('_', ' '));
     }
 
-    private static String id(String tag) {
-        return tag.substring(tag.lastIndexOf('.') + 1);
+    /** What a title is called in the command and in messages: "sabre_master". */
+    private static String id(String title) {
+        return last(ALL.get(title));
+    }
+
+    private static String last(String key) {
+        return key.substring(key.lastIndexOf('.') + 1);
     }
 }

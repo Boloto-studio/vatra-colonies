@@ -58,9 +58,21 @@ public final class Skills {
         }
     }
 
+    /** Whether the player learned every skill in a tree. */
+    static boolean finished(ServerPlayer player, ResourceLocation tree) {
+        return !(player instanceof FakePlayer) && ModList.get().isLoaded("puffish_skills") && Api.finished(player, tree);
+    }
+
     private static final class Api { // only loaded when the skill mod is there
         static void add(ServerPlayer player, ResourceLocation tree, int amount) {
             SkillsAPI.getCategory(tree).flatMap(c -> c.getExperience()).ifPresent(e -> e.addTotal(player, amount));
+        }
+
+        static boolean finished(ServerPlayer player, ResourceLocation tree) {
+            return SkillsAPI.getCategory(tree).map(c -> {
+                long all = c.streamSkills().count();
+                return all > 0 && c.streamUnlockedSkills(player).count() >= all;
+            }).orElse(false);
         }
     }
 }

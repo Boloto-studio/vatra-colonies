@@ -5,6 +5,7 @@ import studio.boloto.vatracolonies.camera.CameraConfig;
 import studio.boloto.vatracolonies.fighting.FightConfig;
 import studio.boloto.vatracolonies.hud.HudConfig;
 import studio.boloto.vatracolonies.menu.MenuConfig;
+import studio.boloto.vatracolonies.menus.MenusConfig;
 import studio.boloto.vatracolonies.report.ReportConfig;
 
 /** config/vatracolonies-client.toml */
@@ -20,6 +21,7 @@ public final class HintConfig {
         CameraConfig.define(builder);
         FightConfig.defineClient(builder);
         HudConfig.define(builder);
+        MenusConfig.define(builder);
         SPEC = builder.build();
     }
 
