@@ -1,7 +1,14 @@
 package studio.boloto.vatracolonies.citizens;
 
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
+import com.mojang.logging.LogUtils;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -9,223 +16,179 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.tags.FluidTags;
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.slf4j.Logger;
 
 /**
- * Livelier citizens: a real walk, breathing, small gestures while they stand about, talking with their hands, and leaning into work.
- * It is added on top of Minecraft's plain movement every time one is drawn and taken off again after, because citizens with the same job
- * share one model. Only what is seen changes, nothing about how citizens behave.
+ * Citizens move like the player of "Fresh Animations: Player Extension" by FreshLX. The formulas are read from that pack's own, unchanged file in
+ * the resourcepacks folder (it doesn't have to be switched on, and shouldn't be: then it would also change real players, who belong to Epic Fight).
+ * Without the file citizens move as Minecraft has them. Citizens with the same job share one model, so everything is put back after each one.
  */
 public final class CitizenMoves {
-    private static final float PI = (float) Math.PI, HIP = 12, SLOT = 7;
+    private static final Logger LOG = LogUtils.getLogger();
+    private static final String FILE = "FA+Player-v1.1.zip";
+    private static final String[] PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"}, AXES = {"rx", "ry", "rz", "tx", "ty", "tz"};
+    /** Where Minecraft hangs these parts on a player; the pack counts from there. */
+    private static final float[][] HUNG = {{0, 0, 0}, {0, 0, 0}, {-5, 2, 0}, {5, 2, 0}, {-1.9F, 12, 0}, {1.9F, 12, 0}};
+    private static final float[][] PACK = {{0, 0, 0}, {0, 0, 0}, {-5, 2, 0}, {5, 2, 0}, {-2, 12, 0}, {2, 12, 0}};
+    private static final List<String> INPUTS = List.of("limb_swing", "limb_speed", "head_pitch", "head_yaw", "frame_time", "swing_progress", "is_hurt", "age", "id",
+            "is_riding", "rot_x", "rot_y", "pos_y", "is_on_ground", "is_in_water", "is_climbing", "is_jumping", "is_using_item", "is_blocking", "is_right_handed",
+            "is_swinging_right_arm", "is_swinging_left_arm", "is_holding_item_right", "is_holding_item_left", "fluid_depth_up", "is_in_lava");
     private static final Map<LivingEntity, State> STATES = new WeakHashMap<>();
 
+    private static Formulas formulas;
+    private static boolean tried;
+    private static int[] in, out;
     private static final ModelPart[] parts = new ModelPart[7];
     private static final PartPose[] before = new PartPose[7];
     private static boolean changed;
+    private static final List<String> SKIRTS = List.of("dress", "skirt", "NobleDress");
+    private static ModelPart skirt;
+    private static PartPose skirtBefore;
+    private static int legScaleRight, legScaleLeft;
 
-    /** What has to be remembered from one picture to the next, so that nothing jumps. */
+    /** What one citizen's movement remembers from picture to picture. */
     private static final class State {
-        float talk, still, last;
-        int checked = -100;
-        LivingEntity partner;
+        float[] v;
+        float last = -1, yaw;
     }
 
     private CitizenMoves() {}
 
+    private static boolean ready() {
+        if (tried) return formulas != null;
+        tried = true;
+        Path file = FMLPaths.GAMEDIR.get().resolve("resourcepacks").resolve(FILE);
+        if (!Files.exists(file)) {
+            LOG.info("No {} in resourcepacks: citizens move as usual", FILE);
+            return false;
+        }
+        try {
+            Map<String, Float> fixed = new HashMap<>();
+            for (String each : List.of("is_first_person_hand", "is_gliding", "is_in_gui", "is_paused", "is_crawling", "is_swimming", "is_sneaking", "is_sprinting",
+                    "move_forward", "move_strafing", "rule_index", "varb.fcc",
+                    // what citizens never do: fly, glide, swim like a fish, crouch, step sideways
+                    "var.gliding", "var.gfast", "var.flying", "var.is_flying", "var.swim", "var.swim_up", "var.sneak", "var.sneak2", "var.Asneak", "var.strafe", "var.sidwd_drag",
+                    "var.sprint", "var.root_angle", "var.laying", "var.Rmap", "var.Lmap")) fixed.put(each, 0F);
+            Set<String> inputs = new HashSet<>(INPUTS), results = new HashSet<>(List.of("right_leg.sy", "left_leg.sy"));
+            for (String part : PARTS) for (String axis : AXES) results.add(part + "." + axis);
+            Formulas made = new Formulas(file, "player.jem", inputs, fixed, results);
+            in = INPUTS.stream().mapToInt(made::place).toArray();
+            out = new int[36];
+            for (int p = 0; p < 6; p++) for (int a = 0; a < 6; a++) out[p * 6 + a] = made.place(PARTS[p] + "." + AXES[a]);
+            legScaleRight = made.place("right_leg.sy");
+            legScaleLeft = made.place("left_leg.sy");
+            formulas = made;
+            LOG.info("Citizens move with {} formulas of Fresh Animations: Player Extension by FreshLX", made.count());
+        } catch (Exception e) {
+            LOG.error("Can't read the citizens' movement from {}", FILE, e);
+        }
+        return formulas != null;
+    }
+
     public static void before(EntityModel<?> model, LivingEntity entity, float partial) {
         changed = false;
         if (!(entity instanceof AbstractEntityCitizen citizen) || !(model instanceof HumanoidModel<?> m) || !MovesConfig.on.get()) return;
-        if (citizen.getPose() == Pose.SLEEPING || citizen.isPassenger() || citizen.isInWater() || citizen.deathTime > 0) return;
-        if (citizen.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 48 * 48) return;
-        ModelPart[] all = {m.head, m.hat, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+        if (citizen.getPose() == Pose.SLEEPING || citizen.deathTime > 0 || !ready()) return;
+        if (citizen.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 64 * 64) return;
+        ModelPart[] all = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg, m.hat};
         for (int i = 0; i < 7; i++) {
             parts[i] = all[i];
             before[i] = all[i].storePose();
         }
         changed = true;
-        move(m, citizen, partial);
+        State s = STATES.computeIfAbsent(citizen, c -> new State());
+        float now = citizen.tickCount + partial;
+        if (s.v == null || now != s.last) work(m, citizen, s, partial, now); // shaders draw everyone twice per picture
+        pose(s.v);
+        skirt = null;
+        for (String each : SKIRTS) if (skirt == null && m.body.hasChild(each)) skirt = m.body.getChild(each);
+        if (skirt != null && citizen.isPassenger()) skirt = null;
+        if (skirt != null) skirt();
+    }
+
+    /** Shorter steps under a skirt, which hangs straight down from the hips and swings out with the legs. */
+    private static void skirt() {
+        skirtBefore = skirt.storePose();
+        float open = 0, hip = parts[1].z + 12 * Mth.sin(parts[1].xRot);
+        for (int i = 4; i < 6; i++) {
+            float was = parts[i].xRot, now = .3F * (float) Math.tanh(was / .45F);
+            parts[i].y = Math.max(11.2F, parts[i].y + 12 * (Mth.cos(was) - Mth.cos(now))); // the feet stay on the ground
+            parts[i].z = hip;
+            parts[i].xRot = now;
+            open = Math.max(open, 10 * Mth.sin(Math.abs(now)) + 2.4F);
+        }
+        float lean = -parts[1].xRot;
+        Vector3f hang = new Vector3f(skirt.x, skirt.y - 12, skirt.z).rotateX(lean);
+        skirt.setPos(hang.x, hang.y + 12, hang.z);
+        skirt.xRot += lean;
+        skirt.zScale = Mth.clamp(open / 4.5F, 1, 1.25F);
     }
 
     public static void after() {
-        if (changed) for (int i = 0; i < 7; i++) parts[i].loadPose(before[i]);
+        if (!changed) return;
+        for (int i = 0; i < 7; i++) parts[i].loadPose(before[i]);
+        parts[4].yScale = parts[5].yScale = 1;
+        if (skirt != null) {
+            skirt.loadPose(skirtBefore);
+            skirt.zScale = 1;
+            skirt = null;
+        }
         changed = false;
     }
 
-    private static void move(HumanoidModel<?> m, AbstractEntityCitizen citizen, float partial) {
-        float time = (citizen.tickCount + partial) / 20, own = citizen.getId() * .618F % 1 * 100, t = time + own;
-        float speed = Math.min(1, citizen.walkAnimation.speed(partial)), step = citizen.walkAnimation.position(partial) * (citizen.isBaby() ? 3 : 1) * .6662F;
-        float walk = Mth.clamp(speed * 1.8F, 0, 1);
-        State s = STATES.computeIfAbsent(citizen, c -> new State());
-        float passed = Mth.clamp(time - s.last, 0, .25F);
-        s.last = time;
-        boolean aiming = busy(m.rightArmPose) || busy(m.leftArmPose), hitting = m.attackTime > 0;
-        s.still = toward(s.still, walk < .1F && !hitting && !aiming ? 1 : 0, passed * 3);
-        s.talk = toward(s.talk, s.still > .5F && partner(citizen, s) != null ? 1 : 0, passed * 2);
-
-        // walking: the hips sink as the legs open, so that the feet stay on the ground, and the shoulders turn against them
-        m.rightLeg.xRot *= .72F;
-        m.leftLeg.xRot *= .72F;
-        float open = Math.max(Math.abs(m.rightLeg.xRot), Math.abs(m.leftLeg.xRot));
-        float drop = HIP * (1 - Mth.cos(open)) * .9F, side = 0;
-        float lean = .07F * walk, turn = -Mth.cos(step) * .17F * walk, roll = Mth.sin(step) * .045F * walk;
-        if (!aiming && !hitting) {
-            m.rightArm.xRot *= .8F;
-            m.leftArm.xRot *= .8F;
+    private static void work(HumanoidModel<?> m, AbstractEntityCitizen c, State s, float partial, float now) {
+        float passed = Mth.clamp((now - s.last) / 20, 0, .1F), yaw = Mth.rotLerp(partial, c.yBodyRotO, c.yBodyRot);
+        if (s.v == null || now < s.last || now - s.last > 20) { // first seen, or not for a while: nothing to go on from
+            s.v = new float[formulas.size()];
+            s.yaw = yaw;
+            passed = 0;
         }
-        float headX = 0, headY = 0, headZ = -roll * .5F;
-
-        // standing: breathing, and the weight going from one leg to the other
-        float breath = Mth.sin(t * 1.7F), idle = 1 - walk;
-        float sway = smooth(Mth.sin(t * .42F) * 1.6F) * s.still;
-        lean += breath * .012F;
-        side += sway * .8F;
-        roll += sway * .03F;
-        headZ -= sway * .03F;
-        m.rightArm.zRot += (.03F + breath * .015F) * idle;
-        m.leftArm.zRot -= (.03F + breath * .015F) * idle;
-
-        if (hitting) { // working: the whole back goes into the swing
-            float swing = Mth.sin(m.attackTime * PI);
-            lean += .24F * swing;
-            headX += .12F * swing;
-            drop += .5F * swing;
+        s.last = now;
+        s.yaw += Mth.wrapDegrees(yaw - s.yaw); // never jumps from 180 to -180
+        float[] v = s.v;
+        boolean right = c.getMainArm() == HumanoidArm.RIGHT, swings = m.attackTime > 0, main = c.swingingArm != InteractionHand.OFF_HAND;
+        float speed = Math.min(1, c.walkAnimation.speed(partial)), look = Mth.rotLerp(partial, c.yHeadRotO, c.yHeadRot);
+        float[] known = {c.walkAnimation.position(partial) * (c.isBaby() ? 3 : 1), c.isPassenger() ? 0 : speed, Mth.lerp(partial, c.xRotO, c.getXRot()), Mth.wrapDegrees(look - yaw), passed, m.attackTime,
+                yes(c.hurtTime > 0), now, c.getId(), yes(c.isPassenger()), Mth.lerp(partial, c.xRotO, c.getXRot()) * Mth.DEG_TO_RAD, s.yaw * Mth.DEG_TO_RAD, (float) Mth.lerp(partial, c.yo, c.getY()),
+                yes(c.onGround()), yes(c.isInWater()), yes(c.onClimbable()), yes(!c.onGround() && c.getDeltaMovement().y > .1), yes(c.isUsingItem()), yes(c.isBlocking()), yes(right),
+                yes(swings && main == right), yes(swings && main != right), yes(!(right ? c.getMainHandItem() : c.getOffhandItem()).isEmpty()),
+                yes(!(right ? c.getOffhandItem() : c.getMainHandItem()).isEmpty()), (float) c.getFluidHeight(FluidTags.WATER), yes(c.isInLava())};
+        for (int i = 0; i < known.length; i++) v[in[i]] = known[i];
+        for (int p = 0; p < 6; p++) {
+            ModelPart part = parts[p];
+            v[out[p * 6]] = p == 1 ? 0 : part.xRot;
+            v[out[p * 6 + 1]] = part.yRot;
+            v[out[p * 6 + 2]] = part.zRot;
+            boolean arm = p == 2 || p == 3;
+            v[out[p * 6 + 3]] = arm ? part.x : PACK[p][0];
+            v[out[p * 6 + 4]] = PACK[p][1];
+            v[out[p * 6 + 5]] = arm ? part.z : 0;
         }
-
-        float gesture = s.still * (1 - s.talk);
-        if (gesture > .01F) {
-            float at = t / SLOT;
-            int which = Math.floorMod((int) at * 31 + citizen.getId() * 17, 11);
-            float u = at - (int) at, e = ease(u / .16F) * ease((1 - u) / .16F) * gesture;
-            boolean free = citizen.getMainHandItem().isEmpty() && citizen.getOffhandItem().isEmpty();
-            switch (free ? which : which % 3) {
-                case 0, 1 -> { // looks around
-                    float look = Mth.sin(u * 2 * PI) * e;
-                    headY += look * .75F;
-                    turn += look * .22F;
-                }
-                case 3 -> { // scratches their head
-                    arm(m.rightArm, -2.55F + Mth.sin(t * 16) * .07F, .35F, -.38F, e);
-                    headZ += .13F * e;
-                    headX += .08F * e;
-                }
-                case 4 -> { // stretches
-                    arm(m.rightArm, -2.95F, 0, .22F, e);
-                    arm(m.leftArm, -2.95F, 0, -.22F, e);
-                    lean -= .11F * e;
-                    headX -= .3F * e;
-                }
-                case 5 -> { // looks at their hands
-                    float turned = Mth.sin(t * 2.4F) * .12F;
-                    arm(m.rightArm, -.95F + turned, -.3F, 0, e);
-                    arm(m.leftArm, -.95F - turned, .3F, 0, e);
-                    headX += .5F * e;
-                }
-                case 6, 7 -> { // hands behind the back, chest out
-                    arm(m.rightArm, .5F, 0, -.24F, e);
-                    arm(m.leftArm, .5F, 0, .24F, e);
-                    lean -= .05F * e;
-                    headX -= .06F * e;
-                }
-                case 8 -> { // wipes their brow
-                    arm(m.leftArm, -2.05F, .55F + Mth.sin(t * 5) * .22F, .1F, e);
-                    headX += .14F * e;
-                }
-                case 9 -> { // taps a foot
-                    m.rightLeg.xRot -= Math.max(0, Mth.sin(t * 9)) * .13F * e;
-                    headX += .05F * e;
-                }
-                default -> {}
-            }
-        }
-
-        if (s.talk > .01F && s.partner != null) { // they take turns: one tells something, the other listens
-            float shared = citizen.level().getGameTime() % 100000 + partial, turnTime = shared / 64;
-            boolean first = citizen.getId() < s.partner.getId();
-            float mine = Mth.clamp(Mth.sin(turnTime * PI) * (first ? 4 : -4) + .5F, 0, 1) * s.talk, listening = s.talk - mine;
-            float a = Mth.sin(t * 3.1F), b = Mth.sin(t * 2.3F + 1.4F);
-            boolean free = citizen.getMainHandItem().isEmpty();
-            if (free) arm(m.rightArm, -.75F + a * .3F, -.15F + b * .2F, .12F, mine);
-            arm(m.leftArm, -.5F + b * .3F, .15F + a * .2F, -.12F, mine * .8F);
-            turn += b * .07F * mine;
-            headX += (a * .06F) * mine + Math.max(0, Mth.sin(t * 5.2F)) * .11F * listening * (Mth.sin(t * .9F) > 0 ? 1 : 0);
-            headZ += b * .05F * mine + .05F * listening;
-        }
-
-        // everything above the hips turns as one piece around them
-        Quaternionf q = new Quaternionf().rotationZYX(roll, turn, lean);
-        for (int i = 0; i < 5; i++) {
-            Vector3f p = new Vector3f(parts[i].x, parts[i].y - HIP, parts[i].z).rotate(q);
-            parts[i].setPos(p.x + side, p.y + HIP + drop, p.z);
-        }
-        m.body.xRot += lean;
-        m.body.yRot += turn;
-        m.body.zRot += roll;
-        for (ModelPart arm : new ModelPart[]{m.rightArm, m.leftArm}) {
-            arm.yRot += turn;
-            arm.zRot += roll;
-        }
-        for (ModelPart head : new ModelPart[]{m.head, m.hat}) {
-            head.xRot += headX;
-            head.yRot += headY;
-            head.zRot += headZ;
-        }
-        for (ModelPart leg : new ModelPart[]{m.rightLeg, m.leftLeg}) {
-            leg.x += side;
-            leg.y += drop;
-            leg.zRot += side / HIP; // the feet stay where they are
-        }
+        formulas.run(v);
     }
 
-    /** Whoever stands close by, looked for once a second. */
-    private static LivingEntity partner(AbstractEntityCitizen citizen, State s) {
-        if (citizen.tickCount - s.checked >= 20) {
-            s.checked = citizen.tickCount;
-            s.partner = null;
-            double best = 3.2 * 3.2;
-            for (LivingEntity other : citizen.level().getEntitiesOfClass(LivingEntity.class, citizen.getBoundingBox().inflate(3.2, 1, 3.2),
-                    o -> o != citizen && (o instanceof AbstractEntityCitizen || o instanceof Player && !o.isSpectator()) && o.getPose() != Pose.SLEEPING && o.walkAnimation.speed() < .1F)) {
-                double far = other.distanceToSqr(citizen);
-                if (far < best && facing(citizen, other)) {
-                    best = far;
-                    s.partner = other;
-                }
-            }
+    private static void pose(float[] v) {
+        for (int p = 0; p < 6; p++) {
+            ModelPart part = parts[p];
+            float rx = v[out[p * 6]], ry = v[out[p * 6 + 1]], rz = v[out[p * 6 + 2]];
+            // some jobs' models hang a part elsewhere: that bit turns along
+            boolean arm = p == 2 || p == 3;
+            Vector3f off = new Vector3f(arm ? 0 : part.x - HUNG[p][0], part.y - HUNG[p][1], arm ? 0 : part.z - HUNG[p][2]).rotate(new Quaternionf().rotationZYX(rz, ry, rx));
+            part.setPos(v[out[p * 6 + 3]] + HUNG[p][0] - PACK[p][0] + off.x, v[out[p * 6 + 4]] + off.y, v[out[p * 6 + 5]] + off.z);
+            part.setRotation(p == 1 ? rx + part.xRot : rx, ry, rz);
         }
-        return s.partner;
+        parts[6].copyFrom(parts[0]);
+        parts[4].yScale = v[legScaleRight];
+        parts[5].yScale = v[legScaleLeft];
     }
 
-    private static boolean facing(LivingEntity a, LivingEntity b) {
-        double x = b.getX() - a.getX(), z = b.getZ() - a.getZ();
-        float to = (float) (Mth.atan2(z, x) * 180 / Math.PI) - 90;
-        return Math.abs(Mth.wrapDegrees(to - a.getYHeadRot())) < 50;
-    }
-
-    /** Bows, crossbows and shields have a pose of their own. */
-    private static boolean busy(HumanoidModel.ArmPose pose) {
-        return pose != HumanoidModel.ArmPose.EMPTY && pose != HumanoidModel.ArmPose.ITEM;
-    }
-
-    private static void arm(ModelPart arm, float x, float y, float z, float much) {
-        arm.xRot = Mth.lerp(much, arm.xRot, x);
-        arm.yRot = Mth.lerp(much, arm.yRot, y);
-        arm.zRot = Mth.lerp(much, arm.zRot, z);
-    }
-
-    private static float toward(float from, float to, float by) {
-        return from < to ? Math.min(to, from + by) : Math.max(to, from - by);
-    }
-
-    private static float ease(float u) {
-        u = Mth.clamp(u, 0, 1);
-        return u * u * (3 - 2 * u);
-    }
-
-    private static float smooth(float u) {
-        return Mth.clamp(u, -1, 1) * (1.5F - .5F * Mth.clamp(u, -1, 1) * Mth.clamp(u, -1, 1));
-    }
+    private static float yes(boolean b) { return b ? 1 : 0; }
 }

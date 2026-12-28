@@ -211,10 +211,13 @@ right with a 40x40 window at 18, 22; `PlayerPanel.frame` picks one. Spectators, 
 - **Looks** (`HudLook`, `skills/Looks`): the title decides the decoration, `/vatra_look PLAYERS LOOK` (admins, stories) overrides it and `title` gives it back. A look is
   four pictures in `textures/gui/hud/look/` drawn over the untouched bars, plus colours for the metal and the fire. The ring round Xaero's minimap hangs on `MinimapRendererMixin`.
 
-## Citizens' movement (1.31.0)
-`citizens/CitizenMoves` adds to MineColonies' plain Minecraft movement: a walk whose feet stay on the ground, breathing, small gestures while idle, talking with hands to whoever
-stands close, and leaning into work. It only changes what is drawn and puts the shared models back after each citizen. Off switch: `[citizens] livelyMovement`. Fresh Animations
-can't be used for them: its terms don't allow edited copies, and its villagers have other bodies.
+### Citizens move like Fresh Animations (1.32.0)
+Citizens walk, run, stand, sit and work with the movement of **Fresh Animations: Player Extension by FreshLX** (https://modrinth.com/resourcepack/fa-player-extension). `citizens/Formulas.java`
+reads the formulas from the pack's own unchanged file, `resourcepacks/FA+Player-v1.1.zip`, when the first citizen is drawn, and turns them into a class, which takes about 2 microseconds per
+citizen (walking through them took 83). `citizens/CitizenMoves.java` fills in what is known about the citizen and puts the shared models back afterwards. The pack must **not** be switched on
+in the resource pack list: it would also change real players, who belong to Epic Fight. Without the file citizens move as Minecraft has them. For a newer version of the pack, change `FILE`.
+Women's steps are shorter under a skirt (`dress`, `skirt`, `NobleDress`), which hangs straight and swings along. Off switch: `[citizens] livelyMovement`.
+The pack's terms allow it in a modpack unedited, and ask for credit when it is built upon. Never copy its files into this mod.
 
 ## Vatra's own menus
 Package `menus`. `ScreenSwap` puts our screens where the game opens its own; each has a switch in `[menus]` of `vatracolonies-client.toml`, which gives back the usual
