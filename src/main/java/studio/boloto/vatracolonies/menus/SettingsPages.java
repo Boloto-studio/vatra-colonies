@@ -12,7 +12,6 @@ import java.util.function.DoubleFunction;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
-import net.minecraft.client.CloudStatus;
 import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
@@ -67,7 +66,6 @@ final class SettingsPages {
             options.renderDistance().set(Math.min(view, farthestView(options)));
             options.framerateLimit().set(frames);
             options.graphicsMode().set(plain ? GraphicsStatus.FAST : GraphicsStatus.FANCY);
-            options.cloudStatus().set(plain ? CloudStatus.OFF : CloudStatus.FANCY);
             options.particles().set(plain ? ParticleStatus.DECREASED : ParticleStatus.ALL);
             options.entityShadows().set(!plain);
             options.save();
