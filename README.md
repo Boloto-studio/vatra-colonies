@@ -203,7 +203,7 @@ with its songs in `music/`. `SongLoaderMixin` takes any song missing from that f
 Package `hud`, one overlay in place of the hotbar layer: `PlayerPanel` (portrait, bars, armour, body condition), `SmallPanels` (mount, later party members), `Effects`,
 `Hotbar` (items, experience or jump, air). `VatraHud` hides the pieces it replaces by their overlay names, `BattleModeGuiMixin` hides Epic Fight's stamina bar.
 `Vitals` keeps what the bars show, which runs after the real numbers.
-Settings: `[hud]` in `vatracolonies-client.toml` (`newHud`, `lessMotion`, `effectsTop`). Other portrait frames: `textures/gui/hud/frame_NAME.png`, 64x84, flat on the
+Settings: `[hud]` in `vatracolonies-client.toml` (`newHud`, `lessMotion`, `effectsTop`, `panelSize`: percent, rounded so that pixels stay even, 75 = two thirds at interface size 3). Other portrait frames: `textures/gui/hud/frame_NAME.png`, 64x84, flat on the
 right with a 40x40 window at 18, 22; `PlayerPanel.frame` picks one. Spectators, and views through another camera, keep Minecraft's own behaviour.
 
 ## Vatra's own menus
@@ -230,7 +230,7 @@ Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the
 - **Village chests are watched** (`VillageChests`). Chests the world filled inside a village count what a player takes (up to 4 of one item = one thing): a warning after 5,
   anger after 10, one forgotten every 10 minutes. Anger is the villagers' opinion of the player set to -175, so prices rise and guards attack for one to two game days.
 - **Guards really defend villages** (`DefendVillageMixin`). Recruits' own check is the wrong way round and never found a villager. Hired soldiers stay out of it.
-  `guardsWhenAngry` (draft, 0 = off) calls more guards when a village has too few.
+  `guardsWhenAngry` (4, 0 = off) calls more guards when a village has too few. Soldiers nobody hired can't hurt villagers: one stray hit used to turn them on the whole village.
 
 ## Camera (1.24.0)
 Package `camera`: in third person the mouse turns only the camera, also with Epic Fight (`FreeCamera`, `FightInput`). Attacks turn the body to the camera, lock-on and riding keep their own
@@ -241,3 +241,8 @@ Package `fighters`: MineColonies' barbarians, pirates and drowned pirates fight 
 reach the target. Mummies, amazons and norsemen have bodies of their own and keep their plain attacks. Raiders' pictures are 64x32, so `FighterBodies` stretches the picture coordinates of Epic
 Fight's old body. Its skeleton is read on use: on a server it loads after the common setup. `RecruitBodyMixin` gives recruits a player's body, `ClothesLayer` moves their clothes onto it.
 `ItemBarMixin`: durability bars stay visible in chests with the Immersive Interfaces lid.
+
+## Ordinary slabs from the architect's cutter
+`world/PlainShapes.java`: where the game already has a slab, stairs, wall, fence or fence gate of a material, Domum Ornamentum's cutter gives that one instead of
+its own look-alike (`ArchitectsCutterRecipeMixin`), and building plans use it too (`BlueprintMixin`). Found by name (`oak_planks` → `oak_slab`), so mods' blocks
+are covered. Doors and trapdoors stay, because the cutter's look different. Placed blocks and items already in chests stay as they are.

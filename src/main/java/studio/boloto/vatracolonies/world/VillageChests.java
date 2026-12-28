@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -168,7 +169,16 @@ public final class VillageChests {
         }
     }
 
-    /** Draft, off by default: fills the village up to the set number of guards. */
+    /**
+     * Soldiers nobody hired can't hurt villagers. In Villager Recruits one stray arrow or wide swing is enough: from then on the guard takes
+     * that villager for an enemy and hunts them down.
+     */
+    @SubscribeEvent
+    public static void onAttack(final LivingAttackEvent event) {
+        if (event.getEntity() instanceof Villager && event.getSource().getEntity() instanceof final Mob mob && Guards.isFree(mob)) event.setCanceled(true);
+    }
+
+    /** Fills the village up to the set number of guards. */
     private static void callGuards(final ServerLevel level, final Player player, final List<Villager> villagers, final AABB around) {
         final int wanted = WorldConfig.EXTRA_GUARDS.get();
         if (wanted == 0) return;

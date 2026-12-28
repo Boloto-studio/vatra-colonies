@@ -31,8 +31,8 @@ public final class WorldConfig {
         WARN_AT = builder.comment("Things taken before the warning. Up to 4 of the same item count as one thing.").defineInRange("warnAfter", 5, 1, 1000);
         ANGRY_AT = builder.comment("Things taken before the village's guards attack.").defineInRange("angryAfter", 10, 1, 1000);
         FORGET_MINUTES = builder.comment("Minutes of play until the village forgets one thing.").defineInRange("forgetMinutes", 10, 1, 10000);
-        EXTRA_GUARDS = builder.comment("Draft, off: when a village gets angry and has fewer guards nearby than this, more come running. Needs Villager Recruits.")
-                .defineInRange("guardsWhenAngry", 0, 0, 12);
+        EXTRA_GUARDS = builder.comment("When a village gets angry and has fewer guards nearby than this, more come running. Needs Villager Recruits. 0 = off.")
+                .defineInRange("guardsWhenAngry", 4, 0, 12);
         builder.pop();
         SPEC = builder.build();
     }

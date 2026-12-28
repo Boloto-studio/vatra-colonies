@@ -65,8 +65,12 @@ public final class VatraHud {
         if (survival && Hotbar.air(g, player, VITALS, width, height, passed)) gui.leftHeight = Math.max(gui.leftHeight, 70);
         if (!debug) { // the F3 text needs both corners
             if (survival) {
+                float size = HudConfig.panelScale();
+                g.pose().pushPose();
+                g.pose().scale(size, size, 1);
                 PlayerPanel.draw(g, player, VITALS, now);
                 SmallPanels.draw(g, SmallPanels.all(player), now);
+                g.pose().popPose();
             }
             Effects.draw(gui, g, player, width, height, now);
         }
