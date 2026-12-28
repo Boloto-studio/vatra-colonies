@@ -47,6 +47,20 @@ abstract class Wood extends AbstractWidget {
         return held == this;
     }
 
+    /** Whether it moves up under the mouse. Tabs, cards and switches stay where they are. */
+    protected boolean lifts() {
+        return true;
+    }
+
+    /** What the setting is called that this changes, for the narrator. */
+    @Nullable
+    Component setting;
+
+    @Override
+    protected net.minecraft.network.chat.MutableComponent createNarrationMessage() {
+        return super.createNarrationMessage().copy().append(setting == null ? Component.empty() : Component.literal(", ").append(setting));
+    }
+
     /** Milliseconds since it lit up. */
     protected float glowing() {
         return Motion.now() - litSince;
@@ -59,7 +73,7 @@ abstract class Wood extends AbstractWidget {
         if (!lit) litSince = 0;
         else if (litSince == 0) litSince = Math.max(1, Motion.now());
         g.pose().pushPose();
-        g.pose().translate(Art.snap(getX() + shiftX), Art.snap(getY() + shiftY) + (pressed() ? 1 : lit && !Motion.still() ? -1 : 0), 0);
+        g.pose().translate(Art.snap(getX() + shiftX), Art.snap(getY() + shiftY) + (pressed() ? 1 : lit && lifts() && !Motion.still() ? -1 : 0), 0);
         if (pressed()) g.setColor(.85f, .85f, .85f, 1);
         draw(g, mouseX - getX(), mouseY - getY());
         g.flush();

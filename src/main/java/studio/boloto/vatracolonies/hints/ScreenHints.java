@@ -95,6 +95,16 @@ public final class ScreenHints extends SimpleJsonResourceReloadListener {
         }
     }
 
+    /** Every screen explains itself once more. */
+    public static void forgetSeen() {
+        INSTANCE.seen = new HashSet<>();
+        try {
+            Files.deleteIfExists(seenFile());
+        } catch (IOException e) {
+            LOG.warn("Could not forget which hints were seen", e);
+        }
+    }
+
     private Set<String> seen() {
         if (seen == null) {
             seen = new HashSet<>();

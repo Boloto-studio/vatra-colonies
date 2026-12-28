@@ -11,7 +11,7 @@ import studio.boloto.vatracolonies.report.ReportConfig;
 /** config/vatracolonies-client.toml */
 public final class HintConfig {
     public static final ForgeConfigSpec SPEC;
-    static final ForgeConfigSpec.BooleanValue SHOW;
+    public static final ForgeConfigSpec.BooleanValue SHOW;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();

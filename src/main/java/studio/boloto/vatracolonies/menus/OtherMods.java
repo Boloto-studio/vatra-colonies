@@ -6,7 +6,9 @@ import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.buildings.workerbuildings.ITownHallView;
 import com.mojang.logging.LogUtils;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -14,10 +16,12 @@ import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.VideoSettingsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -50,7 +54,7 @@ final class OtherMods {
             return true;
         } catch (Throwable e) {
             if (e instanceof VirtualMachineError error) throw error;
-            if (COMPLAINED.add(what)) LOG.error("Could not open {}", what, e instanceof InvocationTargetException called ? called.getCause() : e);
+            if (COMPLAINED.add(what)) LOG.error("Could not use {}", what, e instanceof InvocationTargetException called ? called.getCause() : e);
             return false;
         }
     }
@@ -157,6 +161,195 @@ final class OtherMods {
         static void open(@Nullable ResourceLocation tree) {
             SkillsClientMod.getInstance().openScreen(Optional.ofNullable(tree));
         }
+    }
+
+    // ---- for the settings
+
+    /** A mod's own settings, the way Forge's list of mods opens them. */
+    static boolean settings(String mod, Screen before) {
+        return attempt("the settings of " + mod, () -> open(ModList.get().getModContainerById(mod).flatMap(c -> ConfigScreenHandler.getScreenFactoryFor(c.getModInfo()))
+                .orElseThrow(() -> new IllegalStateException("It has no settings screen")).apply(Minecraft.getInstance(), before)));
+    }
+
+    static boolean video(Screen before) {
+        return attempt("the video settings", () -> open(has("embeddium")
+                ? (Screen) Class.forName("me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI").getConstructor(Screen.class).newInstance(before)
+                : new VideoSettingsScreen(before, Minecraft.getInstance().options)));
+    }
+
+    static boolean horizonSettings(Screen before) {
+        return attempt("the horizon settings", () -> {
+            String name = "com.seibel.distanthorizons.common.wrappers.gui.GetConfigScreen";
+            Method screen;
+            try { // one file for two loaders: the mod renames the right class while the game starts
+                screen = Class.forName(name).getMethod("getScreen", Screen.class);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                screen = Class.forName(name + "_forge").getMethod("getScreen", Screen.class);
+            }
+            open((Screen) screen.invoke(null, before));
+        });
+    }
+
+    static boolean voiceSettings(Screen before) {
+        return attempt("the voice chat settings", () -> open((Screen) Class.forName("de.maxhenkel.voicechat.gui.VoiceChatSettingsScreen").getConstructor(Screen.class).newInstance(before)));
+    }
+
+    private static Object voice() throws ReflectiveOperationException {
+        return Class.forName("de.maxhenkel.voicechat.voice.client.ClientManager").getMethod("getPlayerStateManager").invoke(null);
+    }
+
+    static boolean voiceOn() {
+        boolean[] on = {false};
+        attempt("the voice chat switch", () -> on[0] = !(boolean) voice().getClass().getMethod("isDisabled").invoke(voice()));
+        return on[0];
+    }
+
+    static void voice(boolean on) {
+        attempt("the voice chat switch", () -> voice().getClass().getMethod("setDisabled", boolean.class).invoke(voice(), !on));
+    }
+
+    private static Object items() throws ReflectiveOperationException {
+        return Class.forName("mezz.jei.common.Internal").getMethod("getClientToggleState").invoke(null);
+    }
+
+    private static Object ask(String type, Object of, String what) throws ReflectiveOperationException {
+        return Class.forName(type).getMethod(what).invoke(of);
+    }
+
+    static boolean itemList() {
+        boolean[] on = {false};
+        attempt("the item list switch", () -> on[0] = (boolean) ask("mezz.jei.common.config.IClientToggleState", items(), "isOverlayEnabled"));
+        return on[0];
+    }
+
+    static void itemList(boolean on) {
+        if (itemList() != on) attempt("the item list switch", () -> ask("mezz.jei.common.config.IClientToggleState", items(), "toggleOverlayEnabled"));
+    }
+
+    // Xaero's Minimap
+
+    private static final String MAP = "xaero.hud.minimap.common.config.option.MinimapProfiledConfigOptions", OPTION = "xaero.lib.common.config.option.ConfigOption";
+
+    private static Object mapSettings() throws ReflectiveOperationException {
+        Class<?> hud = Class.forName("xaero.common.HudMod");
+        return hud.getMethod("getHudConfigs").invoke(hud.getField("INSTANCE").get(null));
+    }
+
+    private static Object mapProfile() throws ReflectiveOperationException {
+        Object manager = ask("xaero.lib.common.config.channel.ConfigChannel", mapSettings(), "getClientConfigManager");
+        return ask("xaero.lib.client.config.ClientConfigManager", manager, "getCurrentProfile");
+    }
+
+    /** @return 0 round, 1 square, 2 off */
+    static int minimap() {
+        int[] shape = {2};
+        attempt("the minimap's settings", () -> {
+            Method get = Class.forName("xaero.lib.common.config.Config").getMethod("get", Class.forName(OPTION));
+            Class<?> options = Class.forName(MAP);
+            if (Boolean.TRUE.equals(get.invoke(mapProfile(), options.getField("DISPLAY_MINIMAP").get(null)))) shape[0] = (int) get.invoke(mapProfile(), options.getField("SHAPE").get(null)) == 1 ? 0 : 1;
+        });
+        return shape[0];
+    }
+
+    static void minimap(int shape) {
+        attempt("the minimap's settings", () -> {
+            Object profile = mapProfile();
+            Class<?> options = Class.forName(MAP);
+            Method set = profile.getClass().getMethod("set", Class.forName(OPTION), Object.class);
+            set.invoke(profile, options.getField("DISPLAY_MINIMAP").get(null), shape != 2);
+            if (shape != 2) set.invoke(profile, options.getField("SHAPE").get(null), shape == 0 ? 1 : 0);
+            Object files = ask("xaero.lib.common.config.channel.ConfigChannel", mapSettings(), "getClientConfigProfileIO");
+            for (Method save : files.getClass().getMethods()) {
+                if (!save.getName().equals("save") || save.getParameterCount() != 1 || !save.getParameterTypes()[0].isInstance(profile)) continue;
+                save.invoke(files, profile);
+                return;
+            }
+            throw new NoSuchMethodException("save");
+        });
+    }
+
+    // Distant Horizons
+
+    private static final String FAR = "com.seibel.distanthorizons.api.";
+
+    private static Object farDistance() throws ReflectiveOperationException {
+        Object all = Class.forName(FAR + "DhApi$Delayed").getField("configs").get(null);
+        if (all == null) throw new IllegalStateException("Distant Horizons isn't ready");
+        Object graphics = ask(FAR + "interfaces.config.IDhApiConfig", all, "graphics");
+        return ask(FAR + "interfaces.config.client.IDhApiGraphicsConfig", graphics, "chunkRenderDistance");
+    }
+
+    /** How far the horizon is, in chunks, or 0 if there is none. */
+    static int horizon() {
+        int[] far = {0};
+        if (has("distanthorizons")) attempt("the horizon's distance", () -> far[0] = (int) ask(FAR + "interfaces.config.IDhApiConfigValue", farDistance(), "getValue"));
+        return far[0];
+    }
+
+    static void horizon(int chunks) {
+        if (!has("distanthorizons")) return;
+        attempt("the horizon's distance", () -> {
+            // the mod's own setting, which it saves; one set through its API is gone after a restart
+            Object value = Class.forName("com.seibel.distanthorizons.core.config.Config$Client$Advanced$Graphics$Quality").getField("lodChunkRenderDistanceRadius").get(null);
+            value.getClass().getMethod("set", Object.class).invoke(value, chunks);
+        });
+    }
+
+    // Oculus
+
+    private static final String SHADERS = "net.irisshaders.iris.", QUALITY = "SHADOW_QUALITY", REACH = "shadowDistance";
+    /** Quality and reach of the shadows, in the words of the pack's shaders (Complementary). */
+    private static final String[][] SHADOWS = {{"-1", "64.0"}, {"0", "96.0"}, {"1", "128.0"}, {"2", "192.0"}, {"3", "224.0"}};
+
+    private static Object shaderSettings() throws ReflectiveOperationException {
+        Object api = Class.forName(SHADERS + "api.v0.IrisApi").getMethod("getInstance").invoke(null);
+        return ask(SHADERS + "api.v0.IrisApi", api, "getConfig");
+    }
+
+    static boolean shaders() {
+        boolean[] on = {false};
+        if (has("oculus")) attempt("the shader switch", () -> on[0] = (boolean) ask(SHADERS + "api.v0.IrisApiConfig", shaderSettings(), "areShadersEnabled"));
+        return on[0];
+    }
+
+    static void shaders(boolean on) {
+        if (has("oculus")) attempt("the shader switch", () -> Class.forName(SHADERS + "api.v0.IrisApiConfig").getMethod("setShadersEnabledAndApply", boolean.class).invoke(shaderSettings(), on));
+    }
+
+    static boolean shaderPacks(Screen before) {
+        return attempt("the shader packs", () -> {
+            Object api = Class.forName(SHADERS + "api.v0.IrisApi").getMethod("getInstance").invoke(null);
+            open((Screen) Class.forName(SHADERS + "api.v0.IrisApi").getMethod("openMainIrisScreenObj", Object.class).invoke(api, before));
+        });
+    }
+
+    /** @return which of the levels the shadows are on, or -1 if there are no shaders or they don't know these levels */
+    static int shadows() {
+        int[] level = {-1};
+        if (has("oculus")) attempt("the shadow setting", () -> {
+            Optional<?> pack = (Optional<?>) Class.forName(SHADERS + "Iris").getMethod("getCurrentPack").invoke(null);
+            if (pack.isEmpty()) return;
+            Object options = pack.get().getClass().getMethod("getShaderPackOptions").invoke(pack.get());
+            Object known = options.getClass().getMethod("getOptionSet").invoke(options);
+            Map<?, ?> texts = (Map<?, ?>) known.getClass().getMethod("getStringOptions").invoke(known);
+            if (!texts.containsKey(QUALITY) || !texts.containsKey(REACH)) return;
+            Object values = options.getClass().getMethod("getOptionValues").invoke(options);
+            String now = (String) Class.forName(SHADERS + "shaderpack.option.values.OptionValues").getMethod("getStringValueOrDefault", String.class).invoke(values, QUALITY);
+            level[0] = Math.max(0, Math.min(SHADOWS.length - 1, Integer.parseInt(now.trim()) + 1));
+        });
+        return level[0];
+    }
+
+    /** @param now whether to load the shaders again right away */
+    @SuppressWarnings("unchecked")
+    static void shadows(int level, boolean now) {
+        if (has("oculus")) attempt("the shadow setting", () -> {
+            Class<?> iris = Class.forName(SHADERS + "Iris");
+            Map<String, String> next = (Map<String, String>) iris.getMethod("getShaderPackOptionQueue").invoke(null);
+            next.put(QUALITY, SHADOWS[level][0]);
+            next.put(REACH, SHADOWS[level][1]);
+            if (now) iris.getMethod("reload").invoke(null);
+        });
     }
 
     private static void open(Screen screen) {

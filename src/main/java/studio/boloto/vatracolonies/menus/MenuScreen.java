@@ -36,6 +36,11 @@ abstract class MenuScreen extends Screen {
     /** Draws what is below the buttons. */
     protected abstract void below(GuiGraphics g, int mouseX, int mouseY);
 
+    /** How far below its place the whole menu is drawn, while it comes in. */
+    protected float dropped() {
+        return 0;
+    }
+
     /** Draws what is above the buttons. */
     protected void above(GuiGraphics g, int mouseX, int mouseY) {}
 
@@ -63,6 +68,7 @@ abstract class MenuScreen extends Screen {
         try {
             behind(g);
             fit.push(g);
+            g.pose().translate(0, dropped(), 0);
             below(g, x, y);
             super.render(g, x, y, partialTick);
             above(g, x, y);
@@ -81,7 +87,13 @@ abstract class MenuScreen extends Screen {
         ScreenSwap.giveUp(kind, before, e);
     }
 
+    /** Whether the buttons' tips show up next to the mouse. */
+    protected boolean tipsAtMouse() {
+        return true;
+    }
+
     private void tip(GuiGraphics g, int mouseX, int mouseY) {
+        if (!tipsAtMouse()) return;
         Component tip = tipAt(mouseX, mouseY);
         for (GuiEventListener child : children()) if (child instanceof Wood wood && wood.visible && wood.isHovered() && wood.tip != null) tip = wood.tip;
         if (tip != null) tip(g, fit, tip, mouseX, mouseY);

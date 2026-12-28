@@ -66,7 +66,8 @@ public final class MenuScene {
     private final CamperBody body = new CamperBody();
     private Camper camper;
     private final long born = Util.getMillis();
-    private float swayX, swayY, lastNow;
+    private float swayX, swayY, lastNow, zoom = 1;
+    private boolean wantCloser;
     private final Vector3f right = new Vector3f(), up = new Vector3f();
 
     // ---- from outside
@@ -148,8 +149,13 @@ public final class MenuScene {
         return current == null ? Float.MAX_VALUE : current.camper.into(current.now());
     }
 
+    /** Moves the camera closer to the camp, behind the settings. Has to be asked for before each frame. */
+    public static void closer() {
+        if (current != null) current.wantCloser = true;
+    }
+
     /** The camp as it is, for the skin screen. */
-    static boolean drawPlain(GuiGraphics g) {
+    public static boolean drawPlain(GuiGraphics g) {
         if (Minecraft.getInstance().level != null || !MenuConfig.on(MenuConfig.enabled)) return false;
         g.flush();
         return draw(false);
@@ -261,12 +267,15 @@ public final class MenuScene {
         float toX = (float) (mc.mouseHandler.xpos() / Math.max(1, window.getScreenWidth()) * 2 - 1), toY = (float) (mc.mouseHandler.ypos() / Math.max(1, window.getScreenHeight()) * 2 - 1);
         float ease = 1 - (float) Math.exp(-4 * Math.min(0.2f, now - lastNow));
         lastNow = now;
+        zoom += ((wantCloser ? 1.35f : 1) - zoom) * ease;
+        wantCloser = false;
         swayX += (Math.max(-1, Math.min(1, toX)) - swayX) * ease;
         swayY += (Math.max(-1, Math.min(1, toY)) - swayY) * ease;
 
         float aspect = (float) window.getWidth() / window.getHeight(), wide = 16f / 9f;
         float half = (float) Math.tan(Math.toRadians(scene.fov) / 2);
         if (aspect < wide) half *= wide / aspect; // narrow windows still show the whole camp
+        half /= zoom;
         Matrix4f projection = new Matrix4f().setPerspective(2 * (float) Math.atan(half), aspect, 0.1f, 120f);
         Vector3f eye = new Vector3f(scene.eye), look = new Vector3f(scene.look), aside = new Vector3f(look).sub(eye).cross(0, 1, 0).normalize();
         eye.add(aside.mul(swayX * 0.35f)).add(0, -swayY * 0.18f + 0.03f * (float) Math.sin(now * 0.5f), 0);

@@ -3,6 +3,7 @@ package studio.boloto.vatracolonies.menus;
 import com.mojang.logging.LogUtils;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -47,6 +48,27 @@ public final class ScreenSwap {
             @Override
             Screen usual(@Nullable Screen before) {
                 return new PauseScreen(true);
+            }
+        },
+        SETTINGS {
+            @Override
+            boolean replaces(Screen screen) {
+                return screen.getClass() == OptionsScreen.class;
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.settings;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new SettingsMenu(Minecraft.getInstance().screen);
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return new OptionsScreen(before, Minecraft.getInstance().options);
             }
         };
 

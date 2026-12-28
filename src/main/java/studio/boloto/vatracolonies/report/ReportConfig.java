@@ -15,6 +15,16 @@ public final class ReportConfig {
         builder.pop();
     }
 
+    /** Whether reports are sent at all, or only saved on this computer. */
+    public static boolean sends() {
+        return !address().isEmpty();
+    }
+
+    public static void send(boolean on) {
+        address.set(on ? address.getDefault() : "");
+        address.save();
+    }
+
     static String address() {
         return HintConfig.SPEC.isLoaded() ? address.get().trim() : "";
     }

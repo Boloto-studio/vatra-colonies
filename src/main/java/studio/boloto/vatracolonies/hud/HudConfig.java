@@ -27,6 +27,19 @@ public final class HudConfig {
         return HintConfig.SPEC.isLoaded() && lessMotion.get();
     }
 
+    /** For the settings screen. */
+    public static ForgeConfigSpec.BooleanValue newHud() {
+        return newHud;
+    }
+
+    public static ForgeConfigSpec.BooleanValue lessMotion() {
+        return lessMotion;
+    }
+
+    public static ForgeConfigSpec.IntValue effectsStart() {
+        return effectsTop;
+    }
+
     static int effectsTop() {
         return (int) Math.round(effectsTop.get() * 3 / Minecraft.getInstance().getWindow().getGuiScale());
     }
