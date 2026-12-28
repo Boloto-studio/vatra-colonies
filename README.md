@@ -246,3 +246,17 @@ Fight's old body. Its skeleton is read on use: on a server it loads after the co
 `world/PlainShapes.java`: where the game already has a slab, stairs, wall, fence or fence gate of a material, Domum Ornamentum's cutter gives that one instead of
 its own look-alike (`ArchitectsCutterRecipeMixin`), and building plans use it too (`BlueprintMixin`). Found by name (`oak_planks` → `oak_slab`), so mods' blocks
 are covered. Doors and trapdoors stay, because the cutter's look different. Placed blocks and items already in chests stay as they are.
+
+## Crafting guide (1.30.0)
+
+Package `guide`. A recipe book for every mod's recipes, opened from the pause menu, or with the book button at the crafting table and in the inventory.
+It needs JEI, which collects the recipes; without JEI, or with `[menus] newCraftingGuide = false`, Minecraft's own book is used.
+
+- `GuidePlugin` is found by JEI. `GuideIndex` sorts all items into ten groups (`Group`) a few milliseconds per frame, about 0.3 s in all, again whenever recipes
+  change. The same thing in other materials, woods or colours is one entry; the name patterns for that are English.
+- `GuideBook` draws the pages and is shared by `GuideScreen` (whole book) and `Beside` (next to the grid). Crafting recipes use our slots, all others JEI's own layout.
+- "Put it in the grid" sends the recipe and how often. The server (`GridFill`) works everything out again and checks the Maister lock.
+- JEI's list of all items is off until `[menus] itemWall`, or the switch in the settings, turns it on. JEI ignores its own switch when the key for it is
+  unbound, as in Vatra, so `JeiListMixin` and `JeiBookmarksMixin` make off mean off. After updating JEI, check both.
+- `WindowPictureMixin` moves the window's picture along with the window: the resource pack's shader always draws it in the middle.
+- If the guide fails it is logged once ("guide menu failed") and stays off until the game restarts, with JEI's list back on.

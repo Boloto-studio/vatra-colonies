@@ -75,6 +75,14 @@ final class GuideIndex {
             this.name = name;
         }
 
+        /** The one to show for a search, so that "stone pick" opens the stone one. */
+        Thing shown(String words) {
+            if (words.isEmpty() || shown().lower.contains(words)) return shown();
+            Thing found = null;
+            for (Thing thing : things) if (thing.lower.contains(words) && (found == null || thing.can && !found.can)) found = thing;
+            return found == null ? shown() : found;
+        }
+
         /** The one to show: one the player can make, or else the iron one. */
         Thing shown() {
             for (Thing thing : things) if (thing.can) return thing;
