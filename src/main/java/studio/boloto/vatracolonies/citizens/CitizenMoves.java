@@ -12,7 +12,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.ForgeConfigSpec;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -24,7 +23,6 @@ import org.joml.Vector3f;
 public final class CitizenMoves {
     private static final float PI = (float) Math.PI, HIP = 12, SLOT = 7;
     private static final Map<LivingEntity, State> STATES = new WeakHashMap<>();
-    private static ForgeConfigSpec.BooleanValue on;
 
     private static final ModelPart[] parts = new ModelPart[7];
     private static final PartPose[] before = new PartPose[7];
@@ -39,15 +37,9 @@ public final class CitizenMoves {
 
     private CitizenMoves() {}
 
-    public static void define(ForgeConfigSpec.Builder builder) {
-        builder.push("citizens");
-        on = builder.comment("Livelier movement for the citizens of cities. Only changes how they look, and only for you.").define("livelyMovement", true);
-        builder.pop();
-    }
-
     public static void before(EntityModel<?> model, LivingEntity entity, float partial) {
         changed = false;
-        if (!(entity instanceof AbstractEntityCitizen citizen) || !(model instanceof HumanoidModel<?> m) || !on.get()) return;
+        if (!(entity instanceof AbstractEntityCitizen citizen) || !(model instanceof HumanoidModel<?> m) || !MovesConfig.on.get()) return;
         if (citizen.getPose() == Pose.SLEEPING || citizen.isPassenger() || citizen.isInWater() || citizen.deathTime > 0) return;
         if (citizen.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 48 * 48) return;
         ModelPart[] all = {m.head, m.hat, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
@@ -76,8 +68,8 @@ public final class CitizenMoves {
         s.talk = toward(s.talk, s.still > .5F && partner(citizen, s) != null ? 1 : 0, passed * 2);
 
         // walking: the hips sink as the legs open, so that the feet stay on the ground, and the shoulders turn against them
-        m.rightLeg.xRot *= .85F;
-        m.leftLeg.xRot *= .85F;
+        m.rightLeg.xRot *= .72F;
+        m.leftLeg.xRot *= .72F;
         float open = Math.max(Math.abs(m.rightLeg.xRot), Math.abs(m.leftLeg.xRot));
         float drop = HIP * (1 - Mth.cos(open)) * .9F, side = 0;
         float lean = .07F * walk, turn = -Mth.cos(step) * .17F * walk, roll = Mth.sin(step) * .045F * walk;

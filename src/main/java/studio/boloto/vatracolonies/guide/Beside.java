@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -126,6 +127,18 @@ public final class Beside {
             pressed = false;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             fail(e);
+        }
+    }
+
+    /** Custom NPCs keeps its tabs over the inventory by the screen's middle, wherever the window is, and sets them after everyone else. */
+    @SubscribeEvent
+    public static void tabs(ScreenEvent.Render.Pre event) {
+        if (!here(event.getScreen()) || !(event.getScreen() instanceof AbstractContainerScreen<?> window)) return;
+        int x = window.getGuiLeft();
+        for (GuiEventListener each : window.children()) {
+            if (!(each instanceof AbstractWidget tab) || !each.getClass().getName().startsWith("noppes.npcs.client.gui.player.tabs.")) continue;
+            tab.setX(x);
+            x += tab.getWidth();
         }
     }
 

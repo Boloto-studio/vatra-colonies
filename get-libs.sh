@@ -40,3 +40,5 @@ get create-6.0.8.jar 6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c
     https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar
 get curios-5.12.1.jar 9e902a43ba65907324a5bfc0d78098927cc791c477268be4a7602eda237b4ece \
     $curse/curios-309927/6238756/curios-309927-6238756.jar
+get jei-15.20.0.106.jar e3d8f2c4028fa431368d42bde25b92b2210bddd2e1fb59a932d0c2cc62dd3587 \
+    https://maven.blamejared.com/mezz/jei/jei-1.20.1-forge/15.20.0.106/jei-1.20.1-forge-15.20.0.106.jar
