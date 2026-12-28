@@ -402,5 +402,7 @@
   "vatracolonies.skill_points": "%s skill points to spend",
   "vatracolonies.skill_point.where": "%s (press %s)",
   "vatracolonies.skill_cost.one": "Costs 1 point",
-  "vatracolonies.skill_cost": "Costs %s points"
+  "vatracolonies.skill_cost": "Costs %s points",
+  "vatracolonies.village.warning": "The villagers are watching you. Take much more and they will defend what is theirs.",
+  "vatracolonies.village.angry": "Thief! The village's guards are after you."
 }
