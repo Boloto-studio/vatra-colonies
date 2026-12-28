@@ -1,4 +1,9 @@
 {
+  "vatracolonies.hud.body.icy": "Icy",
+  "vatracolonies.hud.body.cold": "Cold",
+  "vatracolonies.hud.body.fine": "Fine",
+  "vatracolonies.hud.body.warm": "Warm",
+  "vatracolonies.hud.body.hot": "Hot",
   "item.vatracolonies.supply_crate": "Supply Crate",
   "message.vatracolonies.supply_crate": "You got a Supply Crate with materials for your first buildings. Place it to open it.",
   "gui.vatracolonies.field.locked": "Upgrade the farm to level %s to pick a crop for each season.",

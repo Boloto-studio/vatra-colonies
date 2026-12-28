@@ -1,0 +1,32 @@
+package studio.boloto.vatracolonies.hud;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+import studio.boloto.vatracolonies.hints.HintConfig;
+
+/** The [hud] part of config/vatracolonies-client.toml. Changes to the file are picked up while the game runs. */
+public final class HudConfig {
+    private static ForgeConfigSpec.BooleanValue newHud, lessMotion;
+    private static ForgeConfigSpec.IntValue effectsTop;
+
+    private HudConfig() {}
+
+    public static void define(ForgeConfigSpec.Builder builder) {
+        builder.push("hud");
+        newHud = builder.comment("Vatra's own health, stamina, mana and hunger display. Off: Minecraft's and the other mods' own pieces.").define("newHud", true);
+        lessMotion = builder.comment("No shaking, flickering, pulsing or red flash around the screen.").define("lessMotion", false);
+        effectsTop = builder.comment("How far from the top the column of potion effects starts. The default leaves room for the minimap and the text under it.").defineInRange("effectsTop", 122, 0, 1000);
+        builder.pop();
+    }
+
+    public static boolean on() {
+        return HintConfig.SPEC.isLoaded() && newHud.get();
+    }
+
+    static boolean calm() {
+        return HintConfig.SPEC.isLoaded() && lessMotion.get();
+    }
+
+    static int effectsTop() {
+        return effectsTop.get();
+    }
+}

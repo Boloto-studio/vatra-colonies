@@ -197,3 +197,10 @@ with its songs in `music/`. `SongLoaderMixin` takes any song missing from that f
 - `fighting/Axes`: outside battle mode an axe that chops can't hurt creatures.
 - `fighting/Stamina`: sprinting and jumping use Epic Fight's stamina. Numbers: `config/vatracolonies-common.toml`, on the server.
 - `client/SkillPointToast`: a new skill point is a toast instead of a chat line, and the skill screen's tooltip shows the cost.
+
+## Player HUD (1.24.0)
+Package `hud`, one overlay in place of the hotbar layer: `PlayerPanel` (portrait, bars, armour, body condition), `SmallPanels` (mount, later party members), `Effects`,
+`Hotbar` (items, experience or jump, air). `VatraHud` hides the pieces it replaces by their overlay names, `BattleModeGuiMixin` hides Epic Fight's stamina bar.
+`Vitals` keeps what the bars show, which runs after the real numbers.
+Settings: `[hud]` in `vatracolonies-client.toml` (`newHud`, `lessMotion`, `effectsTop`). Other portrait frames: `textures/gui/hud/frame_NAME.png`, 64x84, flat on the
+right with a 40x40 window at 18, 22; `PlayerPanel.frame` picks one. Spectators, and views through another camera, keep Minecraft's own behaviour.

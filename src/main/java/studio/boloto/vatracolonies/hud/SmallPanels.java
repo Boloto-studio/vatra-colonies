@@ -1,0 +1,90 @@
+package studio.boloto.vatracolonies.hud;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntUnaryOperator;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+
+/** Under the player: the same piece in small, for a mount and later for party members. */
+final class SmallPanels {
+    private static final int X = 20, Y = 84, STEP = 22, HEIGHT = 20, WIDTH = 92;
+
+    /** @param skin  a player skin for the portrait, or null to show the icon
+     *  @param mana  from 0 to 1, or negative for one taller health bar */
+    record Member(String id, String name, ResourceLocation skin, HudIcons.Icon icon, float health, float mana) {}
+
+    private static final Map<String, Double> SINCE = new HashMap<>();
+
+    private SmallPanels() {}
+
+    static List<Member> all(LocalPlayer player) {
+        List<Member> all = new ArrayList<>();
+        if (player.getVehicle() instanceof LivingEntity mount && mount.showVehicleHealth()) {
+            all.add(new Member("mount" + mount.getId(), mount.getDisplayName().getString(), null, mount instanceof AbstractHorse ? HudIcons.HORSE : HudIcons.PAW,
+                    Mth.clamp(mount.getHealth() / mount.getMaxHealth(), 0, 1), -1));
+        }
+        return all; // party members go here once there are parties
+    }
+
+    static void draw(GuiGraphics g, List<Member> members, double now) {
+        SINCE.keySet().removeIf(id -> members.stream().noneMatch(m -> m.id.equals(id)));
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            float in = HudConfig.calm() ? 1 : (float) Math.min(1, (now - SINCE.computeIfAbsent(m.id, id -> now)) / .25);
+            int x = X - Math.round(90 * (1 - in) * (1 - in)), y = Y + i * STEP;
+            g.drawManaged(() -> {
+                g.setColor(1, 1, 1, in);
+                piece(new Paint(g).at(x, y), m, now);
+                g.setColor(1, 1, 1, 1);
+            });
+            if (m.skin != null) {
+                RenderSystem.enableBlend();
+                g.setColor(1, 1, 1, in);
+                PlayerFaceRenderer.draw(g, m.skin, x + 3, y + 3, 14);
+                g.setColor(1, 1, 1, 1);
+            }
+        }
+    }
+
+    private static void piece(Paint p, Member m, double now) {
+        IntUnaryOperator edge = y -> WIDTH - y, end = y -> WIDTH - 4 - y;
+        int[] z = Paint.Z;
+        for (int y = 0; y < HEIGHT; y++) {
+            int e = edge.applyAsInt(y);
+            p.row(y, 0, e, z[0]);
+            if (y == 0 || y == HEIGHT - 1) continue;
+            p.row(y, 1, e - 1, y == 1 ? z[5] : y == HEIGHT - 2 ? z[2] : z[3]);
+            p.row(y, 1, 2, z[5]);
+            if (y == 1 || y == HEIGHT - 2) continue;
+            p.row(y, 2, 18, 0x1C110C);
+            p.row(y, 18, 19, z[4]);
+            p.row(y, 19, 20, z[1]);
+            p.row(y, 20, e - 3, y == 2 ? 0x080403 : 0x1C110C);
+        }
+        p.row(11, 19, edge.applyAsInt(11) - 3, z[3]);
+        boolean mana = m.mana >= 0;
+        int height = mana ? 4 : 6, room = end.applyAsInt(12) - 20;
+        p.groove(20, 12, height, end);
+        p.fill(20, 12, height, end, 0, m.health * room, mana ? Paint.HEALTH : Paint.FOOD);
+        if (mana) {
+            int full = 20 + Math.round(m.mana * (end.applyAsInt(16) - 20));
+            for (int y = 16; y < 18; y++) {
+                p.row(y, 20, end.applyAsInt(y), 0x120A07);
+                p.row(y, 20, Math.min(end.applyAsInt(y), full), y == 16 ? Paint.MANA[1] : Paint.MANA[3]);
+            }
+        }
+        if (m.health < .3F && !HudConfig.calm() && Math.sin(now * 7) > 0) p.glow(20, 12, height, end, 0xFF6A4A, .2F);
+        if (m.skin == null) p.icon(m.icon, 2, 2);
+        p.text(Minecraft.getInstance().font.plainSubstrByWidth(m.name, edge.applyAsInt(10) - 5 - 23), 23, 3, Paint.TEXT, 1);
+    }
+}

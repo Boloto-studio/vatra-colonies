@@ -4,6 +4,6 @@
   "package": "studio.boloto.vatracolonies.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": ["AbstractFurnaceBlockEntityMixin", "AddRemoveRecipeMessageMixin", "FurnaceResultSlotMixin", "ResultContainerMixin", "create.AllRecipeTypesMixin", "BranchBlockMixin", "EntityAIWorkFarmerMixin", "EventManagerMixin", "FarmFieldMixin", "FarmerFieldsModuleMixin", "ItemStackMixin", "EntityMixin", "FamilyMixin", "DistantStructuresMixin", "DynamicLeavesBlockMixin", "OreVeinReloadMixin", "PowderSnowBlockMixin", "RaiderMeleeAIMixin", "SuppliesHandlerMixin", "TargetGoalMixin", "epicfight.AttackPhaseMixin", "epicfight.CustomHumanoidMobPatchMixin", "epicfight.DeathHarvestOrbMixin", "epicfight.EntityEventsMixin", "epicfight.HurtableEntityPatchMixin", "epicfight.PlayerPatchMixin", "spells.AbstractSpellMixin", "spells.CastingItemMixin", "spells.MagicManagerMixin"],
-  "client": ["epicfight.RecruitBodyMixin"],
+  "client": ["epicfight.BattleModeGuiMixin", "epicfight.RecruitBodyMixin"],
   "injectors": { "defaultRequire": 1 }
 }
