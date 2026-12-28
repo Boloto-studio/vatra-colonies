@@ -39,7 +39,7 @@ public final class FreeCamera {
     private static final long SLIDE = 260_000_000L; // nanoseconds
 
     private static float yaw, pitch, standYaw;
-    private static boolean wasOn, walking;
+    private static boolean wasOn, walking, started;
     private static int face;
     private static long slideStart;
     private static boolean slideOut;
@@ -86,6 +86,12 @@ public final class FreeCamera {
         Minecraft game = Minecraft.getInstance();
         Camera camera = game.gameRenderer.getMainCamera();
         boolean fresh = !camera.isInitialized();
+        if (!fresh && camera.getEntity() != game.player && started) { // back from the RTS camera: look the way they did before it
+            standYaw = game.player.getYRot();
+            face = 0;
+            return;
+        }
+        started = true;
         yaw = fresh ? game.player.getYRot() : camera.getYRot();
         pitch = Mth.clamp(fresh ? game.player.getXRot() : camera.getXRot(), -89, 89);
         standYaw = game.player.getYRot();
