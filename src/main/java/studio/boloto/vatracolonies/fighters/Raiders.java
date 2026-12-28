@@ -32,7 +32,7 @@ public final class Raiders {
     public static void register(IEventBus modBus) {
         if (!ModList.get().isLoaded("minecolonies")) return;
         modBus.addListener((EntityPatchRegistryEvent event) -> types().forEach(type -> event.getTypeEntry().put(type, entity -> RaiderPatch::new)));
-        modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> types().forEach(type -> Armatures.registerEntityTypeArmature(type, Armatures.BIPED))));
+        modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> types().forEach(type -> Armatures.registerEntityTypeArmature(type, patch -> Armatures.BIPED))));
         modBus.addListener(Raiders::attributes);
     }
 

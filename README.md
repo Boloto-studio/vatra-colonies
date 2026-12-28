@@ -191,14 +191,14 @@ only saved in `vatra-reports/`. Nothing is sent unless the player presses Send.
 Reactive Music plays either its built-in songs or a custom list, never both. The pack's list is `resourcepacks/VatraMusic/ReactiveMusic.yaml`
 with its songs in `music/`. `SongLoaderMixin` takes any song missing from that folder out of Reactive Music itself.
 
-## Battle mode and stamina (1.25.0)
+## Battle mode and stamina (1.26.0)
 - `client/AutoBattle`: battle mode follows the held item. Only a change of slot or item decides, so the key's choice stays until then. Food and
   drinks change nothing. Axes that chop never turn it on; war axes are weapons because Epic Fight's `battle_autoswitch_items` names them.
 - `fighting/Axes`: outside battle mode an axe that chops can't hurt creatures.
 - `fighting/Stamina`: sprinting and jumping use Epic Fight's stamina. Numbers: `config/vatracolonies-common.toml`, on the server.
 - `client/SkillPointToast`: a new skill point is a toast instead of a chat line, and the skill screen's tooltip shows the cost.
 
-## Player HUD (1.24.0)
+## Player HUD (1.26.0)
 Package `hud`, one overlay in place of the hotbar layer: `PlayerPanel` (portrait, bars, armour, body condition), `SmallPanels` (mount, later party members), `Effects`,
 `Hotbar` (items, experience or jump, air). `VatraHud` hides the pieces it replaces by their overlay names, `BattleModeGuiMixin` hides Epic Fight's stamina bar.
 `Vitals` keeps what the bars show, which runs after the real numbers.
@@ -217,3 +217,13 @@ Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the
   anger after 10, one forgotten every 10 minutes. Anger is the villagers' opinion of the player set to -175, so prices rise and guards attack for one to two game days.
 - **Guards really defend villages** (`DefendVillageMixin`). Recruits' own check is the wrong way round and never found a villager. Hired soldiers stay out of it.
   `guardsWhenAngry` (draft, 0 = off) calls more guards when a village has too few.
+
+## Camera (1.24.0)
+Package `camera`: in third person the mouse turns only the camera, also with Epic Fight (`FreeCamera`, `FightInput`). Attacks turn the body to the camera, lock-on and riding keep their own
+camera. The view slides between first and third person and skips the front view. Settings: `[camera]` in `vatracolonies-client.toml`.
+
+## Fighters (1.27.0)
+Package `fighters`: MineColonies' barbarians, pirates and drowned pirates fight with Epic Fight's moves. MineColonies still decides when they attack (`RaiderMeleeAIMixin`), the move has to
+reach the target. Mummies, amazons and norsemen have bodies of their own and keep their plain attacks. Raiders' pictures are 64x32, so `FighterBodies` stretches the picture coordinates of Epic
+Fight's old body. Its skeleton is read on use: on a server it loads after the common setup. `RecruitBodyMixin` gives recruits a player's body, `ClothesLayer` moves their clothes onto it.
+`ItemBarMixin`: durability bars stay visible in chests with the Immersive Interfaces lid.
