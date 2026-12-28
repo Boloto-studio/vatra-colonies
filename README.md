@@ -98,7 +98,8 @@ Silk Touch, less after 40 in ten minutes), ripe crops and fish. Needs Dynamic Tr
 The Kozak tree (`vatra:kozak`) covers sabres, spears, two-handed swords, axes and maces, shields, riding and a hidden school.
 `skills/Weapons.java` sorts weapons by their Epic Fight type, `skills/KozakEvents.java` has the skills, `mixin/epicfight/` changes
 stamina cost, knockback and spear reach. Experience comes from damage to enemies (600 for a zombie-sized one, a quarter after 40 kills in
-one place in ten minutes). Finishing a school gives a title after the name; `/mytitle` switches it. Needs Epic Fight 20.9.7.
+one place in ten minutes). Finishing a school gives a title after the name; the pause menu or `/mytitle` switches it. Forest Keeper and
+Master Engineer are for learning the whole Hutsul or Maister tree. Needs Epic Fight 20.9.7.
 
 ### Plastun (1.8.0)
 The Plastun tree (`vatra:plastun`) covers bows, crossbows, tamed animals, knives, poison, stealth and a hidden forest school, all in
@@ -204,6 +205,19 @@ Package `hud`, one overlay in place of the hotbar layer: `PlayerPanel` (portrait
 `Vitals` keeps what the bars show, which runs after the real numbers.
 Settings: `[hud]` in `vatracolonies-client.toml` (`newHud`, `lessMotion`, `effectsTop`). Other portrait frames: `textures/gui/hud/frame_NAME.png`, 64x84, flat on the
 right with a 40x40 window at 18, 22; `PlayerPanel.frame` picks one. Spectators, and views through another camera, keep Minecraft's own behaviour.
+
+## Vatra's own menus
+Package `menus`. `ScreenSwap` puts our screens where the game opens its own; each has a switch in `[menus]` of `vatracolonies-client.toml`, which gives back the usual
+screen with its FancyMenu layout. If one of ours fails, that is logged once and the usual one stays until a restart.
+- Everything is drawn for 640 by 360 units. `Fit` centres that on bigger windows and shrinks it on smaller ones.
+- `TextButton`, `TileButton` and `SignButton` are the wooden parts; they act when the mouse is let go. `[hud] lessMotion`, or Minecraft's distortion effects at zero, stops all movement.
+- The art comes from the approved preview: `ui-kit/generated/menus_v1/mod_textures.py` writes `textures/gui/menus/`.
+- **Pause menu** (`PauseMenu`): the title shown decides the pose (`menu/Stances`, numbers from the preview's `body.js`). The server sends the earned titles
+  (`Network.TitleList`). `OtherMods` opens other mods' screens, directly or by counting one press of their key; without the mod its button is grey.
+- **Settings** (`SettingsMenu`, pages in `SettingsPages`): the approved rows first, then buttons to every screen of the game and of Embeddium, Oculus, Distant Horizons,
+  Xaero's Minimap and Simple Voice Chat. "All of Minecraft's settings" opens the usual screen. The quick choices are the three `Choice` lines; shadow levels are words of Complementary's own settings.
+- **Main menu** (`MainMenu`): still a `TitleScreen`, because the camp and the crash question look for one. Multiplayer joins the address in `config/fancymenu/assets/server.txt`,
+  Singleplayer opens FancyMenu's page `singleplayer`, the version comes from `config/vatra-version.txt`. `LastPlayed` remembers the last place in `vatra_last_world.txt`.
 
 ## World rules (package `world`)
 Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the pack's `defaultconfigs/` to change it for new worlds). Players get the server's values.

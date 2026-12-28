@@ -39,6 +39,11 @@ public final class FightConfig {
         return HintConfig.SPEC.isLoaded() && autoBattle.get();
     }
 
+    /** For the settings screen. */
+    public static ForgeConfigSpec.BooleanValue autoBattleMode() {
+        return autoBattle;
+    }
+
     static int sprintTicks() {
         return SPRINT_SECONDS.get() * 20;
     }

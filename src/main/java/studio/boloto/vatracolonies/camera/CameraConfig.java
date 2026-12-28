@@ -5,8 +5,8 @@ import studio.boloto.vatracolonies.hints.HintConfig;
 
 /** The [camera] part of config/vatracolonies-client.toml. */
 public final class CameraConfig {
-    static ForgeConfigSpec.BooleanValue free, smooth, skipFront;
-    static ForgeConfigSpec.IntValue turnSpeed, faceTicks, followYaw;
+    public static ForgeConfigSpec.BooleanValue free, smooth, skipFront, startBehind;
+    public static ForgeConfigSpec.IntValue turnSpeed, faceTicks, followYaw;
 
     private CameraConfig() {}
 
@@ -22,6 +22,7 @@ public final class CameraConfig {
         followYaw = builder.comment("How far a standing character looks along with the camera, in degrees.").defineInRange("followYaw", 45, 0, 90);
         smooth = builder.comment("The camera slides between first and third person instead of jumping.").define("smoothViewChange", true);
         skipFront = builder.comment("The view key only switches between first and third person. With a camera that goes all the way round, the front view isn't needed.").define("skipFrontView", true);
+        startBehind = builder.comment("Worlds start in third person.").define("startInThirdPerson", false);
         builder.pop();
     }
 }

@@ -1,0 +1,158 @@
+package studio.boloto.vatracolonies.menus;
+
+import com.mojang.logging.LogUtils;
+import java.util.function.Function;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.OptionsScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import studio.boloto.vatracolonies.VatraColonies;
+import studio.boloto.vatracolonies.hints.HintConfig;
+
+/**
+ * Opens our own menus where the game would open its own. If one of them fails, that is logged once and the usual screen stays until the game is
+ * started again. FancyMenu knows screens by their class, so its layouts only show up on the usual ones.
+ */
+@Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID, value = Dist.CLIENT)
+public final class ScreenSwap {
+    private static final Logger LOG = LogUtils.getLogger();
+
+    enum Kind {
+        PAUSE {
+            @Override
+            boolean replaces(Screen screen) {
+                // F3 + Esc opens the same class without any buttons, to look at the world
+                return screen.getClass() == PauseScreen.class && screen.getTitle().getContents() instanceof TranslatableContents text && text.getKey().equals("menu.game");
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.pause;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new PauseMenu();
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return new PauseScreen(true);
+            }
+        },
+        SETTINGS {
+            @Override
+            boolean replaces(Screen screen) {
+                return screen.getClass() == OptionsScreen.class;
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.settings;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new SettingsMenu(Minecraft.getInstance().screen);
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return new OptionsScreen(before, Minecraft.getInstance().options);
+            }
+        },
+        MAIN {
+            @Override
+            boolean replaces(Screen screen) {
+                return screen.getClass() == TitleScreen.class && !Minecraft.getInstance().isDemo();
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.main;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new MainMenu();
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return new TitleScreen();
+            }
+        };
+
+        private boolean broken;
+
+        abstract boolean replaces(Screen screen);
+
+        abstract ForgeConfigSpec.BooleanValue setting();
+
+        abstract Screen ours(Screen usual);
+
+        /** @param before what our screen would go back to */
+        abstract Screen usual(@Nullable Screen before);
+    }
+
+    /** The one screen that may open as it is. */
+    @Nullable
+    private static Screen allowed;
+
+    private ScreenSwap() {}
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void opening(ScreenEvent.Opening event) {
+        Screen wanted = event.getNewScreen();
+        if (wanted == null || wanted == allowed || !HintConfig.SPEC.isLoaded()) return;
+        for (Kind kind : Kind.values()) {
+            if (kind.broken || !kind.replaces(wanted) || !kind.setting().get()) continue;
+            try {
+                event.setNewScreen(kind.ours(wanted));
+            } catch (Exception | LinkageError | AssertionError e) {
+                broken(kind, e);
+            }
+            return;
+        }
+    }
+
+    /** Opens a screen of the game that would otherwise be replaced. */
+    static void openUsual(Screen screen) {
+        allowed = screen;
+        Minecraft.getInstance().setScreen(screen);
+    }
+
+    /** Whether a menu had to give up; the usual one opens then. */
+    static boolean isBroken(Kind kind) {
+        return kind.broken;
+    }
+
+    static void broken(Kind kind, Throwable e) {
+        if (kind.broken) return;
+        kind.broken = true;
+        LOG.error("Vatra's own {} menu failed, so the usual one is used until the game restarts", kind.name().toLowerCase(java.util.Locale.ROOT), e);
+    }
+
+    /** Our menu failed while it was open: puts the usual one in its place, after this frame. */
+    static void giveUp(Kind kind, @Nullable Screen before, Throwable e) {
+        broken(kind, e);
+        Minecraft.getInstance().tell(() -> openUsual(kind.usual(before)));
+    }
+
+    /** No health bars and hotbar behind our menus. */
+    @SubscribeEvent
+    public static void hud(RenderGuiEvent.Pre event) {
+        if (Minecraft.getInstance().screen instanceof MenuScreen) event.setCanceled(true);
+    }
+}

@@ -23,8 +23,21 @@ public final class HudConfig {
         return HintConfig.SPEC.isLoaded() && newHud.get();
     }
 
-    static boolean calm() {
+    public static boolean calm() {
         return HintConfig.SPEC.isLoaded() && lessMotion.get();
+    }
+
+    /** For the settings screen. */
+    public static ForgeConfigSpec.BooleanValue newHud() {
+        return newHud;
+    }
+
+    public static ForgeConfigSpec.BooleanValue lessMotion() {
+        return lessMotion;
+    }
+
+    public static ForgeConfigSpec.IntValue effectsStart() {
+        return effectsTop;
     }
 
     static int effectsTop() {

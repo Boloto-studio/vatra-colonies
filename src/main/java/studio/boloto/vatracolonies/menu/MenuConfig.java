@@ -5,7 +5,8 @@ import studio.boloto.vatracolonies.hints.HintConfig;
 
 /** The [livingMenu] part of config/vatracolonies-client.toml. Changes to the file are picked up while the game runs. */
 public final class MenuConfig {
-    static ForgeConfigSpec.BooleanValue enabled, walkOff, testKeys, skinUploadTest;
+    public static ForgeConfigSpec.BooleanValue enabled, walkOff;
+    static ForgeConfigSpec.BooleanValue testKeys, skinUploadTest;
 
     private MenuConfig() {}
 

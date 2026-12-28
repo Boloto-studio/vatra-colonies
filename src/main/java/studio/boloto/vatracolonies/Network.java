@@ -18,15 +18,17 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import sereneseasons.api.season.Season;
 import studio.boloto.vatracolonies.books.SkillBooks;
 import studio.boloto.vatracolonies.client.SkillBookScreen;
+import studio.boloto.vatracolonies.client.TitleNames;
+import studio.boloto.vatracolonies.skills.Titles;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Messages between client and server, from the field menu and skill books. The server checks everything again. */
+/** Messages between client and server, from the field menu, skill books and the pause menu. The server checks everything again. */
 public final class Network {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VatraColonies.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -39,6 +41,12 @@ public final class Network {
 
     /** To the client: every book the player has read, and the one just finished ("" if none). */
     public record BooksRead(List<String> read, String learned) {}
+
+    /** To the client: the short names of the titles the player has earned, and the one shown now, or "none". */
+    public record TitleList(List<String> earned, String chosen) {}
+
+    /** The player picked a title in the pause menu. */
+    public record ChooseTitle(String title) {}
 
     private Network() {}
 
@@ -67,6 +75,21 @@ public final class Network {
                     ctx.get().enqueueWork(() -> SkillBookScreen.onRead(m));
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(4, TitleList.class, (m, buf) -> {
+                    buf.writeCollection(m.earned(), FriendlyByteBuf::writeUtf);
+                    buf.writeUtf(m.chosen());
+                }, buf -> new TitleList(buf.readList(FriendlyByteBuf::readUtf), buf.readUtf()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> TitleNames.received(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(5, ChooseTitle.class, (m, buf) -> buf.writeUtf(m.title(), 64), buf -> new ChooseTitle(buf.readUtf(64)),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        if (ctx.get().getSender() != null) Titles.choose(ctx.get().getSender(), m.title());
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public static void sendTo(ServerPlayer player, Object message) {
