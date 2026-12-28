@@ -1,5 +1,9 @@
 package studio.boloto.vatracolonies;
 
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import studio.boloto.vatracolonies.fighters.FighterBodies;
+import studio.boloto.vatracolonies.fighters.Raiders;
 import com.mojang.serialization.Codec;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -35,6 +39,10 @@ public class VatraColonies {
         LOOT.register("books", () -> BookLootModifier.CODEC);
         LOOT.register("skills", () -> HarvestModifier.CODEC);
         LOOT.register(FMLJavaModLoadingContext.get().getModEventBus());
+        if (ModList.get().isLoaded("epicfight")) {
+            Raiders.register(FMLJavaModLoadingContext.get().getModEventBus());
+            if (FMLEnvironment.dist.isClient()) FighterBodies.register(FMLJavaModLoadingContext.get().getModEventBus());
+        }
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, HintConfig.SPEC);
     }
 }
