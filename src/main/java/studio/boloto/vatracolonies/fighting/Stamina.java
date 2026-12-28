@@ -24,7 +24,8 @@ import java.util.WeakHashMap;
 public final class Stamina {
     private static final int STEP = 5; // each change is a message to every player nearby
 
-    private static final Map<Player, Integer> LAST_SPRINT = new WeakHashMap<>(); // server only
+    private static final int JUMP_REST = 20;
+    private static final Map<Player, Integer> REST_UNTIL = new WeakHashMap<>(); // server only, in the player's ticks
     private static boolean tired; // the local player
 
     private Stamina() {}
@@ -49,13 +50,16 @@ public final class Stamina {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         int ticks = FightConfig.sprintTicks();
         if (ticks == 0 || !player.isSprinting() || free(player)) return;
-        LAST_SPRINT.put(player, player.tickCount);
+        REST_UNTIL.put(player, player.tickCount + Math.max(1, FightConfig.restTicks()));
         if (player.tickCount % STEP == 0) take(player, normal(player) * STEP / ticks);
     }
 
     @SubscribeEvent
     public static void onJump(LivingEvent.LivingJumpEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !free(player)) take(player, normal(player) * FightConfig.jumpCost());
+        if (!(event.getEntity() instanceof ServerPlayer player) || free(player) || FightConfig.jumpCost() <= 0) return;
+        take(player, normal(player) * FightConfig.jumpCost());
+        // Epic Fight gives this back within a few ticks, so without a pause hopping along would cost nothing
+        REST_UNTIL.merge(player, player.tickCount + JUMP_REST, Math::max);
     }
 
     private static void take(ServerPlayer player, double amount) {
@@ -63,10 +67,10 @@ public final class Stamina {
         if (patch != null && amount > 0) patch.setStamina((float) Math.max(0, patch.getStamina() - amount));
     }
 
-    /** No stamina comes back during a sprint and shortly after. */
+    /** No stamina comes back during a sprint and shortly after, or right after a jump. */
     public static boolean recovers(Player player) {
-        Integer last = LAST_SPRINT.get(player);
-        return last == null || player.tickCount < last || player.tickCount - last > Math.max(1, FightConfig.restTicks());
+        Integer until = REST_UNTIL.get(player);
+        return until == null || player.tickCount > until || until - player.tickCount > 72000; // the count starts over after a death
     }
 
     /** For the player's own game: too tired to sprint, until some stamina is back. */

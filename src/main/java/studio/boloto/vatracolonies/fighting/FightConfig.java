@@ -16,8 +16,8 @@ public final class FightConfig {
         builder.push("stamina");
         SPRINT_SECONDS = builder.comment("How many seconds a player with normal stamina can sprint without a break. More stamina lasts longer. 0 = sprinting is free.")
                 .defineInRange("sprintSeconds", 60, 0, 3600);
-        SPRINT_AGAIN = builder.comment("After running out: the share of full stamina needed before sprinting again.").defineInRange("sprintAgainAt", .15, 0, 1);
-        REST_SECONDS = builder.comment("How long after sprinting stamina starts to come back, in seconds.").defineInRange("restSeconds", 1.5, 0, 60);
+        SPRINT_AGAIN = builder.comment("After running out: the share of full stamina needed before sprinting again.").defineInRange("sprintAgainAt", .5, 0, 1);
+        REST_SECONDS = builder.comment("How long after sprinting stamina starts to come back, in seconds.").defineInRange("restSeconds", 3.0, 0, 60);
         JUMP_COST = builder.comment("Stamina for one jump, as a share of a normal player's full stamina. A tired player can still jump. 0 = free.")
                 .defineInRange("jumpCost", .05, 0, 1);
         builder.pop().push("axes");

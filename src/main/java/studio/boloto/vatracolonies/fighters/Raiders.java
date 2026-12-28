@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -49,5 +50,10 @@ public final class Raiders {
             EntityType<? extends LivingEntity> raider = (EntityType<? extends LivingEntity>) type;
             if (!event.has(raider, attribute.get())) event.add(raider, attribute.get());
         }));
+        // every hit of a move asks for this one, and a creature without it crashes the game
+        types().forEach(type -> {
+            EntityType<? extends LivingEntity> raider = (EntityType<? extends LivingEntity>) type;
+            if (!event.has(raider, Attributes.ATTACK_KNOCKBACK)) event.add(raider, Attributes.ATTACK_KNOCKBACK);
+        });
     }
 }

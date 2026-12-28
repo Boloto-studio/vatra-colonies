@@ -1,5 +1,6 @@
 package studio.boloto.vatracolonies.hud;
 
+import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.ForgeConfigSpec;
 import studio.boloto.vatracolonies.hints.HintConfig;
 
@@ -14,7 +15,7 @@ public final class HudConfig {
         builder.push("hud");
         newHud = builder.comment("Vatra's own health, stamina, mana and hunger display. Off: Minecraft's and the other mods' own pieces.").define("newHud", true);
         lessMotion = builder.comment("No shaking, flickering, pulsing or red flash around the screen.").define("lessMotion", false);
-        effectsTop = builder.comment("How far from the top the column of potion effects starts. The default leaves room for the minimap and the text under it.").defineInRange("effectsTop", 122, 0, 1000);
+        effectsTop = builder.comment("How far from the top the column of potion effects starts. The default leaves room for the minimap and the text under it. Counted at interface size 3, because the minimap keeps its size when the interface grows or shrinks.").defineInRange("effectsTop", 122, 0, 1000);
         builder.pop();
     }
 
@@ -27,6 +28,6 @@ public final class HudConfig {
     }
 
     static int effectsTop() {
-        return effectsTop.get();
+        return (int) Math.round(effectsTop.get() * 3 / Minecraft.getInstance().getWindow().getGuiScale());
     }
 }

@@ -17,11 +17,12 @@ public final class SkillPointToast implements Toast {
     private final ResourceLocation tree;
     private final Component name;
     private final ClientIconConfig icon;
-    private int points = 1;
+    private final ClientCategoryData category;
     private boolean changed = true;
     private long since;
 
     private SkillPointToast(ClientCategoryData category) {
+        this.category = category;
         tree = category.getConfig().id();
         name = category.getConfig().title();
         icon = category.getConfig().icon();
@@ -33,7 +34,6 @@ public final class SkillPointToast implements Toast {
         if (shown == null) {
             toasts.addToast(new SkillPointToast(category));
         } else {
-            shown.points++;
             shown.changed = true;
         }
     }
@@ -69,7 +69,8 @@ public final class SkillPointToast implements Toast {
         drawIcon(g, 8, 8);
 
         var font = toasts.getMinecraft().font;
-        Component title = points == 1 ? Component.translatable("vatracolonies.skill_point") : Component.translatable("vatracolonies.skill_points", points);
+        int points = category.getPointsLeft(); // all that wait to be spent: one message can bring several
+        Component title = points <= 1 ? Component.translatable("vatracolonies.skill_point") : Component.translatable("vatracolonies.skill_points", points);
         Component text = Component.translatable("vatracolonies.skill_point.where", name, Component.keybind("key.puffish_skills.open"));
         g.drawString(font, title, 32, 7, 0xFFF0C25A);
         g.drawString(font, font.plainSubstrByWidth(text.getString(), w - 38), 32, 18, 0xFFFFDCC1);
