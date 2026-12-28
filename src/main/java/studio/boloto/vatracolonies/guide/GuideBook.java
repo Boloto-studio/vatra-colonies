@@ -279,11 +279,12 @@ final class GuideBook {
             return;
         }
         List<GuideIndex.Entry> shown = entries();
+        String words = search.getValue().trim().toLowerCase(Locale.ROOT);
         int full = COLUMNS * ROWS, pages = Math.max(1, (shown.size() + full - 1) / full);
         page = Math.max(0, Math.min(page, pages - 1));
         for (int k = 0; k < full && page * full + k < shown.size(); k++) {
             GuideIndex.Entry entry = shown.get(page * full + k);
-            GuideIndex.Thing show = entry.shown();
+            GuideIndex.Thing show = entry.shown(words);
             int cx = x + k % COLUMNS * STEP, cy = 102 + k / COLUMNS * STEP;
             if (cell(g, show.stack, cx, cy, entry.can, thing != null && thing.entry == entry)) {
                 List<String> notes = new ArrayList<>();
@@ -582,7 +583,7 @@ final class GuideBook {
         box.setX(box == amount ? x + (w - text) / 2 : x + 5);
         box.setY(y + (h - 7) / 2);
         box.setWidth(w - 9);
-        box.renderWidget(g, mx, my, 0);
+        write(g, box, w - 9);
         spots.add(new Spot(x, y, w, h, () -> {
             boolean first = typing != box;
             focus(box);
@@ -591,6 +592,22 @@ final class GuideBook {
                 box.setHighlightPos(0);
             } else box.onClick(mx, my);
         }));
+    }
+
+    /** The words in a box. Minecraft's own way adds a shadow, which smears dark letters on light paper. */
+    private void write(GuiGraphics g, EditBox box, int room) {
+        String all = box.getValue();
+        int at = box.getCursorPosition(), from = 0;
+        while (from < at && font().width(all.substring(from, at)) > room - 2) from++;
+        String seen = font().plainSubstrByWidth(all.substring(from), room);
+        int x = box.getX(), y = box.getY(), cursor = x + font().width(all.substring(from, at));
+        String marked = box.getHighlighted();
+        if (typing == box && !marked.isEmpty()) {
+            int first = Math.max(from, all.substring(0, at).endsWith(marked) ? at - marked.length() : at), last = Math.min(from + seen.length(), first + marked.length());
+            if (last > first) g.fill(x + font().width(all.substring(from, first)) - 1, y - 1, x + font().width(all.substring(from, last)), y + 9, 0xFFE8B98C);
+        }
+        Art.text(g, seen, x, y, INK, 0);
+        if (typing == box && Motion.now() / 500 % 2 == 0) g.fill(cursor, y - 1, cursor + 1, y + 9, INK);
     }
 
     private void focus(@Nullable EditBox box) {
