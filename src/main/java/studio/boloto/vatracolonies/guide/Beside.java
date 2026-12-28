@@ -38,7 +38,9 @@ import studio.boloto.vatracolonies.menus.ScreenSwap;
 public final class Beside {
     private static final ResourceLocation BUTTON = new ResourceLocation("textures/gui/recipe_button.png");
     /** Where the bookmarks begin and the page ends, in the book's own units. */
-    private static final int FROM = 53, TO = 304;
+    private static final int FROM = 53, TO = 302;
+    /** The resource pack's windows stand out this far at the sides. */
+    private static final int EDGE = 12;
     private static final Field LEFT = ObfuscationReflectionHelper.findField(AbstractContainerScreen.class, "f_97735_");
 
     private static Object book;
@@ -77,6 +79,11 @@ public final class Beside {
         return all;
     }
 
+    /** How far the window was moved over for the guide. */
+    public static int moved(AbstractContainerScreen<?> screen) {
+        return here(screen) ? screen.getGuiLeft() - (screen.width - screen.getXSize()) / 2 : 0;
+    }
+
     /** First, so that buttons other mods add to the window already find it in its new place. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void opened(ScreenEvent.Init.Post event) {
@@ -95,9 +102,9 @@ public final class Beside {
             Fit size = Fit.of(screen.width, screen.height, true);
             if (open) {
                 float k = size.scale();
-                int start = Math.max(1, Math.round((screen.width - (TO - FROM) * k - window.getXSize()) / 2));
+                int start = Math.max(1, Math.round((screen.width - (TO - FROM) * k - window.getXSize() - 2 * EDGE) / 2));
                 fit = new Fit(k, Math.round(start - FROM * k), size.y(), screen.width, screen.height);
-                left = Math.min(screen.width - window.getXSize(), Math.round(start + (TO - FROM) * k));
+                left = Math.min(screen.width - window.getXSize(), Math.round(start + (TO - FROM) * k) + EDGE);
                 if (!here(screen)) book = null;
             }
             LEFT.setInt(window, left);

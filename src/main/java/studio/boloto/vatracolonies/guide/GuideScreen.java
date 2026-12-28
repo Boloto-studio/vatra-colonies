@@ -15,7 +15,7 @@ public final class GuideScreen extends MenuScreen {
     private final GuideBook book = new GuideBook(null);
 
     private GuideScreen(@Nullable Screen before) {
-        super(ScreenSwap.Kind.GUIDE, Component.translatable("vatracolonies.pause.guide"), before);
+        super(ScreenSwap.Kind.GUIDE, Component.translatable("vatracolonies.menus.guide"), before);
     }
 
     public static void open(@Nullable Screen before) {

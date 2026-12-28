@@ -59,10 +59,10 @@ enum Group {
         if (!(item instanceof BlockItem)) {
             if (item instanceof SwordItem || item instanceof ProjectileWeaponItem || item instanceof ShieldItem || item instanceof TridentItem) return WEAPONS;
             if (item instanceof DiggerItem) return WEAPON.matcher(path).find() ? WEAPONS : TOOLS;
-            if (WEAPON.matcher(path).find() && !path.contains("template") && !path.contains("decoration") && !path.contains("mould")) return WEAPONS;
+            if (WEAPON.matcher(path).find() && !path.contains("template") && !path.contains("pattern") && !path.contains("decoration") && !path.contains("mould")) return WEAPONS;
             if (TOOL.matcher(path).find() && !path.contains("template")) return TOOLS;
         }
-        if (mod.equals("irons_spellbooks") || Pattern.compile("enchant|spell|brewing|rune|amulet|wand$|potion|necklace|_ring$").matcher(path).find()) return MAGIC;
+        if (mod.equals("irons_spellbooks") || (!(item instanceof BlockItem) || mod.equals("minecraft")) && Pattern.compile("enchant|spell|brewing|rune|amulet|wand$|potion|necklace|_ring$").matcher(path).find()) return MAGIC;
         boolean block = item instanceof BlockItem;
         if ((mod.startsWith("create") || mod.equals("vs_eureka") || mod.equals("railways")) && !BLOCKS.matcher(path).find()) return MACHINES;
         if (!block) return MATERIALS;

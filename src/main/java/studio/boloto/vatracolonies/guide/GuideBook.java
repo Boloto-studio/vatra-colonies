@@ -233,7 +233,7 @@ final class GuideBook {
             g.fill(x + 1, y + 1, x + w, y + 23, on ? RED : 0xFF683F23);
             g.fill(x + 1, y + 1, x + w, y + 2, on ? 0xFFCC443B : 0xFF7A4F33);
             g.fill(x + 1, y + 22, x + w, y + 23, on ? WAX : INK);
-            g.renderItem(each.icon(), x + 7, y + 4);
+            g.renderItem(each.icon(), x + 4, y + 4);
             if (lit) tip = each.title();
             spots.add(new Spot(x, y, x0 + 24 - x, 24, () -> {
                 group = each;
@@ -325,7 +325,7 @@ final class GuideBook {
         if (over(x, TOP, 26, 26)) tipStack = thing.stack;
         boolean came = !back.isEmpty();
         big(g, thing.name, x + 33, TOP - 1, WIDE - 33);
-        Art.text(g, (thing.made ? thing.group.title() : text("found_in_world")).getString(), x + 33, TOP + 17, SOFT, 0);
+        Art.text(g, (thing.made || !ways.isEmpty() ? thing.group.title() : text("found_in_world")).getString(), x + 33, TOP + 17, SOFT, 0);
         if (came) link(g, text("back"), x + WIDE - width(text("back")) - 6, TOP + 15, false, true, () -> {
             Before last = back.pop();
             show(last.thing, last.way);
@@ -653,12 +653,17 @@ final class GuideBook {
         List<Way> found = new ArrayList<>();
         List<IFocus<?>> focus = List.of(index.focus(role, stack));
         var manager = index.runtime.getRecipeManager();
+        List<Way> citizens = new ArrayList<>();
         for (IRecipeCategory<?> category : manager.createRecipeCategoryLookup().limitFocus(focus).get().toList()) {
             if (!GuideIndex.making(category)) continue;
+            // putting an orb on a weapon isn't a way to make the weapon, but it is what the orb is for
+            if (role == RecipeIngredientRole.OUTPUT && category.getRecipeType().getUid().getPath().equals("arcane_anvil")) continue;
             List<Way> here = new ArrayList<>();
             manager.createRecipeLookup((RecipeType) category.getRecipeType()).limitFocus(focus).get().forEach(recipe -> here.add(new Way(category, recipe)));
-            found.addAll(category.getRecipeType().equals(RecipeTypes.CRAFTING) ? 0 : found.size(), here);
+            if (GuideIndex.byCitizens(category)) citizens.addAll(here);
+            else found.addAll(category.getRecipeType().equals(RecipeTypes.CRAFTING) ? 0 : found.size(), here);
         }
+        found.addAll(citizens);
         return found;
     }
 

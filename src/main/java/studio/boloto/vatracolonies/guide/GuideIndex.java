@@ -18,13 +18,18 @@ import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -51,7 +56,7 @@ final class GuideIndex {
 
         Thing(ItemStack stack, Group group, boolean made) {
             this.stack = stack;
-            this.name = stack.getHoverName().getString();
+            this.name = ChatFormatting.stripFormatting(stack.getHoverName().getString());
             this.lower = name.toLowerCase(Locale.ROOT);
             this.group = group;
             this.made = made;
@@ -86,10 +91,18 @@ final class GuideIndex {
             + "|(Light )?(Blue|Gray)|White|Orange|Magenta|Yellow|Lime|Pink|Cyan|Purple|Brown|Green|Red|Black|(Dark )?Oak|Spruce|Birch|Jungle|Acacia|Mangrove|Cherry|Bamboo|Crimson|Warped"
             + "|Fir|Redwood|Mahogany|Jacaranda|Palm|Willow|Dead|Magic|Umbran|Hellbark|Lapidified Jungle|Azalea|Glow Shroom|Ether|Pewen|Thornwood|Pine|Maple|Empyreal"
             + "|Polished Cut \\w+|Cut \\w+|Small \\w+ Brick|\\w+ Brick|Andesite|Granite|Diorite|Calcite|Tuff|Deepslate|Limestone|Dripstone|Scoria|Scorchia|Veridium|Asurine|Crimsite|Ochrum) (?=\\w)");
+    /** The same in the middle of a name, as in "Big Blue Glazed Jar" or "Bundled Oak Posts". */
+    private static final Pattern INSIDE = Pattern.compile("(?<=\\w) ((Light )?(Blue|Gray)|White|Orange|Magenta|Yellow|Lime|Pink|Cyan|Purple|Brown|Green|Red|Black|(Dark )?Oak|Spruce|Birch|(Lapidified )?Jungle|Acacia|Mangrove|Cherry|Bamboo"
+            + "|Crimson|Warped)(?= \\w)");
+    private static final Pattern WEATHERED = Pattern.compile("^(Waxed |Exposed |Weathered |Oxidized )+(?=\\w+ )"), LAYERED = Pattern.compile("^Layered \\w+$"), CRATE = Pattern.compile("^[\\w ]+ (Crate|Bale)$"),
+            BALUSTRADE = Pattern.compile("^Balustrade .+ Bridge$");
     private static final List<String> RANK = List.of("Wooden", "Stone", "Flint", "Copper", "Tin", "Bronze", "Silver", "Iron", "Golden", "Steel", "Black", "Diamond", "Netherite");
     /** Pages of JEI that don't tell how something is made. */
-    private static final Set<String> NOT_MAKING = Set.of("jei:information", "minecraft:fuel", "jei:fuel", "minecraft:compostable", "minecraft:anvil", "minecraft:grindstone", "jei:tag_recipes/item", "jei:tag_recipes/block");
-    private static final Pattern NOT_LISTED = Pattern.compile("spawn_egg|^minecraft:(barrier|light|bedrock|command_block|chain_command_block|repeating_command_block|structure_block|structure_void|jigsaw|debug_stick|knowledge_book)$|creative_");
+    private static final Set<String> NOT_MAKING = Set.of("jei:information", "minecraft:fuel", "jei:fuel", "minecraft:compostable", "minecraft:anvil", "minecraft:grindstone", "jei:tag_recipes/item", "jei:tag_recipes/block",
+            "minecolonies:tools", "minecolonies_compatibility:research",
+            // the same recipes again, made by machines
+            "create:automatic_shaped", "create:automatic_shapeless", "create:automatic_packing", "create:automatic_brewing");
+    private static final Pattern NOT_LISTED = Pattern.compile("spawn_egg|^minecraft:(barrier|light|bedrock|command_block|chain_command_block|repeating_command_block|structure_block|structure_void|jigsaw|debug_stick|knowledge_book|infested_.*)$|creative_|_inventory$|:(liquid_)?null_|_null(_|$)");
 
     @Nullable
     private static GuideIndex current;
@@ -150,6 +163,19 @@ final class GuideIndex {
         return !NOT_MAKING.contains(category.getRecipeType().getUid().toString());
     }
 
+    /** What citizens do is worth showing on a page, but a field of flowers doesn't make them something to craft. */
+    static boolean byCitizens(IRecipeCategory<?> category) {
+        return category.getRecipeType().getUid().getNamespace().startsWith("minecolonies");
+    }
+
+    private static String plain(String name) {
+        String base = MATERIAL.matcher(WEATHERED.matcher(name).replaceFirst("")).replaceFirst("");
+        base = INSIDE.matcher(base).replaceAll("");
+        if (LAYERED.matcher(base).matches()) return "Layered Stone";
+        if (CRATE.matcher(base).matches()) return "Crop Crate";
+        return BALUSTRADE.matcher(base).matches() ? "Balustrade Bridge" : base;
+    }
+
     /** Works on the list for a moment. */
     void work(long nanos) {
         if (ready) return;
@@ -182,7 +208,9 @@ final class GuideIndex {
         sorted.addAll(entries.values());
         for (Entry entry : sorted) {
             entry.things.sort(Comparator.comparingInt((Thing thing) -> rank(thing.name)));
+            Item item = entry.things.get(0).stack.getItem();
             if (entry.things.size() == 1) entry.name = entry.things.get(0).name;
+            else if (entry.things.stream().allMatch(thing -> thing.stack.is(item))) entry.name = Component.translatable(item.getDescriptionId()).getString();
         }
         sorted.sort(Comparator.comparing((Entry entry) -> entry.name, String.CASE_INSENSITIVE_ORDER));
         ready = true;
@@ -197,15 +225,16 @@ final class GuideIndex {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (id == null || NOT_LISTED.matcher(id.toString()).find()) return;
         if (!runtime.getIngredientVisibility().isIngredientVisible(VanillaTypes.ITEM_STACK, stack)) return;
-        boolean made = runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus(RecipeIngredientRole.OUTPUT, stack))).get().anyMatch(GuideIndex::making);
+        boolean made = runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus(RecipeIngredientRole.OUTPUT, stack))).get().anyMatch(category -> making(category) && !byCitizens(category));
         Thing thing = new Thing(stack.copyWithCount(1), Group.of(stack, id), made);
+        if (thing.name.matches("(block|item)\\..*")) return; // its mod forgot to name it
         List<Thing> same = byItem.computeIfAbsent(stack.getItem(), item -> new ArrayList<>());
         same.add(thing);
         // found things clutter the rest of the book, but a player wants to know every weapon there is
-        if (!made && !thing.group.showsFound) return;
+        if (!made && !thing.group.showsFound || stack.is(Items.MILK_BUCKET) || stack.getItem() instanceof BucketItem bucket && bucket.getFluid() != Fluids.EMPTY) return;
         Entry entry = byKind.get(stack.getItem());
         if (entry == null) {
-            String path = id.getPath(), base = english ? MATERIAL.matcher(thing.name).replaceFirst("") : path.replaceFirst("^(wooden|stone|copper|tin|bronze|silver|iron|golden|steel|diamond|netherite|flint|leather|chainmail"
+            String path = id.getPath(), base = english ? plain(thing.name) : path.replaceFirst("^(wooden|stone|copper|tin|bronze|silver|iron|golden|steel|diamond|netherite|flint|leather|chainmail"
                     + "|white|orange|magenta|(light_)?(blue|gray)|yellow|lime|pink|cyan|purple|brown|green|red|black|(dark_)?oak|spruce|birch|jungle|acacia|mangrove|cherry|bamboo|crimson|warped)_", "");
             entry = entries.computeIfAbsent(thing.group + "|" + base, key -> new Entry(thing.group, english ? base : thing.name));
             byKind.put(stack.getItem(), entry);

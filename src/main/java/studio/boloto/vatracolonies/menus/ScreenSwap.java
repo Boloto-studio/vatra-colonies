@@ -164,6 +164,7 @@ public final class ScreenSwap {
         if (kind.broken) return;
         kind.broken = true;
         LOG.error("Vatra's own {} menu failed, so the usual one is used until the game restarts", kind.name().toLowerCase(java.util.Locale.ROOT), e);
+        if (kind == Kind.GUIDE) OtherMods.itemList(true); // then there must be another way to look recipes up
     }
 
     /** Our menu failed while it was open: puts the usual one in its place, after this frame. */
