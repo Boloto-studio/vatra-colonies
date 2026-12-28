@@ -42,3 +42,22 @@ get curios-5.12.1.jar 9e902a43ba65907324a5bfc0d78098927cc791c477268be4a7602eda23
     $curse/curios-309927/6238756/curios-309927-6238756.jar
 get jei-15.20.0.106.jar e3d8f2c4028fa431368d42bde25b92b2210bddd2e1fb59a932d0c2cc62dd3587 \
     https://maven.blamejared.com/mezz/jei/jei-1.20.1-forge/15.20.0.106/jei-1.20.1-forge-15.20.0.106.jar
+
+# These four are only used by the quest journal. They come from the Vatra pack itself: its folder is VATRA_PACK, or beside this one.
+pack=${VATRA_PACK:-../vatra/minecraft}
+from_pack() { # name here, SHA-256, start of its name in the pack's mods folder
+    for jar in "$pack"/mods/"$3"*.jar; do
+        if echo "$2  $jar" | sha256sum --check --status 2>/dev/null; then
+            cp "$jar" "libs/$1"
+            echo "$1: copied from the pack"
+            return
+        fi
+    done
+    echo "$1: not found in $pack/mods; set VATRA_PACK to the pack's folder" >&2
+    exit 1
+}
+
+from_pack ftbquests-2001.4.22.jar 9ea9d159a78a2724cfe0457b024680fdb52a2126eff9cfa5280a30578f647a68 'ftb-quests-forge-'
+from_pack ftblibrary-2001.2.13.jar 41810281b65336265cae2c88412022d02f2f0a3f28c66a06173d86f98acf14a7 'ftb-library-forge-'
+from_pack architectury-9.2.14.jar 218b471d0b8a1f6cda14cfc1beb9eeb0df54304500acc6c5613d9b88ec65d9af 'architectury-'
+from_pack customnpcs-1.20.1.jar d1e7ac5d82bd50f89cef0b2ca512bad412ccafbe6d87430669971a71e35659ba 'CustomNPCs-'

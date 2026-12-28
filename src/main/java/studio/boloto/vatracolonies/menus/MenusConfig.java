@@ -4,7 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 /** The [menus] part of config/vatracolonies-client.toml: every replaced screen can be given back to the game (and to FancyMenu). */
 public final class MenusConfig {
-    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall;
+    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal;
 
     private MenusConfig() {}
 
@@ -34,6 +34,8 @@ public final class MenusConfig {
         guide = builder.comment("Vatra's own crafting guide: a book in the pause menu and beside the crafting grid. Needs JEI. Off: Minecraft's recipe book.").define("newCraftingGuide", true);
         guideBeside = builder.comment("Whether the guide is open beside the crafting grid. The book button there changes it.").define("guideBesideGrid", true);
         itemWall = builder.comment("JEI's list of every item at the side of the screen.").define("itemWall", false);
+        worlds = builder.comment("Vatra's own list of worlds and its New game page. Off: the usual ones.").define("newWorlds", true);
+        journal = builder.comment("One journal for the story's quests and the first steps. Off: the quest mods' own windows. Whoever edits quests gets those anyway.").define("newJournal", true);
         builder.pop();
     }
 }

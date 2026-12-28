@@ -85,10 +85,15 @@ public final class MenuScene {
 
     /** Draws the camp behind a menu opened from the title screen; only once the title screen has built it. FancyMenu's own screens are a few buttons, all others get dimmed. */
     public static boolean drawBehind(Screen screen, GuiGraphics g) {
+        return drawBehind(screen, g, 0xA0000000);
+    }
+
+    /** @param shade laid over the camp, so that what is in front can be read */
+    public static boolean drawBehind(Screen screen, GuiGraphics g, int shade) {
         if (current == null || Minecraft.getInstance().level != null || !MenuConfig.on(MenuConfig.enabled)) return false;
         g.flush();
         if (!draw(false)) return false;
-        if (!screen.getClass().getName().startsWith("de.keksuccino.fancymenu")) g.fill(0, 0, screen.width, screen.height, 0xA0000000);
+        if (!screen.getClass().getName().startsWith("de.keksuccino.fancymenu")) g.fill(0, 0, screen.width, screen.height, shade);
         return true;
     }
 

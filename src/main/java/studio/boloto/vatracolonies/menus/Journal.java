@@ -1,0 +1,389 @@
+package studio.boloto.vatracolonies.menus;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * One book for all quests: the story's (Custom NPCs) and the first steps (FTB Quests, one bookmark per chapter). It opens instead of both mods'
+ * windows. The mods still do the work; {@link StoryQuests} and {@link FirstSteps} are the only classes that know them.
+ */
+final class Journal extends MenuScreen {
+    private static final int LEFT = 100, RIGHT = 332, TOP = 70, WIDE = 208, TALL = 242;
+
+    enum State { LOCKED, OPEN, REWARD, DONE }
+
+    interface Picture {
+        void draw(GuiGraphics g, int x, int y);
+    }
+
+    record Goal(String text, boolean done) {}
+
+    /** @param stack empty for something that isn't an item; its name says what it is then */
+    record Gift(ItemStack stack, int count, Component name) {}
+
+    /**
+     * @param x      where it belongs on the map of its chapter
+     * @param after  what has to be finished first, while it is locked
+     * @param act    takes the reward or ticks the quest off, null if there's nothing to press
+     * @param before indexes of the quests this one follows
+     */
+    record Step(long id, String title, Picture picture, State state, List<Goal> goals, List<Component> about, List<Gift> gifts, String after, float x, float y, boolean big,
+                @Nullable Runnable act, List<Integer> before) {}
+
+    record Chapter(String title, List<Step> steps) {}
+
+    /** A quest of the story. */
+    record Tale(int id, String title, String from, Component text, List<Goal> goals, List<Gift> gifts, boolean done) {}
+
+    // where the player was, for the next time
+    private static int page = -1, tale = Integer.MIN_VALUE;
+    private static long step;
+
+    private List<Chapter> chapters = List.of();
+    private List<Tale> tales = List.of();
+    private int[] nodeX = {}, nodeY = {};
+    private int read, most, list;
+    private long turned = Motion.now();
+
+    Journal(@Nullable Screen before, boolean story) {
+        super(ScreenSwap.Kind.JOURNAL, PauseMenu.text("journal"), before);
+        look();
+        page = story ? 0 : chapters.isEmpty() ? 0 : page < 1 ? 1 : page;
+    }
+
+    static boolean replaces(Screen screen) {
+        return isStory(screen) || OtherMods.has("ftbquests") && FirstSteps.is(screen);
+    }
+
+    static boolean isStory(Screen screen) {
+        return screen.getClass().getName().equals("noppes.npcs.client.gui.player.GuiQuestLog");
+    }
+
+    private void look() {
+        tales = OtherMods.has("customnpcs") ? StoryQuests.read(net.minecraft.client.Minecraft.getInstance().player) : List.of();
+        chapters = OtherMods.has("ftbquests") ? FirstSteps.read() : List.of();
+        if (page > chapters.size()) page = 0;
+    }
+
+    /** Everything that can change while the book is open. */
+    private int state() {
+        int hash = tales.size();
+        for (Tale each : tales) hash = hash * 31 + each.id + each.goals.hashCode() + (each.done ? 1 : 0);
+        for (Chapter each : chapters) for (Step s : each.steps) hash = hash * 31 + s.state.ordinal() + s.goals.hashCode();
+        return hash;
+    }
+
+    @Override
+    public void tick() {
+        if (++read % 10 != 0) return;
+        int before = state();
+        look();
+        if (state() != before) rebuildWidgets();
+    }
+
+    @Nullable
+    private Step step() {
+        if (page < 1 || page > chapters.size()) return null;
+        List<Step> steps = chapters.get(page - 1).steps;
+        for (Step each : steps) if (each.id == step) return each;
+        for (State first : new State[]{State.REWARD, State.OPEN}) for (Step each : steps) if (each.state == first) return each;
+        return steps.isEmpty() ? null : steps.get(0);
+    }
+
+    @Nullable
+    private Tale tale() {
+        for (Tale each : tales) if (each.id == tale) return each;
+        return tales.isEmpty() ? null : tales.get(0);
+    }
+
+    // ---- buttons
+
+    @Override
+    protected void build() {
+        addRenderableWidget(new Book.Mark(50, 72, "journal", PauseMenu.text("journal.story"), page == 0, () -> turn(0)));
+        for (int k = 0; k < chapters.size(); k++) {
+            int to = k + 1;
+            addRenderableWidget(new Book.Mark(50, 100 + k * 28, "compass", Component.literal(chapters.get(k).title), page == to, () -> turn(to)));
+        }
+        if (page == 0) story();
+        else map();
+    }
+
+    private void turn(int to) {
+        if (page == to) return;
+        page = to;
+        list = 0;
+        turned = Motion.now();
+        rebuildWidgets();
+    }
+
+    private void story() {
+        Tale open = tale();
+        int y = TOP + 32, active = (int) tales.stream().filter(t -> !t.done).count();
+        for (int k = list; k < tales.size(); k++) {
+            Tale each = tales.get(k);
+            if (k == list || k == active) y += 12;
+            if (y + 30 > TOP + TALL) break;
+            addRenderableWidget(new Book.Row(LEFT - 3, y, 214, 30, Component.literal(each.title), each == open, (g, w, h) -> {
+                Art.text(g, Art.shorten(each.title, w - 50), 6, 5, Book.INK, 0);
+                if (!each.from.isEmpty()) Art.text(g, Art.shorten(PauseMenu.text("journal.from", each.from).getString(), w - 50), 6, 16, Book.SOFT, 0);
+                if (each.done) Book.right(g, PauseMenu.text("journal.done").getString(), w - 6, 10, Book.GREEN);
+            }, () -> {
+                tale = each.id;
+                most = 0;
+                rebuildWidgets();
+            }));
+            y += 32;
+        }
+    }
+
+    private void map() {
+        List<Step> steps = chapters.get(page - 1).steps;
+        Step open = step();
+        float x0 = Float.MAX_VALUE, y0 = x0, x1 = -x0, y1 = -x0;
+        for (Step s : steps) {
+            x0 = Math.min(x0, s.x);
+            x1 = Math.max(x1, s.x);
+            y0 = Math.min(y0, s.y);
+            y1 = Math.max(y1, s.y);
+        }
+        // the quests keep their places from the mod's map, as far apart as the page allows
+        float sx = Math.min(16.2f, (WIDE - 22) / Math.max(1, x1 - x0)), sy = Math.min(22, (TALL - 22) / Math.max(1, y1 - y0));
+        nodeX = new int[steps.size()];
+        nodeY = new int[steps.size()];
+        for (int k = 0; k < steps.size(); k++) {
+            Step s = steps.get(k);
+            nodeX[k] = LEFT + Math.round((s.x - x0) * sx);
+            nodeY[k] = TOP + Math.round((TALL - 22 - (y1 - y0) * sy) / 2 + (s.y - y0) * sy);
+            addRenderableWidget(new Node(nodeX[k], nodeY[k], s, s == open, () -> {
+                step = s.id;
+                rebuildWidgets();
+            }));
+        }
+        if (open != null && open.act != null) {
+            Runnable act = open.act;
+            addRenderableWidget(new TextButton(RIGHT + 44, 292, 120, PauseMenu.text(open.state == State.REWARD ? "journal.take" : "journal.go"), act).red(true));
+        }
+    }
+
+    // ---- drawing
+
+    @Override
+    protected void behind(GuiGraphics g) {
+        g.fill(0, 0, width, height, 0xA8140A05);
+    }
+
+    @Override
+    protected void below(GuiGraphics g, int mouseX, int mouseY) {
+        Book.open(g, 74, 46, 492, 294, 320);
+        g.flush();
+        if (page == 0) drawStory(g);
+        else drawMap(g);
+    }
+
+    private void heading(GuiGraphics g, String title, String under) {
+        Book.title(g, title, RIGHT, TOP, WIDE);
+        Art.text(g, Art.shorten(under, WIDE), RIGHT, TOP + 19, Book.SOFT, 0);
+        Book.divider(g, RIGHT, TOP + 31);
+    }
+
+    private void drawStory(GuiGraphics g) {
+        Book.title(g, PauseMenu.text("journal.story").getString(), LEFT, TOP, WIDE);
+        Book.divider(g, LEFT, TOP + 20);
+        if (tales.isEmpty()) {
+            Book.words(g, font.split(PauseMenu.text("journal.empty"), WIDE), LEFT, TOP + 40, Book.SOFT);
+            return;
+        }
+        int active = (int) tales.stream().filter(t -> !t.done).count(), under = TOP + 34 + Math.max(0, active - list) * 32;
+        if (list < active) Book.line(g, PauseMenu.text("journal.now"), LEFT, TOP + 33, Book.RED);
+        if (active < tales.size() && under + (list < active ? 12 : 0) < TOP + TALL - 12) Book.line(g, PauseMenu.text("journal.finished"), LEFT, under + (list < active ? 12 : 0), Book.SOFT);
+
+        Tale open = tale();
+        heading(g, open.title, open.from.isEmpty() ? "" : PauseMenu.text("journal.from", open.from).getString());
+        List<FormattedCharSequence> lines = font.split(open.text, WIDE);
+        int goals = open.done ? 0 : open.goals.size(), room = Math.max(3, (TALL - 52 - (goals == 0 ? 0 : 20 + goals * 14) - (open.gifts.isEmpty() ? 0 : 38) - (open.done ? 0 : 14)) / 10);
+        int from = Math.max(0, Math.min(most, lines.size() - room));
+        most = from;
+        int y = Book.words(g, lines.subList(from, Math.min(lines.size(), from + room)), RIGHT, TOP + 45, Book.INK) + 8;
+        if (goals > 0) y = goals(g, open.goals, y) + 8;
+        if (!open.gifts.isEmpty()) y = gifts(g, open.gifts, y);
+        String last = lines.size() > room && from < lines.size() - room ? PauseMenu.text("journal.more").getString() : open.done || open.from.isEmpty() ? "" : PauseMenu.text("journal.return", open.from).getString();
+        Art.text(g, last, RIGHT, TOP + TALL - 12, Book.SOFT, 0);
+    }
+
+    private int goals(GuiGraphics g, List<Goal> goals, int y) {
+        Book.line(g, PauseMenu.text("journal.todo"), RIGHT, y, Book.RED);
+        y += 14;
+        for (Goal goal : goals) {
+            Book.check(g, RIGHT, y - 1, goal.done);
+            y = Book.words(g, font.split(Component.literal(goal.text), WIDE - 16), RIGHT + 15, y, goal.done ? Book.SOFT : Book.INK) + 4;
+        }
+        return y;
+    }
+
+    private int gifts(GuiGraphics g, List<Gift> gifts, int y) {
+        Book.line(g, PauseMenu.text("journal.reward"), RIGHT, y, Book.RED);
+        int x = RIGHT, row = y + 13;
+        for (Gift gift : gifts) {
+            if (gift.stack.isEmpty()) {
+                int w = font.width(gift.name) + 8;
+                if (x > RIGHT && x + w > RIGHT + WIDE) {
+                    x = RIGHT;
+                    row += 20;
+                }
+                Art.text(g, Art.shorten(gift.name.getString(), WIDE), x, row + 5, Book.INK, 0);
+                x += w;
+            } else {
+                if (x + 18 > RIGHT + WIDE) {
+                    x = RIGHT;
+                    row += 20;
+                }
+                Art.picture(g, Art.SLOT, x, row, 18, 18);
+                g.renderItem(gift.stack, x + 1, row + 1);
+                g.renderItemDecorations(font, gift.stack, x + 1, row + 1, gift.count > 1 ? Integer.toString(gift.count) : null);
+                shown.add(new Shown(x, row, gift));
+                x += 20;
+            }
+        }
+        return row + 24;
+    }
+
+    private record Shown(int x, int y, Gift gift) {}
+
+    private final List<Shown> shown = new ArrayList<>();
+
+    @Override
+    protected void above(GuiGraphics g, int mouseX, int mouseY) {
+        for (Shown each : shown) {
+            if (mouseX < each.x || mouseY < each.y || mouseX >= each.x + 18 || mouseY >= each.y + 18) continue;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 100);
+            g.renderTooltip(font, each.gift.stack, mouseX, mouseY);
+            g.pose().popPose();
+        }
+        shown.clear();
+        // the page settles in after turning it
+        float bright = 1 - Motion.part(turned, 0, 160);
+        if (bright > 0) g.fill(88, 60, 552, 322, (int) (Math.ceil(bright * 4) / 4 * 200) << 24 | 0xFFDCC1);
+    }
+
+    private void drawMap(GuiGraphics g) {
+        List<Step> steps = chapters.get(page - 1).steps;
+        for (int k = 0; k < steps.size(); k++) for (int from : steps.get(k).before) path(g, steps.get(k), from, k);
+        Step open = step();
+        if (open == null) {
+            Book.words(g, font.split(PauseMenu.text("journal.pick"), WIDE), RIGHT, TOP + 40, Book.SOFT);
+            return;
+        }
+        heading(g, open.title, chapters.get(page - 1).title);
+        int y = goals(g, open.goals, TOP + 46) + 10;
+        if (!open.about.isEmpty()) {
+            Book.line(g, PauseMenu.text("journal.tip"), RIGHT, y, Book.RED);
+            y += 13;
+            for (Component line : open.about) y = Book.words(g, font.split(line, WIDE), RIGHT, y, Book.INK);
+            y += 10;
+        }
+        if (!open.gifts.isEmpty()) gifts(g, open.gifts, y);
+        if (open.act != null) return;
+        String last = switch (open.state) {
+            case LOCKED -> PauseMenu.text("journal.after", open.after).getString();
+            case DONE -> PauseMenu.text("journal.taken").getString();
+            default -> PauseMenu.text("journal.itself").getString();
+        };
+        Art.text(g, Art.shorten(last, WIDE), RIGHT, TOP + TALL - 16, open.state == State.DONE ? Book.GREEN : Book.SOFT, 0);
+    }
+
+    /** From one quest to the next: stitches along a line, or along a trunk when they aren't side by side. */
+    private void path(GuiGraphics g, Step to, int from, int k) {
+        int x0 = nodeX[from] + 22, y0 = nodeY[from] + 10, x1 = nodeX[k], y1 = nodeY[k] + 10;
+        if (y0 == y1) {
+            int color = to.state == State.LOCKED ? 0xFFC79A78 : 0xFF4C6C52;
+            for (int x = x0 + 1; x < x1; x += 3) g.fill(x, y0, Math.min(x + 2, x1), y0 + 3, color);
+            return;
+        }
+        int bend = Math.max(x0, x1 - 6), color = 0xFFA97A58;
+        g.fill(x0, y0 + 1, bend + 1, y0 + 2, color);
+        g.fill(bend, Math.min(y0, y1) + 1, bend + 1, Math.max(y0, y1) + 2, color);
+        g.fill(bend, y1 + 1, x1, y1 + 2, color);
+    }
+
+    private static final class Node extends Wood {
+        private final Step step;
+        private final boolean on;
+
+        Node(int x, int y, Step step, boolean on, Runnable action) {
+            super(x, y, 22, 22, Component.literal(step.title), action);
+            this.step = step;
+            this.on = on;
+            tip = getMessage();
+        }
+
+        @Override
+        protected boolean lifts() {
+            return false;
+        }
+
+        @Override
+        protected void draw(GuiGraphics g, int mouseX, int mouseY) {
+            State state = step.state;
+            if (on) Book.frame(g, -2, -2, 26, 26, Book.RED);
+            int edge = state == State.LOCKED ? 0xFFA97A58 : state == State.DONE ? 0xFF4C6C52 : Book.RED, page = state == State.LOCKED ? 0xFFE8C5A4 : state == State.DONE ? 0xFFD5D3A0 : 0xFFFFF0D8;
+            g.fill(0, 0, 22, 22, lit() && state != State.DONE ? 0xFFFFF0D8 : page);
+            Book.frame(g, 0, 0, 22, 22, edge);
+            if (state == State.OPEN || state == State.REWARD) Book.frame(g, 1, 1, 20, 20, 0xFFE0AC48);
+            step.picture.draw(g, 3, 3);
+            g.flush();
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            if (state == State.LOCKED) g.fill(2, 2, 20, 20, 0xA8E8C5A4);
+            if (state == State.DONE) {
+                g.fill(16, 17, 26, 25, 0xFF600016);
+                g.fill(17, 16, 25, 26, 0xFF600016);
+                g.fill(17, 17, 25, 25, 0xFFB22520);
+                g.fill(18, 17, 24, 18, 0xFFCC443B);
+            } else if (state == State.REWARD && (Motion.still() || Motion.now() / 500 % 2 == 0)) {
+                g.fill(17, -3, 25, 5, Art.DARK);
+                g.fill(18, -2, 24, 4, Art.GOLD);
+                g.fill(18, -2, 24, -1, Art.PALE_GOLD);
+            }
+            g.pose().popPose();
+        }
+    }
+
+    // ---- the rest
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double amount) {
+        if (page != 0) return false;
+        int by = amount > 0 ? -1 : 1;
+        if (fit.toX(x) > 320) most = Math.max(0, most + by);
+        else {
+            list = Math.max(0, Math.min(Math.max(0, tales.size() - 5), list + by));
+            rebuildWidgets();
+        }
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        KeyMapping quests = OtherMods.key("key.ftbquests.quests");
+        if (minecraft.options.keyInventory.matches(key, scan) || quests != null && quests.matches(key, scan)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(key, scan, modifiers);
+    }
+
+    /** Rewards come from the server, which stands still while a single-player world is paused. */
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

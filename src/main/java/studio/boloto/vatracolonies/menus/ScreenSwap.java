@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
@@ -91,6 +92,49 @@ public final class ScreenSwap {
             @Override
             Screen usual(@Nullable Screen before) {
                 return new TitleScreen();
+            }
+        },
+        WORLDS {
+            @Override
+            boolean replaces(Screen screen) {
+                return screen.getClass() == SelectWorldScreen.class || screen instanceof WorldsMenu.Usual;
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.worlds;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new WorldsMenu(usual instanceof WorldsMenu.Usual known ? known.before : Minecraft.getInstance().screen instanceof TitleScreen title ? title : null);
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return new SelectWorldScreen(before == null ? new TitleScreen() : before);
+            }
+        },
+        /** If it breaks it just closes: the quest mods' windows open the next time. */
+        JOURNAL {
+            @Override
+            boolean replaces(Screen screen) {
+                return Journal.replaces(screen);
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.journal;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new Journal(Minecraft.getInstance().screen, Journal.isStory(usual));
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
             }
         },
         /** The crafting guide replaces no screen; without it the pages beside the crafting grid are Minecraft's own again. */

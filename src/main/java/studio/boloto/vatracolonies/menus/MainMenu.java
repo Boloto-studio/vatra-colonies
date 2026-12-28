@@ -119,6 +119,10 @@ final class MainMenu extends TitleScreen {
 
     /** The pack's own page between the menu and the list of worlds, as long as FancyMenu has it; otherwise the list. */
     private void worlds() {
+        if (MenusConfig.worlds.get() && !ScreenSwap.isBroken(ScreenSwap.Kind.WORLDS)) {
+            minecraft.setScreen(new WorldsMenu(this));
+            return;
+        }
         Screen next = OtherMods.has("fancymenu") ? OtherMods.page("singleplayer", this) : null;
         minecraft.setScreen(next != null ? next : new SelectWorldScreen(this));
     }

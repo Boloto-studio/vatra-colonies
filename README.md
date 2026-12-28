@@ -224,6 +224,9 @@ Package `menus`. `ScreenSwap` puts our screens where the game opens its own; eac
 screen with its FancyMenu layout. If one of ours fails, that is logged once and the usual one stays until a restart.
 - Everything is drawn for 640 by 360 units. `Fit` centres that on bigger windows and shrinks it on smaller ones.
 - `TextButton`, `TileButton` and `SignButton` are the wooden parts; they act when the mouse is let go. `[hud] lessMotion`, or Minecraft's distortion effects at zero, stops all movement.
+- `WorldsMenu` and `NewGameMenu` (`newWorlds`) replace the list of worlds. Playing, renaming, remaking and deleting go through a hidden copy of the game's own list (`Usual`), so all its questions and backups stay.
+- `Journal` (`newJournal`) replaces FTB Quests' window and the Custom NPCs quest log. `FirstSteps` and `StoryQuests` are the only classes that touch those mods. Players who edit quests still get FTB's window.
+  It doesn't pause the game, because rewards come from the server. `Book` draws the covers, pages, bookmarks and rows the books share.
 - The art comes from the approved preview: `ui-kit/generated/menus_v1/mod_textures.py` writes `textures/gui/menus/`.
 - **Pause menu** (`PauseMenu`): the title shown decides the pose (`menu/Stances`, numbers from the preview's `body.js`). The server sends the earned titles
   (`Network.TitleList`). `OtherMods` opens other mods' screens, directly or by counting one press of their key; without the mod its button is grey.
