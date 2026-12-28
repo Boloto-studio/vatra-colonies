@@ -21,7 +21,9 @@ final class HudLook {
     private static final Map<String, HudLook> ALL = Map.of(
             "kozak", new HudLook("kozak", new int[]{0x150B07, 0x2A1408, 0x6B4312, 0x9C6A1E, 0xCE9630, 0xF0C25A, 0xFFE9A8}, FIRE),
             "plastun", new HudLook("plastun", new int[]{0x120D08, 0x1E2A17, 0x3A3A20, 0x5A4A26, 0x7E6A34, 0xA89050, 0xD8C48A}, FIRE),
-            "hutsul", new HudLook("hutsul", new int[]{0x160E06, 0x3A2410, 0x6A4418, 0x96702A, 0xBE9438, 0xE2C05E, 0xFBEAA0}, FIRE));
+            "hutsul", new HudLook("hutsul", new int[]{0x160E06, 0x3A2410, 0x6A4418, 0x96702A, 0xBE9438, 0xE2C05E, 0xFBEAA0}, FIRE),
+            "molfar", new HudLook("molfar", new int[]{0x17120A, 0x2A2215, 0x4B3F27, 0x74633D, 0xA08C5A, 0xCDBB86, 0xF3E8C2}, new int[]{0x123A3C, 0x1E6A66, 0x3AA092, 0x7FD2B4, 0xD2F5D6, 0xFFFFFF}),
+            "maister", new HudLook("maister", new int[]{0x0F1114, 0x1C2228, 0x3B2F1A, 0x66502A, 0x93733C, 0xC09C5A, 0xEBD39A}, FIRE));
     private static HudLook shown = PLAIN;
 
     private final String name;
