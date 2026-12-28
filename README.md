@@ -190,3 +190,10 @@ only saved in `vatra-reports/`. Nothing is sent unless the player presses Send.
 ## Vatra's own music (1.22.0)
 Reactive Music plays either its built-in songs or a custom list, never both. The pack's list is `resourcepacks/VatraMusic/ReactiveMusic.yaml`
 with its songs in `music/`. `SongLoaderMixin` takes any song missing from that folder out of Reactive Music itself.
+
+## Player HUD (1.24.0)
+Package `hud`, one overlay in place of the hotbar layer: `PlayerPanel` (portrait, bars, armour, body condition), `SmallPanels` (mount, later party members), `Effects`,
+`Hotbar` (items, experience or jump, air). `VatraHud` hides the pieces it replaces by their overlay names, `BattleModeGuiMixin` hides Epic Fight's stamina bar.
+`Vitals` keeps what the bars show, which runs after the real numbers.
+Settings: `[hud]` in `vatracolonies-client.toml` (`newHud`, `lessMotion`, `effectsTop`). Other portrait frames: `textures/gui/hud/frame_NAME.png`, 64x84, flat on the
+right with a 40x40 window at 18, 22; `PlayerPanel.frame` picks one. Spectators, and views through another camera, keep Minecraft's own behaviour.
