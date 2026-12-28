@@ -28,7 +28,7 @@ import studio.boloto.vatracolonies.hints.HintConfig;
 public final class ScreenSwap {
     private static final Logger LOG = LogUtils.getLogger();
 
-    enum Kind {
+    public enum Kind {
         PAUSE {
             @Override
             boolean replaces(Screen screen) {
@@ -92,6 +92,28 @@ public final class ScreenSwap {
             Screen usual(@Nullable Screen before) {
                 return new TitleScreen();
             }
+        },
+        /** The crafting guide replaces no screen; without it the pages beside the crafting grid are Minecraft's own again. */
+        GUIDE {
+            @Override
+            boolean replaces(Screen screen) {
+                return false;
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.guide;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return usual;
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
+            }
         };
 
         private boolean broken;
@@ -134,14 +156,15 @@ public final class ScreenSwap {
     }
 
     /** Whether a menu had to give up; the usual one opens then. */
-    static boolean isBroken(Kind kind) {
+    public static boolean isBroken(Kind kind) {
         return kind.broken;
     }
 
-    static void broken(Kind kind, Throwable e) {
+    public static void broken(Kind kind, Throwable e) {
         if (kind.broken) return;
         kind.broken = true;
         LOG.error("Vatra's own {} menu failed, so the usual one is used until the game restarts", kind.name().toLowerCase(java.util.Locale.ROOT), e);
+        if (kind == Kind.GUIDE) OtherMods.itemList(true); // then there must be another way to look recipes up
     }
 
     /** Our menu failed while it was open: puts the usual one in its place, after this frame. */

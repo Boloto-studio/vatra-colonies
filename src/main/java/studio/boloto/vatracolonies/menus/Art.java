@@ -12,42 +12,42 @@ import org.joml.Matrix4f;
 import studio.boloto.vatracolonies.VatraColonies;
 
 /** Pictures and drawing the wooden menus share. The pictures come from ui-kit/generated/menus_v1/mod_textures.py. */
-final class Art {
-    static final ResourceLocation WOOD = of("panel_wood"), PAPER = of("panel_paper"), SLIDER = of("slider"), DIVIDER = of("divider"), SLOT = of("slot"),
+public final class Art {
+    public static final ResourceLocation WOOD = of("panel_wood"), PAPER = of("panel_paper"), SLIDER = of("slider"), DIVIDER = of("divider"), SLOT = of("slot"),
             TOOLTIP = of("tooltip"), MARK = of("mark"), LOGO = of("logo");
-    static final int INK = 0xFF45230F, GOLD = 0xFFF0C25A, PALE_GOLD = 0xFFFFE9A8, SAND = 0xFFE1B79D, CREAM = 0xFFFFDCC1, DARK = 0xFF280902, WAX = 0xFF7D0D19;
+    public static final int INK = 0xFF45230F, GOLD = 0xFFF0C25A, PALE_GOLD = 0xFFFFE9A8, SAND = 0xFFE1B79D, CREAM = 0xFFFFDCC1, DARK = 0xFF280902, WAX = 0xFF7D0D19;
     /** The dark edge under light text. */
-    static final int SHADOW = 0xFF280902;
+    public static final int SHADOW = 0xFF280902;
 
     private Art() {}
 
-    static ResourceLocation of(String name) {
+    public static ResourceLocation of(String name) {
         return new ResourceLocation(VatraColonies.MOD_ID, "textures/gui/menus/" + name + ".png");
     }
 
-    static ResourceLocation icon(String name) {
+    public static ResourceLocation icon(String name) {
         return of("icon_" + name);
     }
 
-    static void see() {
+    public static void see() {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }
 
     /** A whole picture at its own size. */
-    static void picture(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h) {
+    public static void picture(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h) {
         see();
         g.blit(texture, x, y, 0, 0, w, h, w, h);
     }
 
     /** A whole picture at any size. */
-    static void fitted(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h) {
+    public static void fitted(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h) {
         see();
         g.blit(texture, x, y, w, h, 0, 0, 16, 16, 16, 16);
     }
 
     /** A picture at any size: corners stay as they are, edges and middle repeat. */
-    static void slices(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h, int borderX, int borderY, int textureW, int textureH) {
+    public static void slices(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h, int borderX, int borderY, int textureW, int textureH) {
         see();
         int bx = Math.min(borderX, w / 2), by = Math.min(borderY, h / 2);
         for (int row = 0; row < h; ) {
@@ -68,24 +68,24 @@ final class Art {
         return new int[]{border, Math.min(texture - 2 * border, size - border - at)};
     }
 
-    static void panel(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h) {
+    public static void panel(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h) {
         slices(g, texture, x, y, w, h, 12, 12, 64, 64);
     }
 
     /** A line of text with its own dark edge; the game's would be grey. */
-    static void text(GuiGraphics g, FormattedCharSequence text, float x, float y, int color, int shadow) {
+    public static void text(GuiGraphics g, FormattedCharSequence text, float x, float y, int color, int shadow) {
         Font font = Minecraft.getInstance().font;
         if (shadow != 0) g.drawString(font, dark(text), x + 1, y + 1, shadow, false);
         g.drawString(font, text, x, y, color, false);
     }
 
-    static void text(GuiGraphics g, String text, float x, float y, int color, int shadow) {
+    public static void text(GuiGraphics g, String text, float x, float y, int color, int shadow) {
         Font font = Minecraft.getInstance().font;
         if (shadow != 0) g.drawString(font, text, x + 1, y + 1, shadow, false);
         g.drawString(font, text, x, y, color, false);
     }
 
-    static void centered(GuiGraphics g, String text, float middle, float y, int color, int shadow) {
+    public static void centered(GuiGraphics g, String text, float middle, float y, int color, int shadow) {
         text(g, text, middle - Minecraft.getInstance().font.width(text) / 2f, y, color, shadow);
     }
 
@@ -95,12 +95,12 @@ final class Art {
     }
 
     /** Cuts text off with dots when there's no room for all of it. */
-    static String shorten(String text, int room) {
+    public static String shorten(String text, int room) {
         Font font = Minecraft.getInstance().font;
         return font.width(text) <= room ? text : font.plainSubstrByWidth(text, Math.max(0, room - font.width("..."))) + "...";
     }
 
-    static void rope(GuiGraphics g, int x, int from, int to) {
+    public static void rope(GuiGraphics g, int x, int from, int to) {
         g.fill(x - 1, from, x + 4, to, DARK);
         for (int y = from; y < to; y++) g.fill(x, y, x + 3, y + 1, switch (Math.floorMod(to - y, 4)) {
             case 1 -> 0xFF6D4327;
@@ -110,7 +110,7 @@ final class Art {
     }
 
     /** One colour turning into another from left to right. */
-    static void across(GuiGraphics g, float x0, float y0, float x1, float y1, int left, int right) {
+    public static void across(GuiGraphics g, float x0, float y0, float x1, float y1, int left, int right) {
         Matrix4f at = g.pose().last().pose();
         VertexConsumer out = g.bufferSource().getBuffer(RenderType.gui());
         corner(out, at, x0, y0, left);
@@ -125,7 +125,7 @@ final class Art {
     }
 
     /** A dark soft-edged oval, the shadow on the ground. */
-    static void shadow(GuiGraphics g, int x, int y, int w, int h) {
+    public static void shadow(GuiGraphics g, int x, int y, int w, int h) {
         for (int row = 0; row < h; row++) {
             double up = (row + .5) / h * 2 - 1, half = Math.sqrt(1 - up * up);
             for (int layer = 0; layer < 4; layer++) {
@@ -140,7 +140,7 @@ final class Art {
      *
      * @param t how far it is, from 0 to 1
      */
-    static void glint(GuiGraphics g, int x, int y, int w, int h, int band, int bright, int soft, float t) {
+    public static void glint(GuiGraphics g, int x, int y, int w, int h, int band, int bright, int soft, float t) {
         if (t < 0 || t >= 1) return;
         double length = band * .966 + h * .259, start = -band + t * (w + 2 * band);
         for (int row = 0; row < h; row++) {
@@ -156,7 +156,7 @@ final class Art {
     }
 
     /** Moves in whole pixels of the monitor, so that nothing gets blurry. */
-    static float snap(float units) {
+    public static float snap(float units) {
         double scale = Minecraft.getInstance().getWindow().getGuiScale();
         return (float) (Math.round(units * scale) / scale);
     }

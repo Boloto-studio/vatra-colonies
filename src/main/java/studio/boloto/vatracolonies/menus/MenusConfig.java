@@ -4,9 +4,26 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 /** The [menus] part of config/vatracolonies-client.toml: every replaced screen can be given back to the game (and to FancyMenu). */
 public final class MenusConfig {
-    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText;
+    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall;
 
     private MenusConfig() {}
+
+    public static boolean guideOn() {
+        return studio.boloto.vatracolonies.hints.HintConfig.SPEC.isLoaded() && guide.get() && !ScreenSwap.isBroken(ScreenSwap.Kind.GUIDE);
+    }
+
+    public static boolean guideBeside() {
+        return guideBeside.get();
+    }
+
+    public static void guideBeside(boolean open) {
+        guideBeside.set(open);
+        guideBeside.save();
+    }
+
+    public static boolean itemWall() {
+        return itemWall.get();
+    }
 
     public static void define(ForgeConfigSpec.Builder builder) {
         builder.push("menus");
@@ -14,6 +31,9 @@ public final class MenusConfig {
         settings = builder.comment("Vatra's own settings screen, with everything in plain words. Off: the usual one.").define("newSettings", true);
         main = builder.comment("Vatra's own main menu, with the boards on ropes. Off: the usual one with its FancyMenu layout.").define("newMainMenu", true);
         biggerText = builder.comment("Set by \"Bigger text\" in the settings: menus are one size bigger than the player chose.").define("biggerText", false);
+        guide = builder.comment("Vatra's own crafting guide: a book in the pause menu and beside the crafting grid. Needs JEI. Off: Minecraft's recipe book.").define("newCraftingGuide", true);
+        guideBeside = builder.comment("Whether the guide is open beside the crafting grid. The book button there changes it.").define("guideBesideGrid", true);
+        itemWall = builder.comment("JEI's list of every item at the side of the screen.").define("itemWall", false);
         builder.pop();
     }
 }

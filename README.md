@@ -206,6 +206,16 @@ Package `hud`, one overlay in place of the hotbar layer: `PlayerPanel` (portrait
 Settings: `[hud]` in `vatracolonies-client.toml` (`newHud`, `lessMotion`, `effectsTop`, `panelSize`: percent, rounded so that pixels stay even, 75 = two thirds at interface size 3). Other portrait frames: `textures/gui/hud/frame_NAME.png`, 64x84, flat on the
 right with a 40x40 window at 18, 22; `PlayerPanel.frame` picks one. Spectators, and views through another camera, keep Minecraft's own behaviour.
 
+- **Temperature** (`ColdBody`, 1.31.0): Cold Sweat keeps two. The air (-4 to 4) hangs ice from the strip or lights flames along it, and only -4 and 4 change the
+  body's core. The core fills the small face from the bottom, blue or orange, and flashes from 100 on, when it hurts. A thermometer turns the word into degrees.
+- **Looks** (`HudLook`, `skills/Looks`): the title decides the decoration, `/vatra_look PLAYERS LOOK` (admins, stories) overrides it and `title` gives it back. A look is
+  four pictures in `textures/gui/hud/look/` drawn over the untouched bars, plus colours for the metal and the fire. The ring round Xaero's minimap hangs on `MinimapRendererMixin`.
+
+## Citizens' movement (1.31.0)
+`citizens/CitizenMoves` adds to MineColonies' plain Minecraft movement: a walk whose feet stay on the ground, breathing, small gestures while idle, talking with hands to whoever
+stands close, and leaning into work. It only changes what is drawn and puts the shared models back after each citizen. Off switch: `[citizens] livelyMovement`. Fresh Animations
+can't be used for them: its terms don't allow edited copies, and its villagers have other bodies.
+
 ## Vatra's own menus
 Package `menus`. `ScreenSwap` puts our screens where the game opens its own; each has a switch in `[menus]` of `vatracolonies-client.toml`, which gives back the usual
 screen with its FancyMenu layout. If one of ours fails, that is logged once and the usual one stays until a restart.
