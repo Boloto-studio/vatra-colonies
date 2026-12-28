@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -51,7 +50,10 @@ public final class AllianceBook extends MenuScreen {
     private int faction = -1, scroll;
     private String alliance = "", search = "", known = "", sure = "";
     private boolean requests;
-    private EditBox box;
+    private PaperBox box;
+    /** Open while an alliance is started or changed. */
+    @Nullable
+    private BannerMaker maker;
 
     /** @param start which page, or -1 for the last one */
     AllianceBook(@Nullable Screen before, int start) {
@@ -87,6 +89,14 @@ public final class AllianceBook extends MenuScreen {
     /** The server sends changes while the book is open. */
     @Override
     public void tick() {
+        if (maker != null) {
+            maker.tick();
+            if (minecraft.player.tickCount % 10 != 0) return;
+            read();
+            // the new alliance has arrived, or it was changed or lost in the meantime
+            if (maker.old == null ? own != null : own == null || !own.leads) turn(1);
+            return;
+        }
         if (box != null) box.tick();
         if (minecraft.player.tickCount % 10 != 0) return;
         String old = known;
@@ -94,7 +104,14 @@ public final class AllianceBook extends MenuScreen {
         if (!old.equals(known)) rebuildWidgets();
     }
 
+    private void make(boolean change) {
+        int from = page;
+        maker = new BannerMaker(minecraft.player, change ? Alliances.look() : null, () -> turn(from));
+        rebuildWidgets();
+    }
+
     private void turn(int to) {
+        maker = null;
         page = to;
         scroll = 0;
         sure = "";
@@ -137,7 +154,8 @@ public final class AllianceBook extends MenuScreen {
             mark(at, 2, "ic_all", say("all"));
         }
         BookTabs.of(100, 20, BookTabs.Tab.FACTIONS, before).forEach(this::addRenderableWidget);
-        if (page == 0) factions();
+        if (maker != null) maker.build(this::addRenderableWidget, this::rebuildWidgets);
+        else if (page == 0) factions();
         else if (page == 1) ownAlliance();
         else all();
     }
@@ -181,7 +199,7 @@ public final class AllianceBook extends MenuScreen {
 
     private void ownAlliance() {
         if (own == null) {
-            addRenderableWidget(new TextButton(LEFT, TOP + 130, 100, say("start"), () -> Alliances.edit(minecraft.player)).red(true));
+            addRenderableWidget(new TextButton(LEFT, TOP + 130, 100, say("start"), () -> make(false)).red(true));
             addRenderableWidget(new TextButton(LEFT + 104, TOP + 130, 106, say("look"), () -> turn(2)));
             return;
         }
@@ -189,7 +207,7 @@ public final class AllianceBook extends MenuScreen {
         land.active = OtherMods.has("xaeroworldmap");
         addRenderableWidget(land.tip(say(own.leads ? "land_map.leader" : "land_map.tip")));
         addRenderableWidget(new TextButton(LEFT + 104, TOP + 130, 106, say("relations"), () -> turn(2)).tip(say("relations.tip")));
-        TextButton banner = new TextButton(LEFT, TOP + 156, 100, say("banner"), () -> Alliances.edit(minecraft.player));
+        TextButton banner = new TextButton(LEFT, TOP + 156, 100, say("banner"), () -> make(true));
         banner.active = own.leads && own.mayEdit;
         addRenderableWidget(banner.tip(say(own.leads ? "banner.tip" : "leader_only")));
         boolean alone = own.alliance.members <= 1 && own.members.size() <= 1;
@@ -230,20 +248,7 @@ public final class AllianceBook extends MenuScreen {
     }
 
     private void all() {
-        box = addRenderableWidget(new EditBox(font, LEFT + 5, TOP + 25, WIDE - 10, 12, say("search")) {
-            @Override
-            public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-                g.fill(getX() - 5, getY() - 5, getX() + width + 5, getY() + 12, 0xFF936946);
-                g.fill(getX() - 4, getY() - 4, getX() + width + 4, getY() + 11, 0xFFFFF0D8);
-                String text = getValue();
-                Art.text(g, text.isEmpty() && !isFocused() ? say("search").getString() : text, getX(), getY(), text.isEmpty() ? Book.SOFT : Book.INK, 0);
-                int caret = getX() + font.width(text.substring(0, Math.min(text.length(), getCursorPosition())));
-                if (isFocused() && Motion.now() / 500 % 2 == 0) g.fill(caret, getY() - 1, caret + 1, getY() + 9, Book.INK);
-            }
-        });
-        box.setBordered(false);
-        box.setMaxLength(32);
-        box.setValue(search);
+        box = addRenderableWidget(new PaperBox(LEFT, TOP + 20, WIDE, say("search"), search));
         box.setResponder(text -> {
             if (text.equals(search)) return;
             search = text;
@@ -267,7 +272,7 @@ public final class AllianceBook extends MenuScreen {
                 refresh();
             }));
         }
-        if (own == null) addRenderableWidget(new TextButton(LEFT + 44, TOP + 222, 120, say("start"), () -> Alliances.edit(minecraft.player)).tip(say("start.tip")));
+        if (own == null) addRenderableWidget(new TextButton(LEFT + 44, TOP + 222, 120, say("start"), () -> make(false)).tip(say("start.tip")));
 
         Alliance open = picked();
         if (open == null || open.own) return;
@@ -294,7 +299,8 @@ public final class AllianceBook extends MenuScreen {
     protected void below(GuiGraphics g, int mouseX, int mouseY) {
         Book.open(g, 74, 46, 492, 294, 320);
         g.flush();
-        if (page == 0) drawFactions(g);
+        if (maker != null) maker.below(g);
+        else if (page == 0) drawFactions(g);
         else if (page == 1) drawOwn(g);
         else drawAll(g);
     }
@@ -448,7 +454,7 @@ public final class AllianceBook extends MenuScreen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double amount) {
-        if (page == 1 || fit.toX(x) > 320) return false;
+        if (maker != null || page == 1 || fit.toX(x) > 320) return false;
         scroll -= (int) Math.signum(amount);
         rebuildWidgets();
         return true;
@@ -456,7 +462,7 @@ public final class AllianceBook extends MenuScreen {
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
-        if ((box == null || !box.isFocused()) && minecraft.options.keyInventory.matches(key, scan)) {
+        if (!(getFocused() instanceof PaperBox) && minecraft.options.keyInventory.matches(key, scan)) {
             onClose();
             return true;
         }

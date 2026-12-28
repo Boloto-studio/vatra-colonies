@@ -21,6 +21,7 @@ import studio.boloto.vatracolonies.money.MoneyChanger;
 import studio.boloto.vatracolonies.skills.HarvestModifier;
 import studio.boloto.vatracolonies.skills.SkillAttributes;
 import studio.boloto.vatracolonies.warehouse.WarehouseManager;
+import studio.boloto.vatracolonies.world.BannerSymbols;
 import studio.boloto.vatracolonies.world.WorldConfig;
 
 @Mod(VatraColonies.MOD_ID)
@@ -37,6 +38,7 @@ public class VatraColonies {
         SkillAttributes.register(FMLJavaModLoadingContext.get().getModEventBus());
         SkillBooks.register(FMLJavaModLoadingContext.get().getModEventBus());
         MoneyChanger.register(FMLJavaModLoadingContext.get().getModEventBus());
+        BannerSymbols.register(FMLJavaModLoadingContext.get().getModEventBus());
         Jewellery.register(FMLJavaModLoadingContext.get().getModEventBus());
         LOOT.register("books", () -> BookLootModifier.CODEC);
         LOOT.register("skills", () -> HarvestModifier.CODEC);

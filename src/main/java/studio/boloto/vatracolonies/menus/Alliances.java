@@ -1,11 +1,12 @@
 package studio.boloto.vatracolonies.menus;
 
 import com.mojang.blaze3d.platform.Lighting;
-import com.talhanation.recruits.FactionEvents;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
+import com.talhanation.recruits.client.gui.faction.TeamEditScreen;
 import com.talhanation.recruits.network.MessageAddPlayerToTeam;
 import com.talhanation.recruits.network.MessageChangeDiplomacyStatus;
+import com.talhanation.recruits.network.MessageCreateTeam;
 import com.talhanation.recruits.network.MessageLeaveTeam;
 import com.talhanation.recruits.network.MessageRemoveFromTeam;
 import com.talhanation.recruits.network.MessageSaveTeamSettings;
@@ -14,10 +15,13 @@ import com.talhanation.recruits.world.RecruitsClaim;
 import com.talhanation.recruits.world.RecruitsDiplomacyManager.DiplomacyStatus;
 import com.talhanation.recruits.world.RecruitsFaction;
 import com.talhanation.recruits.world.RecruitsPlayerInfo;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.TreeSet;
+import java.util.function.Predicate;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -32,6 +36,7 @@ import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 import studio.boloto.vatracolonies.menus.AllianceBook.Alliance;
 import studio.boloto.vatracolonies.menus.AllianceBook.Flag;
@@ -119,9 +124,67 @@ final class Alliances {
 
     // ---- what can be done; the server answers with new lists
 
-    /** Recruits' own window to start an alliance or change its name and banner: it has slots for the banner and the coins. */
-    static void edit(Player player) {
-        FactionEvents.openTeamEditScreen(player);
+    /** The player's own alliance as it looks now. */
+    @Nullable
+    static BannerMaker.Look look() {
+        RecruitsFaction mine = ClientManager.ownFaction;
+        return mine == null ? null : new BannerMaker.Look(alliance(mine).name(), mine.getBanner() == null ? new CompoundTag() : mine.getBanner(), mine.getTeamColor(), mine.getUnitColor());
+    }
+
+    /** Where a colour is in Recruits' list for soldiers, or -1. */
+    static int clothes(int color) {
+        return TeamEditScreen.unitColors.indexOf(new Color(color));
+    }
+
+    /** What a new alliance costs, and each later change of it. */
+    static int price() {
+        return ClientManager.factionCreationPrice;
+    }
+
+    static ItemStack coin() {
+        return ClientManager.currency == null ? ItemStack.EMPTY : ClientManager.currency;
+    }
+
+    static String coinName(String gold) {
+        return ForgeRegistries.ITEMS.getKey(coin().getItem()).getPath().equals("gold_coin") ? gold : coin().getHoverName().getString();
+    }
+
+    static int coins(Player player) {
+        return coin().isEmpty() ? 0 : player.getInventory().countItem(coin().getItem());
+    }
+
+    private static String id(String name) {
+        return name.strip().replace(' ', '_');
+    }
+
+    /** Recruits' server only compares with the last alliance in its list, so this looks at all of them. */
+    @SuppressWarnings("unchecked")
+    private static boolean taken(boolean butMine, Predicate<RecruitsFaction> like) {
+        for (RecruitsFaction each : (List<RecruitsFaction>) ClientManager.factions)
+            if (!(butMine && ClientManager.ownFaction != null && each.getStringID().equals(ClientManager.ownFaction.getStringID())) && like.test(each)) return true;
+        return false;
+    }
+
+    static boolean nameTaken(String name, boolean butMine) {
+        return taken(butMine, each -> id(name).equalsIgnoreCase(each.getStringID()) || name.strip().equalsIgnoreCase(each.getTeamDisplayName()));
+    }
+
+    static boolean bannerTaken(CompoundTag banner, boolean butMine) {
+        return taken(butMine, each -> each.getBanner() != null && BannerMaker.same(banner, each.getBanner()));
+    }
+
+    static void start(BannerMaker.Look look) {
+        Main.SIMPLE_CHANNEL.sendToServer(new MessageCreateTeam(id(look.name()), look.name(), ItemStack.of(look.banner()), ChatFormatting.getById(look.map()), look.clothes()));
+    }
+
+    static void change(BannerMaker.Look look, int cost) {
+        if (ClientManager.ownFaction == null) return;
+        RecruitsFaction next = RecruitsFaction.fromNBT(ClientManager.ownFaction.toNBT()); // a copy, in case the server refuses
+        next.setTeamDisplayName(look.name());
+        next.setBanner(look.banner());
+        next.setTeamColor(look.map());
+        next.setUnitColor((byte) look.clothes());
+        Main.SIMPLE_CHANNEL.sendToServer(new MessageSaveTeamSettings(next, cost));
     }
 
     static void ask(Player player, String id) {
