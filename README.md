@@ -226,6 +226,7 @@ screen with its FancyMenu layout. If one of ours fails, that is logged once and 
 - `TextButton`, `TileButton` and `SignButton` are the wooden parts; they act when the mouse is let go. `[hud] lessMotion`, or Minecraft's distortion effects at zero, stops all movement.
 - `WorldsMenu` and `NewGameMenu` (`newWorlds`) replace the list of worlds. Playing, renaming, remaking and deleting go through a hidden copy of the game's own list (`Usual`), so all its questions and backups stay.
 - `Journal` (`newJournal`) replaces FTB Quests' window and the Custom NPCs quest log. `FirstSteps` and `StoryQuests` are the only classes that touch those mods. Players who edit quests still get FTB's window.
+- `story/` puts Custom NPCs quests in order: quest line, quest, objective, task. The order is `customnpcs/storylines.json` in the world, written by the workshop's Story tab. One Custom NPCs quest is one objective, or a part of one when its tasks are of different kinds; parts start and finish together, and an objective can start by itself after the one before. Without the file, each folder of quests counts as one quest. The file is read again while the world runs.
   It doesn't pause the game, because rewards come from the server. `Book` draws the covers, pages, bookmarks and rows the books share.
 - The art comes from the approved preview: `ui-kit/generated/menus_v1/mod_textures.py` writes `textures/gui/menus/`.
 - **Pause menu** (`PauseMenu`): the title shown decides the pose (`menu/Stances`, numbers from the preview's `body.js`). The server sends the earned titles

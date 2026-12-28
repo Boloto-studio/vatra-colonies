@@ -726,10 +726,7 @@
   "vatracolonies.menus.new.story.go": "Coming later",
   "vatracolonies.menus.journal": "Journal",
   "vatracolonies.menus.journal.story": "The story",
-  "vatracolonies.menus.journal.now": "Now",
   "vatracolonies.menus.journal.finished": "Finished",
-  "vatracolonies.menus.journal.done": "Done",
-  "vatracolonies.menus.journal.from": "From %s",
   "vatracolonies.menus.journal.todo": "To do",
   "vatracolonies.menus.journal.tip": "Tip",
   "vatracolonies.menus.journal.reward": "Reward",
@@ -741,5 +738,8 @@
   "vatracolonies.menus.journal.return": "When done, talk to %s",
   "vatracolonies.menus.journal.empty": "No story quests yet. People you meet will write in here.",
   "vatracolonies.menus.journal.pick": "Pick a quest on the left to read about it.",
-  "vatracolonies.menus.journal.more": "Scroll to read on"
+  "vatracolonies.menus.journal.more": "Scroll to read on",
+  "vatracolonies.menus.journal.optional": "%s (optional)",
+  "vatracolonies.menus.journal.others": "Other quests",
+  "vatracolonies.menus.journal.next": "What comes next will be written here."
 }

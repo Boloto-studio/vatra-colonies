@@ -39,11 +39,15 @@ final class Journal extends MenuScreen {
 
     record Chapter(String title, List<Step> steps) {}
 
-    /** A quest of the story. */
-    record Tale(int id, String title, String from, Component text, List<Goal> goals, List<Gift> gifts, boolean done) {}
+    /** @param giver whom to talk to when the tasks are done, or nothing */
+    record Objective(String title, Component text, boolean optional, boolean done, List<Goal> tasks, List<Gift> gifts, String giver) {}
+
+    /** A quest of the story. Only the objectives the player has reached are in it. */
+    record Tale(String id, String line, String title, String about, List<Objective> objectives, boolean done) {}
 
     // where the player was, for the next time
-    private static int page = -1, tale = Integer.MIN_VALUE;
+    private static int page = -1;
+    private static String tale = "";
     private static long step;
 
     private List<Chapter> chapters = List.of();
@@ -55,7 +59,8 @@ final class Journal extends MenuScreen {
     Journal(@Nullable Screen before, boolean story) {
         super(ScreenSwap.Kind.JOURNAL, PauseMenu.text("journal"), before);
         look();
-        page = story ? 0 : chapters.isEmpty() ? 0 : page < 1 ? 1 : page;
+        if (story || chapters.isEmpty()) page = 0;
+        else if (page < 0) page = tales.stream().anyMatch(t -> !t.done) ? 0 : 1; // the first time; later it opens where it was closed
     }
 
     static boolean replaces(Screen screen) {
@@ -75,7 +80,7 @@ final class Journal extends MenuScreen {
     /** Everything that can change while the book is open. */
     private int state() {
         int hash = tales.size();
-        for (Tale each : tales) hash = hash * 31 + each.id + each.goals.hashCode() + (each.done ? 1 : 0);
+        for (Tale each : tales) for (Objective o : each.objectives) hash = hash * 31 + o.tasks.hashCode() + o.title.hashCode() + (o.done ? 1 : 0);
         for (Chapter each : chapters) for (Step s : each.steps) hash = hash * 31 + s.state.ordinal() + s.goals.hashCode();
         return hash;
     }
@@ -99,7 +104,8 @@ final class Journal extends MenuScreen {
 
     @Nullable
     private Tale tale() {
-        for (Tale each : tales) if (each.id == tale) return each;
+        for (Tale each : tales) if (each.id.equals(tale)) return each;
+        for (Tale each : tales) if (!each.done) return each;
         return tales.isEmpty() ? null : tales.get(0);
     }
 
@@ -124,25 +130,37 @@ final class Journal extends MenuScreen {
         rebuildWidgets();
     }
 
+    /** The lines with their quests; the line's name stands above its first one. */
     private void story() {
         Tale open = tale();
-        int y = TOP + 32, active = (int) tales.stream().filter(t -> !t.done).count();
+        int y = TOP + 31;
+        names.clear();
         for (int k = list; k < tales.size(); k++) {
             Tale each = tales.get(k);
-            if (k == list || k == active) y += 12;
-            if (y + 30 > TOP + TALL) break;
+            boolean first = k == list || !each.line.equals(tales.get(k - 1).line);
+            if (y + (first ? 13 : 0) + 30 > TOP + TALL) break;
+            if (first) {
+                names.add(new Name(each.line, y));
+                y += 13;
+            }
+            Objective now = each.objectives.stream().filter(o -> !o.done && !o.optional).findFirst().orElse(null);
+            String under = each.done ? PauseMenu.text("journal.finished").getString() : now == null ? "" : now.title;
             addRenderableWidget(new Book.Row(LEFT - 3, y, 214, 30, Component.literal(each.title), each == open, (g, w, h) -> {
-                Art.text(g, Art.shorten(each.title, w - 50), 6, 5, Book.INK, 0);
-                if (!each.from.isEmpty()) Art.text(g, Art.shorten(PauseMenu.text("journal.from", each.from).getString(), w - 50), 6, 16, Book.SOFT, 0);
-                if (each.done) Book.right(g, PauseMenu.text("journal.done").getString(), w - 6, 10, Book.GREEN);
+                Art.text(g, Art.shorten(each.title, w - 26), 6, 5, Book.INK, 0);
+                Art.text(g, Art.shorten(under, w - 26), 6, 16, each.done ? Book.GREEN : Book.SOFT, 0);
+                Book.check(g, w - 16, 10, each.done);
             }, () -> {
                 tale = each.id;
                 most = 0;
                 rebuildWidgets();
             }));
-            y += 32;
+            y += 33;
         }
     }
+
+    private record Name(String text, int y) {}
+
+    private final List<Name> names = new ArrayList<>();
 
     private void map() {
         List<Step> steps = chapters.get(page - 1).steps;
@@ -201,21 +219,71 @@ final class Journal extends MenuScreen {
             Book.words(g, font.split(PauseMenu.text("journal.empty"), WIDE), LEFT, TOP + 40, Book.SOFT);
             return;
         }
-        int active = (int) tales.stream().filter(t -> !t.done).count(), under = TOP + 34 + Math.max(0, active - list) * 32;
-        if (list < active) Book.line(g, PauseMenu.text("journal.now"), LEFT, TOP + 33, Book.RED);
-        if (active < tales.size() && under + (list < active ? 12 : 0) < TOP + TALL - 12) Book.line(g, PauseMenu.text("journal.finished"), LEFT, under + (list < active ? 12 : 0), Book.SOFT);
+        for (Name name : names) Art.text(g, Art.shorten(name.text, WIDE), LEFT, name.y + 2, Book.RED, 0);
 
         Tale open = tale();
-        heading(g, open.title, open.from.isEmpty() ? "" : PauseMenu.text("journal.from", open.from).getString());
-        List<FormattedCharSequence> lines = font.split(open.text, WIDE);
-        int goals = open.done ? 0 : open.goals.size(), room = Math.max(3, (TALL - 52 - (goals == 0 ? 0 : 20 + goals * 14) - (open.gifts.isEmpty() ? 0 : 38) - (open.done ? 0 : 14)) / 10);
-        int from = Math.max(0, Math.min(most, lines.size() - room));
-        most = from;
-        int y = Book.words(g, lines.subList(from, Math.min(lines.size(), from + room)), RIGHT, TOP + 45, Book.INK) + 8;
-        if (goals > 0) y = goals(g, open.goals, y) + 8;
-        if (!open.gifts.isEmpty()) y = gifts(g, open.gifts, y);
-        String last = lines.size() > room && from < lines.size() - room ? PauseMenu.text("journal.more").getString() : open.done || open.from.isEmpty() ? "" : PauseMenu.text("journal.return", open.from).getString();
-        Art.text(g, last, RIGHT, TOP + TALL - 12, Book.SOFT, 0);
+        heading(g, open.title, open.line);
+        List<Bit> bits = bits(open);
+        int bottom = TOP + TALL - 14, last = bits.size(), room = bottom - TOP - 45;
+        for (int sum = 0; last > 0 && sum + bits.get(last - 1).height <= room; last--) sum += bits.get(last - 1).height;
+        most = Math.max(0, Math.min(most, last));
+        int y = TOP + 45, k = most;
+        for (; k < bits.size() && y + bits.get(k).height <= bottom; k++) {
+            bits.get(k).look.draw(g, y);
+            y += bits.get(k).height;
+        }
+        if (k < bits.size()) Art.text(g, PauseMenu.text("journal.more").getString(), RIGHT, TOP + TALL - 11, Book.SOFT, 0);
+    }
+
+    /** A piece of the right page, so that long quests can be scrolled piece by piece. */
+    private record Bit(int height, Look look) {
+        interface Look {
+            void draw(GuiGraphics g, int y);
+        }
+    }
+
+    private void write(List<Bit> to, Component text, int in, int color) {
+        for (FormattedCharSequence line : font.split(text, WIDE - in)) to.add(new Bit(10, (g, y) -> Art.text(g, line, RIGHT + in, y, color, 0)));
+    }
+
+    /** What the quest is about, then its objectives: finished ones as one line, the current ones with their tasks. */
+    private List<Bit> bits(Tale quest) {
+        List<Bit> bits = new ArrayList<>();
+        if (!quest.about.isBlank()) {
+            write(bits, Component.literal(quest.about), 0, Book.INK);
+            gap(bits, 7);
+        }
+        for (Objective each : quest.objectives) {
+            Component title = each.optional ? PauseMenu.text("journal.optional", each.title) : Component.literal(each.title);
+            bits.add(new Bit(0, (g, y) -> Book.check(g, RIGHT, y - 1, each.done)));
+            write(bits, title, 15, each.done ? Book.SOFT : Book.RED);
+            if (each.done) {
+                gap(bits, 4);
+                continue;
+            }
+            gap(bits, 2);
+            if (!each.text.getString().isBlank()) {
+                write(bits, each.text, 15, Book.INK);
+                gap(bits, 4);
+            }
+            for (Goal task : each.tasks) {
+                bits.add(new Bit(0, (g, y) -> {
+                    g.fill(RIGHT + 16, y + 1, RIGHT + 21, y + 6, task.done ? 0xFF4C6C52 : 0xFF936946);
+                    if (!task.done) g.fill(RIGHT + 17, y + 2, RIGHT + 20, y + 5, 0xFFFFF0D8);
+                }));
+                write(bits, Component.literal(task.text), 27, task.done ? Book.SOFT : Book.INK);
+                gap(bits, 2);
+            }
+            if (!each.giver.isEmpty()) write(bits, PauseMenu.text("journal.return", each.giver), 15, Book.SOFT);
+            if (!each.gifts.isEmpty()) bits.add(new Bit(40, (g, y) -> gifts(g, each.gifts, y + 3)));
+            gap(bits, 6);
+        }
+        if (!quest.done && quest.objectives.stream().allMatch(o -> o.done || o.optional)) write(bits, PauseMenu.text("journal.next"), 0, Book.SOFT);
+        return bits;
+    }
+
+    private static void gap(List<Bit> bits, int height) {
+        bits.add(new Bit(height, (g, y) -> {}));
     }
 
     private int goals(GuiGraphics g, List<Goal> goals, int y) {

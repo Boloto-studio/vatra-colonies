@@ -20,6 +20,7 @@ import studio.boloto.vatracolonies.books.SkillBooks;
 import studio.boloto.vatracolonies.client.SkillBookScreen;
 import studio.boloto.vatracolonies.client.TitleNames;
 import studio.boloto.vatracolonies.skills.Titles;
+import studio.boloto.vatracolonies.story.Storylines;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,7 +32,7 @@ import java.util.function.Supplier;
 
 /** Messages between client and server, from the field menu, skill books and the pause menu. The server checks everything again. */
 public final class Network {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VatraColonies.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -58,6 +59,9 @@ public final class Network {
     public record AskLocks() {}
 
     public record OpenLocks(List<String> skills) {}
+
+    /** To the client: how the world's story quests belong together, as in its storylines.json, or nothing. */
+    public record StoryOrder(String json) {}
 
     private Network() {}
 
@@ -112,6 +116,11 @@ public final class Network {
                     });
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(9, StoryOrder.class, (m, buf) -> buf.writeUtf(m.json(), 200_000), buf -> new StoryOrder(buf.readUtf(200_000)),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> Storylines.received(m.json()));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(7, AskLocks.class, (m, buf) -> {}, buf -> new AskLocks(),
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> {
