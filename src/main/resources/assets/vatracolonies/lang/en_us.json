@@ -391,5 +391,11 @@
   "vatracolonies.report.crash.what": "What were you doing?",
   "vatracolonies.report.crash.never": "Don't ask about crashes again",
   "vatracolonies.report.crash.send": "Send the report",
-  "vatracolonies.report.crash.not_now": "Not now"
+  "vatracolonies.report.crash.not_now": "Not now",
+  "vatracolonies.axe.battle_mode": "Press %s for battle mode to fight with an axe",
+  "vatracolonies.skill_point": "New skill point",
+  "vatracolonies.skill_points": "%s new skill points",
+  "vatracolonies.skill_point.where": "%s (press %s)",
+  "vatracolonies.skill_cost.one": "Costs 1 point",
+  "vatracolonies.skill_cost": "Costs %s points"
 }

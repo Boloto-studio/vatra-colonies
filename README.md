@@ -190,3 +190,10 @@ only saved in `vatra-reports/`. Nothing is sent unless the player presses Send.
 ## Vatra's own music (1.22.0)
 Reactive Music plays either its built-in songs or a custom list, never both. The pack's list is `resourcepacks/VatraMusic/ReactiveMusic.yaml`
 with its songs in `music/`. `SongLoaderMixin` takes any song missing from that folder out of Reactive Music itself.
+
+## Battle mode and stamina (1.25.0)
+- `client/AutoBattle`: battle mode follows the held item. Only a change of slot or item decides, so the key's choice stays until then. Food and
+  drinks change nothing. Axes that chop never turn it on; war axes are weapons because Epic Fight's `battle_autoswitch_items` names them.
+- `fighting/Axes`: outside battle mode an axe that chops can't hurt creatures.
+- `fighting/Stamina`: sprinting and jumping use Epic Fight's stamina. Numbers: `config/vatracolonies-common.toml`, on the server.
+- `client/SkillPointToast`: a new skill point is a toast instead of a chat line, and the skill screen's tooltip shows the cost.
