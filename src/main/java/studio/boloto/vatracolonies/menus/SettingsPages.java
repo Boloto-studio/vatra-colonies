@@ -39,6 +39,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraftforge.client.gui.ModListScreen;
 import net.minecraftforge.common.ForgeConfigSpec;
+import org.jetbrains.annotations.Nullable;
 import studio.boloto.vatracolonies.camera.CameraConfig;
 import studio.boloto.vatracolonies.camera.StartView;
 import studio.boloto.vatracolonies.fighting.FightConfig;
@@ -55,33 +56,48 @@ final class SettingsPages {
     private static final int[] FRAMES = {30, 60, 90, 120, 160, 260};
     private static final int NO_LIMIT = 260, FARTHEST = 512, NEAREST = 32;
 
-    /** One of the quick choices. */
-    private record Choice(String name, int view, int horizon, boolean shaders, int shadows, int frames, boolean plain) {
+    /**
+     * One of the quick choices; the numbers come from {@link SpeedTest}. {@code land} is how far the world is awake around a player in single-player, {@code detail} and
+     * {@code threads} are for the horizon, {@code shader} is a quality level of the pack's shaders or null for none.
+     */
+    private record Choice(String name, int view, int land, int horizon, String detail, int threads, double busy, @Nullable String shader, int shadows, int frames, boolean plain, double creatures) {
         boolean chosen(Options options) {
-            return options.renderDistance().get() == view && (!OtherMods.has("distanthorizons") || OtherMods.horizon() == horizon)
+            boolean shaders = shader != null;
+            return options.renderDistance().get() == Math.min(view, farthestView(options)) && (!OtherMods.has("distanthorizons") || OtherMods.horizon() == horizon)
                     && (!OtherMods.has("oculus") || OtherMods.shaders() == shaders) && (!shaders || OtherMods.shadows() < 0 || OtherMods.shadows() == shadows);
         }
 
         void take(Options options) {
             options.renderDistance().set(Math.min(view, farthestView(options)));
+            options.simulationDistance().set(land);
             options.framerateLimit().set(frames);
             options.graphicsMode().set(plain ? GraphicsStatus.FAST : GraphicsStatus.FANCY);
             options.particles().set(plain ? ParticleStatus.DECREASED : ParticleStatus.ALL);
             options.entityShadows().set(!plain);
+            options.entityDistanceScaling().set(creatures);
             options.save();
             OtherMods.horizon(horizon);
-            if (shaders) OtherMods.shadows(shadows, false); // read when the shaders load, which the next line makes them do
-            OtherMods.shaders(shaders);
+            OtherMods.horizonDetail(detail);
+            // never more than half of what the processor has
+            OtherMods.horizonThreads(Math.max(1, Math.min(threads, Runtime.getRuntime().availableProcessors() / 2)), busy);
+            if (shader != null) OtherMods.shaderProfile(shader, OtherMods.shaders()); // otherwise read when the shaders load, which the next line makes them do
+            OtherMods.shaders(shader != null);
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.level != null) minecraft.levelRenderer.allChanged();
         }
     }
 
     private static final Choice[] CHOICES = {
-            new Choice("potato", 6, 64, false, 0, 60, true),
-            new Choice("balanced", 12, 256, true, 2, 60, false),
-            new Choice("beautiful", 16, 512, true, 3, 120, false),
+            new Choice("potato", 6, 6, 64, "LOW", 1, .5, null, 0, 60, true, .5),
+            new Choice("light", 8, 6, 128, "LOW", 2, .75, "POTATO", 0, 60, false, .75),
+            new Choice("balanced", 10, 8, 192, "MEDIUM", 4, 1, "LOW", 1, 60, false, 1),
+            new Choice("beautiful", 12, 10, 384, "MEDIUM", 6, 1, "HIGH", 3, 120, false, 1),
     };
+
+    /** Takes one of the quick choices by its name. */
+    static void take(String name, Options options) {
+        for (Choice each : CHOICES) if (each.name.equals(name)) each.take(options);
+    }
 
     private final SettingsMenu menu;
     private final Minecraft minecraft = Minecraft.getInstance();
@@ -109,7 +125,7 @@ final class SettingsPages {
 
     private void graphics() {
         List<Wood> cards = new ArrayList<>();
-        for (int k = 0; k < CHOICES.length; k++) cards.add(new Card(PAGE_X + 3 + k * 127, CHOICES[k]));
+        for (int k = 0; k < CHOICES.length; k++) cards.add(new Card(PAGE_X + 3 + k * 95, CHOICES[k]));
         lines.add(new Line(88, null, null, cards));
 
         int most = farthestView(options);
@@ -367,11 +383,12 @@ final class SettingsPages {
 
     /** A quick choice: a picture of what it looks like, with its name. */
     private final class Card extends Wood {
+        private static final int WIDTH = 88;
         private final Choice choice;
         private final boolean chosen;
 
         Card(int x, Choice choice) {
-            super(x, 18, 120, 62, text("choice." + choice.name), () -> {
+            super(x, 18, WIDTH, 62, text("choice." + choice.name), () -> {
                 choice.take(options);
                 menu.refresh();
             });
@@ -388,12 +405,13 @@ final class SettingsPages {
         @Override
         protected void draw(GuiGraphics g, int mouseX, int mouseY) {
             if (choice == CHOICES[0]) Art.text(g, text("choice").getString(), 1, -15, Art.INK, 0);
-            if (chosen) g.fill(-3, -3, 123, 65, 0xFFE0AC48);
-            g.fill(-1, -1, 121, 63, Art.DARK);
-            g.fill(0, 0, 120, 62, chosen ? Art.PALE_GOLD : lit() ? Art.GOLD : 0xFF845937);
-            g.fill(2, 2, 118, 60, chosen ? 0xFF93171D : lit() ? 0xFF683F23 : 0xFF45230F);
-            Art.fitted(g, Art.of("choice_" + choice.name), 3, 3, 114, 38);
-            Art.centered(g, getMessage().getString(), 60, 47, 0xFFFFFFFF, 0);
+            if (chosen) g.fill(-3, -3, WIDTH + 3, 65, 0xFFE0AC48);
+            g.fill(-1, -1, WIDTH + 1, 63, Art.DARK);
+            g.fill(0, 0, WIDTH, 62, chosen ? Art.PALE_GOLD : lit() ? Art.GOLD : 0xFF845937);
+            g.fill(2, 2, WIDTH - 2, 60, chosen ? 0xFF93171D : lit() ? 0xFF683F23 : 0xFF45230F);
+            Art.see();
+            g.blit(Art.of("choice_" + choice.name), 3, 3, WIDTH - 6, 38, 45, 0, (WIDTH - 6) * 3, 114, 342, 114); // the middle of the picture
+            Art.centered(g, getMessage().getString(), WIDTH / 2f, 47, 0xFFFFFFFF, 0);
         }
     }
 }

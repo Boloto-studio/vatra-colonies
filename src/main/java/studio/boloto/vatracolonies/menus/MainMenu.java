@@ -78,6 +78,7 @@ final class MainMenu extends TitleScreen {
     }
 
     private void build() {
+        FirstGraphics.pick();
         hung.clear();
         if (last != null) {
             Component where = last.day() > 0 ? PauseMenu.text("continue.day", last.name(), last.day()) : Component.literal(last.name());

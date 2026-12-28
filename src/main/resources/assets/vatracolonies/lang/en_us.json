@@ -521,6 +521,8 @@
   "vatracolonies.settings.choice": "Quick choice",
   "vatracolonies.settings.choice.potato": "Potato",
   "vatracolonies.settings.choice.potato.tip": "No shaders and a shorter view. For computers without a graphics card.",
+  "vatracolonies.settings.choice.light": "Light",
+  "vatracolonies.settings.choice.light.tip": "Simple shaders without shadows. For laptops and handhelds.",
   "vatracolonies.settings.choice.balanced": "Balanced",
   "vatracolonies.settings.choice.balanced.tip": "Good looks at a steady speed. Best for most computers.",
   "vatracolonies.settings.choice.beautiful": "Beautiful",

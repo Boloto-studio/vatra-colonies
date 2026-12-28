@@ -239,9 +239,19 @@ screen with its FancyMenu layout. If one of ours fails, that is logged once and 
 - **Pause menu** (`PauseMenu`): the title shown decides the pose (`menu/Stances`, numbers from the preview's `body.js`). The server sends the earned titles
   (`Network.TitleList`). `OtherMods` opens other mods' screens, directly or by counting one press of their key; without the mod its button is grey.
 - **Settings** (`SettingsMenu`, pages in `SettingsPages`): the approved rows first, then buttons to every screen of the game and of Embeddium, Oculus, Distant Horizons,
-  Xaero's Minimap and Simple Voice Chat. "All of Minecraft's settings" opens the usual screen. The quick choices are the three `Choice` lines; shadow levels are words of Complementary's own settings.
+  Xaero's Minimap and Simple Voice Chat. "All of Minecraft's settings" opens the usual screen. The quick choices are the four `Choice` lines; shadow levels are words of Complementary's own settings.
 - **Main menu** (`MainMenu`): still a `TitleScreen`, because the camp and the crash question look for one. Multiplayer joins the address in `config/fancymenu/assets/server.txt`,
   Singleplayer opens FancyMenu's page `singleplayer`, the version comes from `config/vatra-version.txt`. `LastPlayed` remembers the last place in `vatra_last_world.txt`.
+
+## Graphics choices and the speed test (1.37.0)
+
+- **Choices:** Potato, Light, Balanced and Beautiful (`SettingsPages.CHOICES`) set view distance, how far the world is awake, creatures' distance, the horizon's length, detail and processor
+  threads, and a whole quality level of Complementary's shaders (none on Potato, without shadows on Light).
+- **First start:** `FirstGraphics` picks one from the graphics card's name and the processor, once. `vatra_graphics.txt` in the game folder remembers it; delete it to let it pick again. It never picks Beautiful.
+- **Speed test:** `SpeedTest` only runs when the game folder has a `vatra-speed-test.txt` and the world's folder starts with `dev-`. Each line is a round: `name: choice=light view=6 shader=LOW settle=20`
+  (all keys are in the class). A round turns around, flies 160 blocks and looks at 60 creatures, then `vatra-speed-test.tsv` has the frames per second, the slowest 1 %, the longest wait, processor and memory.
+  The game closes by itself afterwards. It changes the graphics settings and doesn't put them back.
+- **What it showed:** on a slow processor the horizon's six threads took nearly everything. One thread at half time made Potato about five times faster there.
 
 ## World rules (package `world`)
 Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the pack's `defaultconfigs/` to change it for new worlds). Players get the server's values.

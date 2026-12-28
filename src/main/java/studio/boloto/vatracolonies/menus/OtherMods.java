@@ -306,6 +306,43 @@ public final class OtherMods {
         });
     }
 
+    private static void horizonSetting(String group, String name, Object value) throws ReflectiveOperationException {
+        Object entry = Class.forName("com.seibel.distanthorizons.core.config.Config$" + group).getField(name).get(null);
+        Object now = entry.getClass().getMethod("get").invoke(entry);
+        if (now instanceof Enum<?> old && value instanceof String word) {
+            for (Object each : old.getDeclaringClass().getEnumConstants()) if (((Enum<?>) each).name().equals(word)) value = each;
+        }
+        if (!value.equals(now)) entry.getClass().getMethod("set", Object.class).invoke(entry, value);
+    }
+
+    /** How finely the horizon is drawn: LOW, MEDIUM or HIGH. */
+    static void horizonDetail(String level) {
+        if (!has("distanthorizons")) return;
+        attempt("the horizon's detail", () -> {
+            horizonSetting("Client$Advanced$Graphics$Quality", "horizontalQuality", level);
+            horizonSetting("Client$Advanced$Graphics$Quality", "verticalQuality", level);
+            horizonSetting("Client$Advanced$Graphics$Quality", "maxHorizontalResolution", level.equals("LOW") ? "TWO_BLOCKS" : "BLOCK");
+        });
+    }
+
+    /** How much of the processor the horizon may use: so many threads, each working this part of the time. */
+    static void horizonThreads(int threads, double part) {
+        if (!has("distanthorizons")) return;
+        attempt("the horizon's threads", () -> {
+            horizonSetting("Common$MultiThreading", "numberOfThreads", threads);
+            horizonSetting("Common$MultiThreading", "threadRunTimeRatio", part);
+        });
+    }
+
+    static void horizonShown(boolean on) {
+        if (!has("distanthorizons")) return;
+        attempt("the horizon", () -> {
+            Object all = Class.forName(FAR + "DhApi$Delayed").getField("configs").get(null);
+            Object value = ask(FAR + "interfaces.config.client.IDhApiGraphicsConfig", ask(FAR + "interfaces.config.IDhApiConfig", all, "graphics"), "renderingEnabled");
+            Class.forName(FAR + "interfaces.config.IDhApiConfigValue").getMethod("setValue", Object.class).invoke(value, on);
+        });
+    }
+
     // Oculus
 
     private static final String SHADERS = "net.irisshaders.iris.", QUALITY = "SHADOW_QUALITY", REACH = "shadowDistance";
@@ -359,6 +396,25 @@ public final class OtherMods {
             Map<String, String> next = (Map<String, String>) iris.getMethod("getShaderPackOptionQueue").invoke(null);
             next.put(QUALITY, SHADOWS[level][0]);
             next.put(REACH, SHADOWS[level][1]);
+            if (now) iris.getMethod("reload").invoke(null);
+        });
+    }
+
+    /** The quality levels of the pack's shaders (Complementary), copied from its own list. */
+    private static final Map<String, String> PROFILES = Map.of(
+            "POTATO", "SHADOW_QUALITY=-1 shadowDistance=64.0 WATER_REFLECT_QUALITY=1 BLOCK_REFLECT_QUALITY=0 LIGHTSHAFT_QUALI_DEFINE=0 FXAA_DEFINE=-1 DETAIL_QUALITY=0 CLOUD_QUALITY=1",
+            "VERYLOW", "SHADOW_QUALITY=0 shadowDistance=64.0 WATER_REFLECT_QUALITY=1 BLOCK_REFLECT_QUALITY=0 LIGHTSHAFT_QUALI_DEFINE=0 FXAA_DEFINE=-1 DETAIL_QUALITY=0 CLOUD_QUALITY=1",
+            "LOW", "SHADOW_QUALITY=0 shadowDistance=96.0 WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=1 LIGHTSHAFT_QUALI_DEFINE=0 FXAA_DEFINE=-1 DETAIL_QUALITY=2 CLOUD_QUALITY=2",
+            "MEDIUM", "SHADOW_QUALITY=1 shadowDistance=128.0 WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=1 LIGHTSHAFT_QUALI_DEFINE=1 FXAA_DEFINE=1 DETAIL_QUALITY=2 CLOUD_QUALITY=2",
+            "HIGH", "SHADOW_QUALITY=2 shadowDistance=192.0 WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=3 LIGHTSHAFT_QUALI_DEFINE=2 FXAA_DEFINE=1 DETAIL_QUALITY=2 CLOUD_QUALITY=2");
+
+    /** @param now whether to load the shaders again right away */
+    @SuppressWarnings("unchecked")
+    static void shaderProfile(String name, boolean now) {
+        if (has("oculus")) attempt("the shader quality", () -> {
+            Class<?> iris = Class.forName(SHADERS + "Iris");
+            Map<String, String> next = (Map<String, String>) iris.getMethod("getShaderPackOptionQueue").invoke(null);
+            for (String each : PROFILES.get(name).split(" ")) next.put(each.substring(0, each.indexOf('=')), each.substring(each.indexOf('=') + 1));
             if (now) iris.getMethod("reload").invoke(null);
         });
     }
