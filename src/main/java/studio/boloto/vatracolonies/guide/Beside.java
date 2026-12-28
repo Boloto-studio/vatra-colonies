@@ -76,7 +76,7 @@ public final class Beside {
         float k = fit.scale();
         List<Rect2i> all = new ArrayList<>();
         all.add(new Rect2i(Math.round(fit.x() + FROM * k), Math.round(fit.y() + 28 * k), Math.round((TO - FROM) * k), Math.round(304 * k)));
-        if (book().picked()) all.add(new Rect2i(Math.round(fit.x() + 306 * k), Math.round(fit.y() + 28 * k), Math.round(218 * k), Math.round(304 * k)));
+        if (book().picked()) all.add(new Rect2i(Math.round(fit.x() + 306 * k), Math.round(fit.y() + 28 * k), Math.round(247 * k), Math.round(304 * k)));
         return all;
     }
 

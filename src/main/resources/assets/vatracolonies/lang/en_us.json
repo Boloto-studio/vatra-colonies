@@ -34,6 +34,7 @@
   "vatracolonies.guide.used": "Used for",
   "vatracolonies.guide.used.count": "Used for %s",
   "vatracolonies.guide.way": "Way %s of %s >",
+  "vatracolonies.guide.ways": "%s ways",
   "vatracolonies.guide.locked": "Needs the Maister skill \"%s\"",
   "vatracolonies.guide.missing": "Missing: %s",
   "vatracolonies.guide.have_all": "You have everything for this.",

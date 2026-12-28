@@ -243,9 +243,47 @@ final class GuideBook {
                 focus(null);
             }));
         }
+        if (thing != null) stations(g, beside ? 522 : 542, beside ? 38 : 42);
         // the pages lie on top of the bookmarks and their items
         g.flush();
         g.pose().translate(0, 0, 160);
+    }
+
+    /** The first way of each kind (crafting table, stonecutter, a citizen's hut...), in order. */
+    private List<Integer> kinds() {
+        List<Integer> first = new ArrayList<>();
+        for (int k = 0; k < ways.size(); k++) if (k == 0 || ways.get(k).category != ways.get(k - 1).category) first.add(k);
+        return first;
+    }
+
+    /** One more bookmark at the right edge for each place the thing can be made at, as JEI has them at its left. */
+    private void stations(GuiGraphics g, int x0, int y0) {
+        List<Integer> first = kinds();
+        int now = 0, fit = 10;
+        while (now + 1 < first.size() && first.get(now + 1) <= way) now++;
+        int from = Math.max(0, Math.min(first.size() - fit, now - fit / 2));
+        for (int k = from; k < Math.min(first.size(), from + fit); k++) {
+            int start = first.get(k), count = (k + 1 < first.size() ? first.get(k + 1) : ways.size()) - start, y = y0 + (k - from) * 28;
+            boolean on = k == now && !usedFor, lit = over(x0, y, 24 + (on ? 5 : 0), 24);
+            int w = 26 + (on ? 5 : lit ? 2 : 0);
+            g.fill(x0 - 4, y, x0 + w, y + 24, Art.DARK);
+            g.fill(x0 - 4, y + 1, x0 + w - 1, y + 23, on ? RED : 0xFF683F23);
+            g.fill(x0 - 4, y + 1, x0 + w - 1, y + 2, on ? 0xFFCC443B : 0xFF7A4F33);
+            g.fill(x0 - 4, y + 22, x0 + w - 1, y + 23, on ? WAX : INK);
+            Way each = ways.get(start);
+            ItemStack station = station(each);
+            int ix = x0 + w - 22;
+            if (!station.isEmpty()) g.renderItem(station, ix, y + 4);
+            else if (each.category.getIcon() != null) each.category.getIcon().draw(g, ix + (16 - each.category.getIcon().getWidth()) / 2, y + 4 + (16 - each.category.getIcon().getHeight()) / 2);
+            if (lit) tip(station.isEmpty() ? each.category.getTitle().getString() : station.getHoverName().getString(), count > 1 ? say("ways", count) : "");
+            spots.add(new Spot(x0, y, w, 24, () -> {
+                usedFor = false;
+                turn(start);
+            }));
+        }
+        // more above or below
+        if (from > 0) g.fill(x0 + 8, y0 - 4, x0 + 16, y0 - 2, RED);
+        if (from + fit < first.size()) g.fill(x0 + 8, y0 + fit * 28 - 2, x0 + 16, y0 + fit * 28, RED);
     }
 
     private List<GuideIndex.Entry> entries() {
@@ -412,10 +450,14 @@ final class GuideBook {
         String where = station.isEmpty() ? now.category.getTitle().getString() : station.getHoverName().getString();
         if (!station.isEmpty()) g.renderItem(station, x + 5, y + 4);
         if (!station.isEmpty() && over(x + 5, y + 4, 16, 16)) tip(where, now.category.getTitle().getString());
-        Component turn = text("way", way + 1, ways.size());
-        int side = ways.size() > 1 ? width(turn) + 10 : 4;
+        int from = way, to = way + 1; // the ways at this station; the bookmarks lead to the others
+        while (from > 0 && ways.get(from - 1).category == now.category) from--;
+        while (to < ways.size() && ways.get(to).category == now.category) to++;
+        int start = from, count = to - from;
+        Component turn = text("way", way - start + 1, count);
+        int side = count > 1 ? width(turn) + 10 : 4;
         Art.text(g, Art.shorten(where, WIDE - 26 - side), x + 26, y + 9, INK, 0);
-        if (ways.size() > 1) link(g, turn, x + WIDE - side + 2, y + 6, false, true, () -> turn((way + 1) % ways.size()));
+        if (count > 1) link(g, turn, x + WIDE - side + 2, y + 6, false, true, () -> turn(start + (way - start + 1) % count));
 
         if (craft != null) grid(g, craft, x, y + 27 + (height - 112) / 2);
         else page(g, x, y + 24, height - 28, size);
@@ -776,8 +818,8 @@ final class GuideBook {
 
     /** Whether the mouse is on one of the pages or a bookmark. */
     boolean covers(double x, double y) {
-        if (!beside) return x >= 69 && x < 544 && y >= 22 && y < 338;
-        return x >= 53 && x < 300 && y >= 28 && y < 332 || thing != null && x >= 306 && x < 524 && y >= 28 && y < 332;
+        if (!beside) return x >= 69 && x < (thing != null && !ways.isEmpty() ? 573 : 544) && y >= 22 && y < 338;
+        return x >= 53 && x < 300 && y >= 28 && y < 332 || thing != null && x >= 306 && x < (ways.isEmpty() ? 524 : 553) && y >= 28 && y < 332;
     }
 
     boolean picked() {
