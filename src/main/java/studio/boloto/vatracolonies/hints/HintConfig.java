@@ -1,6 +1,7 @@
 package studio.boloto.vatracolonies.hints;
 
 import net.minecraftforge.common.ForgeConfigSpec;
+import studio.boloto.vatracolonies.camera.CameraConfig;
 import studio.boloto.vatracolonies.menu.MenuConfig;
 import studio.boloto.vatracolonies.report.ReportConfig;
 
@@ -14,6 +15,7 @@ public final class HintConfig {
         SHOW = builder.comment("Explain a screen step by step the first time it opens. The \"?\" button works either way.").define("showScreenHints", true);
         MenuConfig.define(builder);
         ReportConfig.define(builder);
+        CameraConfig.define(builder);
         SPEC = builder.build();
     }
 
