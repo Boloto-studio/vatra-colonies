@@ -46,7 +46,7 @@ public final class SkillBook extends MenuScreen {
         }
     }
 
-    private static final int LEFT = 54, RIGHT = 456, TOP = 55, WIDE = 150, MAP_X = 51, MAP_Y = 73, MAP_W = 384, MAP_H = 256;
+    private static final int LEFT = 54, RIGHT = 456, TOP = 55, WIDE = 150, MAP_X = 51, MAP_Y = 73, MAP_W = 384, MAP_H = 250;
     /** How many ways to earn points each path's page lists. */
     private static final Map<String, Integer> WAYS = Map.of("hutsul", 5, "kozak", 1, "plastun", 4, "molfar", 4, "maister", 4);
     /** Where each tree was left. */
@@ -96,7 +96,7 @@ public final class SkillBook extends MenuScreen {
             ClientSkillConfig skill = (ClientSkillConfig) each;
             Optional<?> what = tree.getConfig().getDefinitionById(skill.definitionId());
             if (what.isEmpty()) continue;
-            Node node = new Node(skill, (ClientSkillDefinitionConfig) what.get(), skill.x(), small ? Math.round((skill.y() + 112) * .87f) - 112 : skill.y());
+            Node node = new Node(skill, (ClientSkillDefinitionConfig) what.get(), skill.x(), small ? Math.round((skill.y() + 112) * .81f) - 112 : skill.y());
             nodes.put(skill.id(), node);
             minX = Math.min(minX, node.x);
             maxX = Math.max(maxX, node.x);
@@ -105,7 +105,7 @@ public final class SkillBook extends MenuScreen {
         }
         PLACES.computeIfAbsent(last, id -> {
             Node root = nodes.values().stream().filter(node -> node.skill.isRoot()).findFirst().orElse(null);
-            return new float[] {MAP_W / 2f, small ? 17 - minY : MAP_H / 2f - (root == null ? 0 : root.y)};
+            return new float[] {MAP_W / 2f, small ? 20 - minY : MAP_H / 2f - (root == null ? 0 : root.y)};
         });
         known = signature();
     }
@@ -318,6 +318,10 @@ public final class SkillBook extends MenuScreen {
     private void map(GuiGraphics g, int mouseX, int mouseY) {
         fit.clip(g, MAP_X, MAP_Y, MAP_X + MAP_W, MAP_Y + MAP_H);
         float[] at = place();
+        String path = last.getPath();
+        boolean drawn = WAYS.containsKey(path);
+        // the drawing is larger than the window and slides a little when the tree is pulled
+        if (drawn) Art.picture(g, Art.of("paths/" + path), MAP_X - 38 + slide(at[0] - MAP_W / 2f, .12f, 38), MAP_Y - 25 + slide(at[1] - MAP_H / 2f, .1f, 25), 460, 300);
         g.pose().pushPose();
         g.pose().translate(MAP_X + Math.round(at[0]), MAP_Y + Math.round(at[1]), 0);
         g.drawManaged(() -> {
@@ -331,6 +335,16 @@ public final class SkillBook extends MenuScreen {
         }
         g.pose().popPose();
         g.disableScissor();
+        if (!drawn) return;
+        g.flush();
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300); // above the skills' items
+        Art.picture(g, Art.of("paths/" + path + "_frame"), MAP_X - 12, MAP_Y - 12, 408, 274);
+        g.pose().popPose();
+    }
+
+    private static int slide(float pulled, float share, int most) {
+        return Math.round(Math.max(-most, Math.min(most, pulled * share)));
     }
 
     private void way(GuiGraphics g, ClientSkillConnectionConfig way) {
