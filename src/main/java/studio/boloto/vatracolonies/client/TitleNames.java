@@ -18,7 +18,7 @@ import studio.boloto.vatracolonies.skills.Titles;
 /** The server only sends titles with the player list, so copy them from there to the names above heads. */
 @Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID, value = Dist.CLIENT)
 public final class TitleNames {
-    private static Network.TitleList own = new Network.TitleList(List.of(), Titles.NONE);
+    private static Network.TitleList own = new Network.TitleList(List.of(), Titles.NONE, "");
 
     private TitleNames() {}
 
@@ -33,7 +33,7 @@ public final class TitleNames {
 
     @SubscribeEvent
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
-        own = new Network.TitleList(List.of(), Titles.NONE);
+        own = new Network.TitleList(List.of(), Titles.NONE, "");
     }
 
     @SubscribeEvent

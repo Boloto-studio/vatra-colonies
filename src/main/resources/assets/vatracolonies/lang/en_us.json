@@ -1,7 +1,9 @@
 {
   "vatracolonies.hud.body.icy": "Icy",
   "vatracolonies.hud.body.cold": "Cold",
-  "vatracolonies.hud.body.fine": "Fine",
+  "vatracolonies.hud.body.fine": "Mild",
+  "vatracolonies.look.changed": "HUD look %s for %s player(s)",
+  "vatracolonies.look.unknown": "There is no HUD look called %s",
   "vatracolonies.hud.body.warm": "Warm",
   "vatracolonies.hud.body.hot": "Hot",
   "item.vatracolonies.supply_crate": "Supply Crate",

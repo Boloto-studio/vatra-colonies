@@ -278,7 +278,7 @@ final class PauseMenu extends MenuScreen {
     }
 
     private void choose(String id) {
-        TitleNames.received(new Network.TitleList(TitleNames.own().earned(), id)); // the server says the same in a moment, or corrects it
+        TitleNames.received(new Network.TitleList(TitleNames.own().earned(), id, TitleNames.own().look())); // the server says the same in a moment, or corrects it
         Network.sendToServer(new Network.ChooseTitle(id));
     }
 

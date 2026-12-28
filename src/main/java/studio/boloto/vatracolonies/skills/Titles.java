@@ -32,7 +32,7 @@ import java.util.Map;
 public final class Titles {
     public static final String MARK = "vatra:title";
     public static final String NONE = "none";
-    private static final String CHOSEN = "vatra.title", SEEN = "vatra.titles_seen";
+    private static final String CHOSEN = "vatra.title", LOOK = "vatra.look", SEEN = "vatra.titles_seen";
     private static final Map<String, String> ALL = new LinkedHashMap<>(); // skill tag, or name of a whole tree -> language key
     private static final Map<String, ResourceLocation> TREES = new HashMap<>();
 
@@ -88,7 +88,13 @@ public final class Titles {
     /** The pause menu lists the earned titles; clients can't see a player's tags. */
     private static void tell(ServerPlayer player) {
         if (player.connection == null || player instanceof FakePlayer) return;
-        Network.sendTo(player, new Network.TitleList(earned(player).stream().map(Titles::id).toList(), chosen(player)));
+        Network.sendTo(player, new Network.TitleList(earned(player).stream().map(Titles::id).toList(), chosen(player), data(player).getString(LOOK)));
+    }
+
+    /** @param look a decoration for the HUD, or "" to follow the title */
+    static void look(ServerPlayer player, String look) {
+        data(player).putString(LOOK, look);
+        tell(player);
     }
 
     private static String chosen(Player player) {

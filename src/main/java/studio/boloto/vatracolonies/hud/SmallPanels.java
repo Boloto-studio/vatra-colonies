@@ -38,10 +38,11 @@ final class SmallPanels {
 
     static void draw(GuiGraphics g, List<Member> members, double now) {
         SINCE.keySet().removeIf(id -> members.stream().noneMatch(m -> m.id.equals(id)));
+        HudLook look = HudLook.now();
         for (int i = 0; i < members.size(); i++) {
             Member m = members.get(i);
             float in = HudConfig.calm() ? 1 : (float) Math.min(1, (now - SINCE.computeIfAbsent(m.id, id -> now)) / .25);
-            int x = X - Math.round(90 * (1 - in) * (1 - in)), y = Y + i * STEP;
+            int x = X + look.x() - 4 - Math.round(90 * (1 - in) * (1 - in)), y = (look.plain() ? Y : 101) + i * STEP;
             g.drawManaged(() -> {
                 g.setColor(1, 1, 1, in);
                 piece(new Paint(g).at(x, y), m, now);

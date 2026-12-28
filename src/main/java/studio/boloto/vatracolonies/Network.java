@@ -28,7 +28,7 @@ import java.util.function.Supplier;
 
 /** Messages between client and server, from the field menu, skill books and the pause menu. The server checks everything again. */
 public final class Network {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VatraColonies.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -43,7 +43,7 @@ public final class Network {
     public record BooksRead(List<String> read, String learned) {}
 
     /** To the client: the short names of the titles the player has earned, and the one shown now, or "none". */
-    public record TitleList(List<String> earned, String chosen) {}
+    public record TitleList(List<String> earned, String chosen, String look) {}
 
     /** The player picked a title in the pause menu. */
     public record ChooseTitle(String title) {}
@@ -78,7 +78,8 @@ public final class Network {
         CHANNEL.registerMessage(4, TitleList.class, (m, buf) -> {
                     buf.writeCollection(m.earned(), FriendlyByteBuf::writeUtf);
                     buf.writeUtf(m.chosen());
-                }, buf -> new TitleList(buf.readList(FriendlyByteBuf::readUtf), buf.readUtf()),
+                    buf.writeUtf(m.look());
+                }, buf -> new TitleList(buf.readList(FriendlyByteBuf::readUtf), buf.readUtf(), buf.readUtf()),
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> TitleNames.received(m));
                     ctx.get().setPacketHandled(true);

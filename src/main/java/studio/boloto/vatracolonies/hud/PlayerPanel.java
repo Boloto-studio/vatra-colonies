@@ -14,22 +14,22 @@ import studio.boloto.vatracolonies.VatraColonies;
 
 /** Top left: the portrait in its frame with a fire on top, and everything about the player as one piece attached to its right side. */
 final class PlayerPanel {
-    /** Which frame to draw: textures/gui/hud/frame_NAME.png, 64x84, flat on the right, with a 40x40 window at 18, 22. */
-    static String frame = "common";
-
-    private static final int X = 4, Y = 2;
+    private static final ResourceLocation FRAME = new ResourceLocation(VatraColonies.MOD_ID, "textures/gui/hud/frame_common.png");
     /** Rows of the piece. Below the health bar every line stops at 132, less one pixel per row. */
     private static final int HEIGHT = 57, NORMAL = 132, GROOVE = 16;
     private static final int[][] SHAKE = {{-2, 1}, {2, -1}, {-1, 0}, {0, 0}};
-    private static final String[] FEELS = {"icy", "cold", "fine", "warm", "hot"};
-    private static final int[][] FACES = {{0xA9D6EE, 0x6FA6D0, 0x3E6A98}, {0xC6D8DC, 0x92AEBC, 0x5E7C90}, {0xD9AE82, 0xB9875C, 0x7E5736}, {0xEDA873, 0xCC7444, 0x8A4426}, {0xF08A5A, 0xCC4530, 0x7E1C1E}};
+    private static final String[] AIR = {"icy", "cold", "cold", "fine", "fine", "fine", "warm", "warm", "hot"};
+    private static final int[] PLAIN = {0xC9B8A0, 0x93816C, 0x5C4C3E}, CHILLED = {0xCFF3FF, 0x62B4EE, 0x2C62B0}, HEATED = {0xFFE09A, 0xF2873A, 0xA83A1C};
+    /** Lengths of the icicles and flames, one digit per pixel. */
+    private static final String ICE = "0214123152131241213214121312", FLAME = "2314253124213523142352134231";
     private static final String[] FIRE = {".....e.....", ".....E.....", "....eEe....", "....EFE....", "...eEFE....", "...EFGFe.e.", ".e.EFGGE.E.", ".EeFGHGFeE.",
             ".EEFGHGFEE.", "eEFGHHHGFEe", "EFFGHWHGFFE", "EFGHWWWHGFE", "eFGHWWWHGFe", ".eFGHWHGFe.", "..eEFGFEe.."};
 
     private PlayerPanel() {}
 
     static void draw(GuiGraphics g, LocalPlayer player, Vitals v, double now) {
-        int x = X, y = Y;
+        HudLook look = HudLook.now();
+        int x = look.x(), y = look.y();
         if (now - v.hitAt < .24 && !HudConfig.calm()) {
             int[] by = SHAKE[Mth.clamp((int) ((now - v.hitAt) / .06), 0, 3)];
             x += by[0];
@@ -40,13 +40,17 @@ final class PlayerPanel {
         float hurt = v.hurt(now, .35);
         if (hurt > 0) g.fill(x + 18, y + 22, x + 58, y + 62, (int) (128 * hurt) << 24 | 0xC01810);
         RenderSystem.enableBlend();
-        g.blit(new ResourceLocation(VatraColonies.MOD_ID, "textures/gui/hud/frame_" + frame + ".png"), x, y, 0, 0, 64, 84, 64, 84);
+        if (look.plain()) g.blit(FRAME, x, y, 0, 0, 64, 84, 64, 84);
         int px = x + 64, py = y + 14, fx = x + 33, fy = y + 2;
         g.drawManaged(() -> {
             Paint p = new Paint(g);
             fire(p.at(fx, fy), HudConfig.calm() ? 3 : (int) (now * 7));
             bars(p.at(px, py), player, v, now);
         });
+        if (look.plain()) return;
+        RenderSystem.enableBlend();
+        g.blit(look.picture("block"), x - 8, y - 8, 0, 0, 212, 100, 212, 100);
+        g.blit(look.picture("tip"), x + 64 + top(v) - 20, y + 2, 0, 0, 32, 28, 32, 28);
     }
 
     /** The health bar gets longer with more health, up to a limit. */
@@ -54,8 +58,16 @@ final class PlayerPanel {
         return Mth.clamp(Math.round(NORMAL + (max - 20) * 2.2F), NORMAL, 196);
     }
 
+    private static int gold(Vitals v) {
+        return Math.round(Math.min(44, v.gold * 3));
+    }
+
+    private static int top(Vitals v) {
+        return length(v.max) + gold(v);
+    }
+
     private static void bars(Paint p, LocalPlayer player, Vitals v, double now) {
-        int goldWidth = Math.round(Math.min(44, v.gold * 3)), top = length(v.max) + goldWidth;
+        int goldWidth = gold(v), top = top(v);
         IntUnaryOperator edge = y -> (y <= 16 ? top : NORMAL) - y, end = y -> edge.applyAsInt(y) - 4;
         int[] z = Paint.Z;
         for (int y = 0; y < HEIGHT; y++) {
@@ -102,10 +114,11 @@ final class PlayerPanel {
         if (ColdBody.known()) {
             p.rect(33, 44, 1, 10, z[4]);
             p.rect(34, 44, 1, 10, z[1]);
-            int feeling = ColdBody.feeling();
-            face(p, 37, 45, feeling, now, calm);
+            int air = ColdBody.air();
+            weather(p, air, end, now, calm);
+            face(p, 38, 45, ColdBody.core(), now, calm);
             String degrees = ColdBody.degrees();
-            p.text(degrees != null ? degrees : Component.translatable("vatracolonies.hud.body." + FEELS[feeling]).getString(), 49, 45, Paint.TEXT, 1);
+            p.text(degrees != null ? degrees : Component.translatable("vatracolonies.hud.body." + AIR[air + 4]).getString(), 50, 45, Paint.TEXT, 1);
         }
 
         String health = v.shownHealth() + (v.shownGold() > 0 ? "+" + v.shownGold() : "") + " / " + v.shownMax();
@@ -128,26 +141,43 @@ final class PlayerPanel {
         p.icon(icon, iconX, iconY);
     }
 
-    /** How the body feels, as a small face: shivering, cold, fine, sweating, burning. */
-    private static void face(Paint p, int x0, int y, int feeling, double now, boolean calm) {
-        int[] c = FACES[feeling];
-        boolean bad = feeling == 0 || feeling == 4;
-        int x = x0 + (bad && !calm ? (int) Math.round(Math.sin(now * 24) * .5) : 0);
-        p.rect(x + 1, y, 7, 9, c[1]);
-        p.rect(x, y + 1, 9, 7, c[1]);
-        p.rect(x + 1, y + 1, 6, 1, c[0]);
-        p.rect(x + 1, y + 1, 1, 5, c[0]);
-        p.rect(x + 1, y + 8, 7, 1, c[2]);
-        p.rect(x + 8, y + 2, 1, 6, c[2]);
-        int ink = Paint.Z[0];
-        p.rect(x + (bad ? 1 : 2), y + 3, bad ? 3 : 1, bad ? 1 : 2, ink);
-        p.rect(x + (bad ? 5 : 6), y + 3, bad ? 3 : 1, bad ? 1 : 2, ink);
-        if (feeling == 2) p.rect(x + 3, y + 6, 3, 1, ink);
-        else if (feeling < 2) for (int i = 0; i < 5; i++) p.rect(x + 2 + i, y + 6 + i % 2, 1, 1, ink);
-        else {
-            p.rect(x + 3, y + 6, 3, feeling == 4 ? 2 : 1, ink);
-            p.rect(x0 + 8, y + 1 + (calm ? 1 : (int) (now * 4 % 5)), 1, 2, 0xC6ECF6);
+    /** The air around, behind the text: ice hanging from the top of the cell, or flames along its bottom. More of it the worse it gets. */
+    private static void weather(Paint p, int air, IntUnaryOperator end, double now, boolean calm) {
+        int much = Math.abs(air);
+        if (much < 2) return;
+        for (int i = 0; i < 50; i++) {
+            int x = 35 + i;
+            if (air < 0) {
+                int long_ = Mth.clamp(ICE.charAt(i % 28) - '0' + much - 3, 0, 6);
+                for (int k = 0; k < long_ && x < end.applyAsInt(44 + k); k++) p.rect(x, 44 + k, 1, 1, k == long_ - 1 && long_ > 1 ? 0x4F93C4 : k == 0 ? 0xC4E6F6 : 0x8CC4E4);
+            } else {
+                int tall = Mth.clamp(FLAME.charAt((i + (calm ? 0 : (int) (now * 5)) * (i % 2 == 1 ? 3 : 5)) % 28) - '0' + much - 3, 0, 7);
+                for (int k = 0; k < tall && x < end.applyAsInt(53 - k); k++) p.rect(x, 53 - k, 1, 1, k == 0 ? 0xFFD27A : k < tall / 2F ? 0xEE8A35 : k < tall - 1 ? 0xD4552A : 0x8E2418);
+            }
         }
+    }
+
+    /** The body's core: the face fills from the bottom, blue for cold and orange for heat. Once it is full, and hurts, it flashes. */
+    private static void face(Paint p, int x0, int y, double core, double now, boolean calm) {
+        double much = Math.abs(core);
+        boolean full = much >= 100, flash = full && (calm || Math.sin(now * 9) > 0);
+        int x = x0 + (full && !calm ? (int) Math.round(Math.sin(now * 24) * .6) : 0), top = full ? -1 : 9 - (int) Math.round(much / 100 * 9);
+        for (int r = 0; r < 9; r++) {
+            int[] c = r < top ? PLAIN : core < 0 ? CHILLED : HEATED;
+            int a = r == 0 || r == 8 ? 1 : 0, width = 9 - 2 * a;
+            p.rect(x + a, y + r, width, 1, r == 0 ? c[0] : r == 8 ? c[2] : flash ? 0xFFFFFF : c[1]);
+            if (a == 0) {
+                p.rect(x, y + r, 1, 1, c[0]);
+                p.rect(x + 8, y + r, 1, 1, c[2]);
+            }
+            if (r == top && r > 0) p.rect(x + a, y + r, width, 1, c[0]);
+        }
+        int ink = 0x150B07;
+        p.rect(x + (full ? 1 : 2), y + 3, full ? 3 : 1, full ? 1 : 2, ink);
+        p.rect(x + (full ? 5 : 6), y + 3, full ? 3 : 1, full ? 1 : 2, ink);
+        if (much < 35) p.rect(x + 3, y + 6, 3, 1, ink);
+        else if (core < 0) for (int i = 0; i < 5; i++) p.rect(x + 2 + i, y + 6 + i % 2, 1, 1, ink);
+        else p.rect(x + 3, y + 6, 3, full ? 2 : 1, ink);
     }
 
     private static void fire(Paint p, int f) {
@@ -158,14 +188,7 @@ final class PlayerPanel {
                 char c = FIRE[j].charAt(i);
                 if (c == '.') continue;
                 if (c != 'W' && Math.floorMod(f * 13 + i * 7 + j * 5, 23) == 0) c = 'E';
-                p.rect(i + by, j + 1, 1, 1, switch (c) {
-                    case 'e' -> 0x5C1710;
-                    case 'E' -> 0xA3341C;
-                    case 'F' -> 0xD4662C;
-                    case 'G' -> 0xEE9E48;
-                    case 'H' -> 0xFFD488;
-                    default -> 0xFFF3D4;
-                });
+                p.rect(i + by, j + 1, 1, 1, HudLook.now().flame(c));
             }
         }
     }

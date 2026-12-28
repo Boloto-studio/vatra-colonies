@@ -22,6 +22,7 @@ public final class HintConfig {
         FightConfig.defineClient(builder);
         HudConfig.define(builder);
         MenusConfig.define(builder);
+        studio.boloto.vatracolonies.citizens.CitizenMoves.define(builder);
         SPEC = builder.build();
     }
 

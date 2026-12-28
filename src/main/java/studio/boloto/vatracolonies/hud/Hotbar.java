@@ -32,7 +32,9 @@ final class Hotbar {
         int x = width / 2 - 91, y = height - 25;
         boolean rightHanded = player.getMainArm() == HumanoidArm.RIGHT;
         ItemStack off = player.getOffhandItem();
-        int offX = rightHanded ? x - 28 : x + 182 + 6;
+        HudLook look = HudLook.now();
+        int away = look.plain() ? 0 : 32; // room for the ornaments on both ends
+        int offX = rightHanded ? x - 28 - away : x + 182 + 6 + away;
         RenderSystem.enableBlend();
         g.blit(BAR, x, y, 0, 0, 182, 22, 182, 22);
         if (!off.isEmpty()) {
@@ -42,6 +44,7 @@ final class Hotbar {
             RenderSystem.enableBlend();
             g.blit(SLOT, offX + 2, y + 2, 0, 0, 18, 18, 18, 18);
         }
+        if (!look.plain()) g.blit(look.picture("bar"), x - 34, y - 10, 0, 0, 250, 40, 250, 40);
         g.blit(SELECTED, x - 1 + Math.round(v.selected * 20), y - 1, 0, 0, 24, 24, 24, 24);
         for (int i = 0; i < 9; i++) item(g, player, player.getInventory().items.get(i), x + 3 + i * 20, y + 3, partial, i + 1);
         if (!off.isEmpty()) item(g, player, off, offX + 3, y + 3, partial, 10);
@@ -49,7 +52,7 @@ final class Hotbar {
         if (game.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
             float ready = player.getAttackStrengthScale(0);
             if (ready < 1) {
-                int ix = rightHanded ? x + 182 + 6 : x - 22, iy = height - 20, part = (int) (ready * 19);
+                int ix = rightHanded ? x + 182 + 6 + away : x - 22 - away, iy = height - 20, part = (int) (ready * 19);
                 RenderSystem.enableBlend();
                 g.blit(VANILLA_ICONS, ix, iy, 0, 94, 18, 18);
                 g.blit(VANILLA_ICONS, ix, iy + 18 - part, 18, 112 - part, 18, part);
