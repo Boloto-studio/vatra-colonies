@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vatracolonies:item/pine_supply_cart"
+  }
+}

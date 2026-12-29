@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vatracolonies:item/magic_hand_cart"
+  }
+}

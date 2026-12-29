@@ -195,9 +195,11 @@ with its songs in `music/`. `SongLoaderMixin` takes any song missing from that f
 ## Battle mode and stamina (1.26.0)
 - `client/AutoBattle`: battle mode follows the held item. Only a change of slot or item decides, so the key's choice stays until then. Food and
   drinks change nothing. Axes that chop never turn it on; war axes are weapons because Epic Fight's `battle_autoswitch_items` names them.
+- A weapon in hand keeps battle mode on, the key does nothing (1.38.0; `[weapons] alwaysInBattleMode`). Shears cut webs as fast as a sword.
 - `fighting/Axes`: outside battle mode an axe that chops can't hurt creatures.
 - `fighting/Stamina`: sprinting and jumping use Epic Fight's stamina. Numbers: `config/vatracolonies-common.toml`, on the server.
-  Recovery starts 1 second after a sprint and a new life starts full. The wait is counted in server ticks (1.37.1): a player's own clock restarts after a death.
+  Costs are points of the *starting* maximum, so more stamina lasts longer (1.38.0): 15% to start running, 15% per jump, the other 85% lasts 15 seconds.
+  Recovery starts 3 seconds after the last run or jump and a new life starts full. The wait is counted in server ticks (1.37.1): a player's own clock restarts after a death.
 - `client/SkillPointToast`: a new skill point is a toast instead of a chat line, and the skill screen's tooltip shows the cost.
 
 ## Player HUD (1.26.0)
@@ -262,14 +264,17 @@ Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the
   is already finite. Create's drills still break a burning spawner at normal speed.
 - **Big trees take longer to fell** (`BreakTimes`): 0.48 hardness per log that would fall, never less than Dynamic Trees' own. With a stone axe a 210-log redwood takes 38 s
   (was 7.5), ordinary trees are unchanged. Only players are slowed: don't raise `maxTreeHardness` in Dynamic Trees' config, because foresters read that.
+  Trunks thicker than a block also count by width (`hardnessByWidth`): a giant fir went from 5.6 to 13.6 s with a stone axe.
+- **Thick trunks are no staircase** (`TrunkMixin`, 1.38.0): horses used to step up the slope and were thrown into the air.
+- **No endless water** (`WorldRules`): sets `waterSourceConversion` to false at every start. A KubeJS script can't: its start event never ran for it.
 - **Village chests are watched** (`VillageChests`). Chests the world filled inside a village count what a player takes (up to 4 of one item = one thing): a warning after 5,
   anger after 10, one forgotten every 10 minutes. Anger is the villagers' opinion of the player set to -175, so prices rise and guards attack for one to two game days.
 - **Guards really defend villages** (`DefendVillageMixin`). Recruits' own check is the wrong way round and never found a villager. Hired soldiers stay out of it.
   `guardsWhenAngry` (4, 0 = off) calls more guards when a village has too few. Soldiers nobody hired can't hurt villagers: one stray hit used to turn them on the whole village.
 
 ## Camera (1.24.0)
-Package `camera`: in third person the mouse turns only the camera, also with Epic Fight (`FreeCamera`, `FightInput`). Attacks turn the body to the camera, lock-on and riding keep their own
-camera. The view slides between first and third person and skips the front view. Settings: `[camera]` in `vatracolonies-client.toml`.
+Package `camera`: in third person the mouse turns only the camera, also with Epic Fight (`FreeCamera`, `FightInput`). Attacks turn the body to the camera, lock-on keeps its own
+camera. On a horse the camera turns freely and the horse walks where the keys point; a drawn bow or loaded crossbow keeps the character facing the crosshair (1.38.0). The view slides between first and third person and skips the front view. Settings: `[camera]` in `vatracolonies-client.toml`.
 
 ## Fighters (1.27.0)
 Package `fighters`: MineColonies' barbarians, pirates and drowned pirates fight with Epic Fight's moves. MineColonies still decides when they attack (`RaiderMeleeAIMixin`), the move has to
@@ -295,3 +300,14 @@ It needs JEI, which collects the recipes; without JEI, or with `[menus] newCraft
   unbound, as in Vatra, so `JeiListMixin` and `JeiBookmarksMixin` make off mean off. After updating JEI, check both.
 - `WindowPictureMixin` moves the window's picture along with the window: the resource pack's shader always draws it in the middle.
 - If the guide fails it is logged once ("guide menu failed") and stays off until the game restarts, with JEI's list back on.
+
+## Citizens' food (1.39.0)
+`citizens/Meals`: before house level 3 citizens eat any cooked food, also the same every day. From level 3 they want variety and proper dishes: MineColonies' own, or any food worth 8 points
+that isn't in the tag `vatracolonies:plain_food`. MineColonies stores variety and number of good dishes the wrong way round, which made everyone refuse plain food; `CitizenFoodHandlerMixin` puts them right.
+
+## Carts (1.40.0)
+- `hud/CartHint`: tells a rider near a cart to come closer or which key hitches it. The cart mod reaches 2 blocks.
+- `carts/`: supply, hand and animal carts in the 13 woods of Biomes O' Plenty, 39 in all. The look is put together from the wood's own planks when the game loads. Icons, recipes and names: `tools/wood_carts.py`.
+
+## Citizens in windows (1.38.0)
+`CitizenWindows` tells `CitizenMoves` that a window is being drawn. The picture there has its own clock, and takes the direction the window sets as it is; both used to make it jitter.

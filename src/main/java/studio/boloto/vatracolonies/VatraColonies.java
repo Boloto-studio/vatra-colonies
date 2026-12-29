@@ -2,6 +2,8 @@ package studio.boloto.vatracolonies;
 
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import studio.boloto.vatracolonies.carts.WoodCartLooks;
+import studio.boloto.vatracolonies.carts.WoodCarts;
 import studio.boloto.vatracolonies.fighters.FighterBodies;
 import studio.boloto.vatracolonies.fighters.Raiders;
 import com.mojang.serialization.Codec;
@@ -43,6 +45,10 @@ public class VatraColonies {
         LOOT.register("books", () -> BookLootModifier.CODEC);
         LOOT.register("skills", () -> HarvestModifier.CODEC);
         LOOT.register(FMLJavaModLoadingContext.get().getModEventBus());
+        if (ModList.get().isLoaded("astikorcartsredux") && ModList.get().isLoaded("biomesoplenty")) {
+            WoodCarts.register(FMLJavaModLoadingContext.get().getModEventBus());
+            if (FMLEnvironment.dist.isClient()) WoodCartLooks.register(FMLJavaModLoadingContext.get().getModEventBus());
+        }
         if (ModList.get().isLoaded("epicfight")) {
             Raiders.register(FMLJavaModLoadingContext.get().getModEventBus());
             if (FMLEnvironment.dist.isClient()) FighterBodies.register(FMLJavaModLoadingContext.get().getModEventBus());

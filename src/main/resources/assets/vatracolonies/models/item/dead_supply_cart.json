@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vatracolonies:item/dead_supply_cart"
+  }
+}
