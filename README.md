@@ -309,6 +309,9 @@ It needs JEI, which collects the recipes; without JEI, or with `[menus] newCraft
 `citizens/Meals`: before house level 3 citizens eat any cooked food, also the same every day. From level 3 they want variety and proper dishes: MineColonies' own, or any food worth 8 points
 that isn't in the tag `vatracolonies:plain_food`. MineColonies stores variety and number of good dishes the wrong way round, which made everyone refuse plain food; `CitizenFoodHandlerMixin` puts them right.
 
+Hungry cooks (1.40.4): `EntityAIEatTaskMixin`. A cook who was hungry waited in the restaurant to be served by the cook. Without a free seat that wait never ended and the city starved.
+Cooks now help themselves, and so does anyone who stood there for a minute.
+
 ## Carts (1.40.0)
 - `hud/CartHint`: tells a rider near a cart to come closer or which key hitches it. The cart mod reaches 2 blocks.
 - `carts/`: supply, hand and animal carts in the 13 woods of Biomes O' Plenty, 39 in all. The look is put together from the wood's own planks when the game loads. Icons, recipes and names: `tools/wood_carts.py`.
