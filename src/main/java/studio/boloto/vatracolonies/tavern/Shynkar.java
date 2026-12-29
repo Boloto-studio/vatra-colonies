@@ -103,6 +103,10 @@ public final class Shynkar {
     static List<BeerBarrelBlockEntity> kegs(IBuilding tavern) {
         List<BeerBarrelBlockEntity> found = new ArrayList<>();
         var corners = tavern.getCorners();
+        if (corners.getA().equals(corners.getB())) { // MineColonies sometimes only knows the hut block; the hut still has the real borders
+            tavern.calculateCorners();
+            corners = tavern.getCorners();
+        }
         for (BlockPos pos : BlockPos.betweenClosed(corners.getA(), corners.getB())) {
             var level = tavern.getColony().getWorld();
             if (level.isLoaded(pos) && level.getBlockState(pos).hasBlockEntity() && level.getBlockEntity(pos) instanceof BeerBarrelBlockEntity keg) found.add(keg);
