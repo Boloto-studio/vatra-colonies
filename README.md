@@ -254,6 +254,8 @@ screen with its FancyMenu layout. If one of ours fails, that is logged once and 
 - **Speed test:** `SpeedTest` only runs when the game folder has a `vatra-speed-test.txt` and the world's folder starts with `dev-`. Each line is a round: `name: choice=light view=6 shader=LOW settle=20`
   (all keys are in the class). A round turns around, flies 160 blocks and looks at 60 creatures, then `vatra-speed-test.tsv` has the frames per second, the slowest 1 %, the longest wait, processor and memory.
   The game closes by itself afterwards. It changes the graphics settings and doesn't put them back.
+- **The horizon's effects** (1.40.2): on Intel graphics (HP with a UHD 630, 1080p) Distant Horizons cost four fifths of the frame rate, but not for its distance: corner shadows, smoothing, blending, fog
+  and textures are done for the whole screen. `OtherMods.horizonEffects` switches them off on Potato and Light. Potato keeps Minecraft's *fancy* graphics: with *fast* ones Better Foliage's leaf tufts become solid green panes. In the speed test `far=Group/setting/value,...` changes any of the horizon's graphics settings.
 - **What it showed:** on a slow processor the horizon's six threads took nearly everything. One thread at half time made Potato about five times faster there.
 
 ## World rules (package `world`)

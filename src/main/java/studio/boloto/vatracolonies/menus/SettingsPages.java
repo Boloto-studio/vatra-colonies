@@ -71,13 +71,14 @@ final class SettingsPages {
             options.renderDistance().set(Math.min(view, farthestView(options)));
             options.simulationDistance().set(land);
             options.framerateLimit().set(frames);
-            options.graphicsMode().set(plain ? GraphicsStatus.FAST : GraphicsStatus.FANCY);
+            options.graphicsMode().set(GraphicsStatus.FANCY); // fast leaves are solid, and Better Foliage's tufts on them turn into green panes
             options.particles().set(plain ? ParticleStatus.DECREASED : ParticleStatus.ALL);
             options.entityShadows().set(!plain);
             options.entityDistanceScaling().set(creatures);
             options.save();
             OtherMods.horizon(horizon);
             OtherMods.horizonDetail(detail);
+            OtherMods.horizonEffects(!name.equals("potato") && !name.equals("light"));
             // never more than half of what the processor has
             OtherMods.horizonThreads(Math.max(1, Math.min(threads, Runtime.getRuntime().availableProcessors() / 2)), busy);
             if (shader != null) OtherMods.shaderProfile(shader, OtherMods.shaders()); // otherwise read when the shaders load, which the next line makes them do
@@ -88,7 +89,7 @@ final class SettingsPages {
     }
 
     private static final Choice[] CHOICES = {
-            new Choice("potato", 6, 6, 64, "LOW", 1, .5, null, 0, 60, true, .5),
+            new Choice("potato", 6, 6, 128, "LOW", 1, .5, null, 0, 60, true, .5),
             new Choice("light", 8, 6, 128, "LOW", 2, .75, "POTATO", 0, 60, false, .75),
             new Choice("balanced", 10, 8, 192, "MEDIUM", 4, 1, "LOW", 1, 60, false, 1),
             new Choice("beautiful", 12, 10, 384, "MEDIUM", 6, 1, "HIGH", 3, 120, false, 1),

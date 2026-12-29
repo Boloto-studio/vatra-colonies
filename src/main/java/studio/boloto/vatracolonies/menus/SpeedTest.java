@@ -135,6 +135,7 @@ final class SpeedTest {
                 }
                 case "horizon" -> OtherMods.horizon(Integer.parseInt(value));
                 case "horizon_on" -> OtherMods.horizonShown(value.equals("true"));
+                case "far" -> OtherMods.horizonTry(value);
                 case "detail" -> OtherMods.horizonDetail(value);
                 case "threads" -> OtherMods.horizonThreads(Integer.parseInt(value.split("/")[0]), Double.parseDouble(value.split("/")[1]));
                 case "shader" -> {

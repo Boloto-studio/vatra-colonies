@@ -308,7 +308,8 @@ public final class OtherMods {
 
     private static void horizonSetting(String group, String name, Object value) throws ReflectiveOperationException {
         Object entry = Class.forName("com.seibel.distanthorizons.core.config.Config$" + group).getField(name).get(null);
-        Object now = entry.getClass().getMethod("get").invoke(entry);
+        // what the player's file says: "get" gives what shaders put over it while they run
+        Object now = entry.getClass().getMethod("getTrueValue").invoke(entry);
         if (now instanceof Enum<?> old && value instanceof String word) {
             for (Object each : old.getDeclaringClass().getEnumConstants()) if (((Enum<?>) each).name().equals(word)) value = each;
         }
@@ -331,6 +332,26 @@ public final class OtherMods {
         attempt("the horizon's threads", () -> {
             horizonSetting("Common$MultiThreading", "numberOfThreads", threads);
             horizonSetting("Common$MultiThreading", "threadRunTimeRatio", part);
+        });
+    }
+
+    /**
+     * The horizon's finer effects. They are worked out for the whole screen in every frame, however far one sees, and take two thirds of the time on
+     * graphics built into a processor. The clouds belong to the horizon too and stay.
+     */
+    static void horizonEffects(boolean on) {
+        if (!has("distanthorizons")) return;
+        horizonTry("/enableSsao/%1$s,/enableAntiAliasing/%1$s,Quality/ditherDhFade/%1$s,Quality/vanillaFadeMode/%2$s,Fog/enableDhFog/%1$s,Texture/enableTexturedLods/%1$s,Model/enableBlockModels/%1$s,NoiseTexture/enableNoiseTexture/%1$s"
+                .formatted(on, on ? "DOUBLE_PASS" : "NONE"));
+    }
+
+    /** For the speed test: any settings of Distant Horizons, written as Group/name/value and separated by commas. */
+    static void horizonTry(String settings) {
+        attempt("the horizon's settings", () -> {
+            for (String each : settings.split(",")) {
+                String[] part = each.split("/");
+                horizonSetting("Client$Advanced$Graphics" + (part[0].isEmpty() ? "" : "$" + part[0]), part[1], part[2].matches("true|false") ? Boolean.valueOf(part[2]) : part[2]);
+            }
         });
     }
 
