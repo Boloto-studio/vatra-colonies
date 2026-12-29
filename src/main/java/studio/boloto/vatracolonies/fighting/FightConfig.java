@@ -15,7 +15,7 @@ public final class FightConfig {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         builder.push("stamina");
         SPRINT_SECONDS = builder.comment("How many seconds a player with normal stamina can sprint without a break. More stamina lasts longer. 0 = sprinting is free.")
-                .defineInRange("sprintSeconds", 60, 0, 3600);
+                .defineInRange("sprintSeconds", 15, 0, 3600);
         SPRINT_AGAIN = builder.comment("After running out: the share of full stamina needed before sprinting again.").defineInRange("sprintAgainAt", .5, 0, 1);
         REST_SECONDS = builder.comment("How long after sprinting stamina starts to come back, in seconds.").defineInRange("restSeconds", 1.0, 0, 60);
         JUMP_COST = builder.comment("Stamina for one jump, as a share of a normal player's full stamina. A tired player can still jump. 0 = free.")
