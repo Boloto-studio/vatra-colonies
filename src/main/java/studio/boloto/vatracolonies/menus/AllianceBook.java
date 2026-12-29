@@ -307,7 +307,7 @@ public final class AllianceBook extends MenuScreen {
 
     private void head(GuiGraphics g, Component title, int x) {
         Book.title(g, title.getString(), x, TOP - 2, WIDE);
-        Book.divider(g, x, TOP + 18);
+        Book.divider(g, x, TOP + 18, WIDE);
     }
 
     private void drawFactions(GuiGraphics g) {
@@ -320,7 +320,7 @@ public final class AllianceBook extends MenuScreen {
         more(g, standings.size());
         cloth(g, RIGHT + 2, TOP + 2, 16, 22, open.color);
         Book.title(g, open.name, RIGHT + 26, TOP + 2, WIDE - 26);
-        Book.divider(g, RIGHT, TOP + 30);
+        Book.divider(g, RIGHT, TOP + 30, WIDE);
         String mood = open.mood.name().toLowerCase(Locale.ROOT);
         Book.line(g, say("mood." + mood), RIGHT, TOP + 46, open.mood.color);
         int y = Book.words(g, font.split(say("mood." + mood + ".text"), WIDE), RIGHT, TOP + 58, Book.INK) + 12;
@@ -348,7 +348,7 @@ public final class AllianceBook extends MenuScreen {
         Book.title(g, mine.name, LEFT + 44, TOP + 2, WIDE - 44);
         Art.text(g, Art.shorten(say("led_long", mine.leader).getString(), WIDE - 44), LEFT + 44, TOP + 22, Book.SOFT, 0);
         Book.line(g, say("count_long", mine.members, mine.most), LEFT + 44, TOP + 34, Book.SOFT);
-        Book.divider(g, LEFT, TOP + 54);
+        Book.divider(g, LEFT, TOP + 54, WIDE);
         Book.line(g, say("land"), LEFT, TOP + 72, Book.INK);
         Book.right(g, say(own.land == 1 ? "chunk" : "chunks", own.land).getString(), LEFT + WIDE, TOP + 72, Book.SOFT);
         Book.line(g, say("soldiers"), LEFT, TOP + 87, Book.INK);
@@ -381,7 +381,7 @@ public final class AllianceBook extends MenuScreen {
         if (open == null) return;
         open.flag.draw(g, RIGHT + 4, TOP - 2, 14, 28);
         Book.title(g, open.name, RIGHT + 26, TOP + 2, WIDE - 26);
-        Book.divider(g, RIGHT, TOP + 30);
+        Book.divider(g, RIGHT, TOP + 30, WIDE);
         Art.text(g, Art.shorten(say("led", open.leader).getString(), WIDE), RIGHT, TOP + 46, Book.INK, 0);
         Book.line(g, say("count_long", open.members, open.most), RIGHT, TOP + 60, Book.INK);
         if (own != null && !open.own) {

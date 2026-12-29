@@ -27,7 +27,9 @@ import java.util.UUID;
 public final class Stamina {
     private static final int STEP = 5; // each change is a message to every player nearby
 
-    private static final int JUMP_REST = 20;
+    private static final int SAME_RUN = 10; // a sprint that breaks off for a moment (a wall, a turn) isn't started anew
+    /** Server only: the last tick of each player's sprint. */
+    private static final Map<UUID, Integer> RAN = new HashMap<>();
     /** Server only, in the server's ticks: a player's own count starts over after a death, and nothing would come back for as long as that life had lasted. */
     private static final Map<UUID, Integer> REST_UNTIL = new HashMap<>();
     private static boolean tired; // the local player
@@ -54,16 +56,22 @@ public final class Stamina {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         int ticks = FightConfig.sprintTicks();
         if (ticks == 0 || !player.isSprinting() || free(player)) return;
-        REST_UNTIL.put(player.getUUID(), player.server.getTickCount() + Math.max(1, FightConfig.restTicks()));
-        if (player.tickCount % STEP == 0) take(player, normal(player) * STEP / ticks);
+        int now = player.server.getTickCount();
+        Integer ran = RAN.put(player.getUUID(), now);
+        if (ran == null || now - ran > SAME_RUN) take(player, normal(player) * FightConfig.startCost());
+        rest(player);
+        if (player.tickCount % STEP == 0) take(player, normal(player) * (1 - FightConfig.startCost()) * STEP / ticks);
     }
 
     @SubscribeEvent
     public static void onJump(LivingEvent.LivingJumpEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || free(player) || FightConfig.jumpCost() <= 0) return;
         take(player, normal(player) * FightConfig.jumpCost());
-        // Epic Fight gives this back within a few ticks, so without a pause hopping along would cost nothing
-        REST_UNTIL.merge(player.getUUID(), player.server.getTickCount() + JUMP_REST, Math::max);
+        rest(player); // Epic Fight gives it back within a few ticks, so without a pause hopping along would cost nothing
+    }
+
+    private static void rest(ServerPlayer player) {
+        REST_UNTIL.put(player.getUUID(), player.server.getTickCount() + Math.max(1, FightConfig.restTicks()));
     }
 
     private static void take(ServerPlayer player, double amount) {
@@ -71,7 +79,7 @@ public final class Stamina {
         if (patch != null && amount > 0) patch.setStamina((float) Math.max(0, patch.getStamina() - amount));
     }
 
-    /** No stamina comes back during a sprint and shortly after, or right after a jump. */
+    /** No stamina comes back during a sprint or jump and for a while after. */
     public static boolean recovers(Player player) {
         if (!(player instanceof ServerPlayer known)) return true;
         Integer until = REST_UNTIL.get(player.getUUID());
@@ -81,6 +89,7 @@ public final class Stamina {
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         REST_UNTIL.remove(event.getEntity().getUUID());
+        RAN.remove(event.getEntity().getUUID());
     }
 
     /** Epic Fight starts a new life with none. */
@@ -94,6 +103,7 @@ public final class Stamina {
     @SubscribeEvent
     public static void onStop(ServerStoppedEvent event) {
         REST_UNTIL.clear();
+        RAN.clear();
     }
 
     /** For the player's own game: too tired to sprint, until some stamina is back. */

@@ -48,10 +48,12 @@ public final class AutoBattle {
             player = null; // don't keep an old world in memory
             return;
         }
-        if (!FightConfig.autoBattle() || now.isSpectator()) return;
+        if (now.isSpectator()) return;
         LocalPlayerPatch patch = ClientEngine.getInstance().getPlayerPatch();
         if (patch == null || patch.getOriginal() != now) return;
         ItemStack stack = now.getMainHandItem();
+        if (locked(stack) && !patch.isBattleMode()) patch.toBattleMode(true);
+        if (!FightConfig.autoBattle()) return;
         if (now == player && now.getInventory().selected == slot && stack.getItem() == item) return;
         player = now;
         slot = now.getInventory().selected;
@@ -59,6 +61,11 @@ public final class AutoBattle {
 
         if (isWeapon(stack)) patch.toBattleMode(true);
         else if (!isMeal(stack)) patch.toMiningMode(true);
+    }
+
+    /** A weapon in the hand keeps battle mode on: hitting through a gap from mining mode is too easy. */
+    public static boolean locked(ItemStack stack) {
+        return FightConfig.weaponsNeedBattle() && isWeapon(stack);
     }
 
     /** Eating or drinking in the middle of a fight doesn't end it. */

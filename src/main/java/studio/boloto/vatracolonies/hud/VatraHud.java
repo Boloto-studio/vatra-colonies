@@ -14,6 +14,7 @@ import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import studio.boloto.vatracolonies.VatraColonies;
 
@@ -25,6 +26,7 @@ public final class VatraHud {
             "irons_spellbooks:mana_overlay", "cold_sweat:world_temp", "cold_sweat:body_temp", "cold_sweat:vague_temp");
     private static final ResourceLocation VIGNETTE = new ResourceLocation("textures/misc/vignette.png");
     private static final Vitals VITALS = new Vitals();
+    private static final boolean CARTS = ModList.get().isLoaded("astikorcartsredux");
     private static double last;
 
     private VatraHud() {}
@@ -63,6 +65,7 @@ public final class VatraHud {
         Hotbar.items(g, player, VITALS, partial, width, height);
         Hotbar.progress(g, player, width, height);
         if (survival && Hotbar.air(g, player, VITALS, width, height, passed)) gui.leftHeight = Math.max(gui.leftHeight, 70);
+        if (CARTS) CartHint.draw(g, player, width, height, passed);
         if (!debug) { // the F3 text needs both corners
             if (survival) {
                 float size = HudConfig.panelScale();

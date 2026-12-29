@@ -348,7 +348,7 @@ final class BannerMaker {
 
     void below(GuiGraphics g) {
         Book.title(g, say(old == null ? "title.new" : "title.edit").getString(), LEFT, TOP - 2, WIDE);
-        Book.divider(g, LEFT, TOP + 18);
+        Book.divider(g, LEFT, TOP + 18, 208);
         g.fill(LEFT + 3, TOP + 54, LEFT + 87, TOP + 62, Art.DARK);
         g.fill(LEFT + 4, TOP + 55, LEFT + 86, TOP + 61, 0xFF845937);
         g.fill(LEFT + 4, TOP + 55, LEFT + 86, TOP + 56, 0xFFAD8854);
@@ -374,7 +374,7 @@ final class BannerMaker {
         Book.line(g, text, LEFT + 20, TOP + 209, cost() > have && !player.isCreative() ? Book.RED : Book.INK);
 
         Book.title(g, say("banner").getString(), RIGHT, TOP - 2, WIDE);
-        Book.divider(g, RIGHT, TOP + 18);
+        Book.divider(g, RIGHT, TOP + 18, 208);
         if (tab > 0) Book.line(g, say("its_colour"), RIGHT, TOP + 171, Book.RED);
     }
 

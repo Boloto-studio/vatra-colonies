@@ -207,12 +207,12 @@ final class Journal extends MenuScreen {
     private void heading(GuiGraphics g, String title, String under) {
         Book.title(g, title, RIGHT, TOP, WIDE);
         Art.text(g, Art.shorten(under, WIDE), RIGHT, TOP + 19, Book.SOFT, 0);
-        Book.divider(g, RIGHT, TOP + 31);
+        Book.divider(g, RIGHT, TOP + 31, WIDE);
     }
 
     private void drawStory(GuiGraphics g) {
         Book.title(g, PauseMenu.text("journal.story").getString(), LEFT, TOP, WIDE);
-        Book.divider(g, LEFT, TOP + 20);
+        Book.divider(g, LEFT, TOP + 20, WIDE);
         if (tales.isEmpty()) {
             Book.words(g, font.split(PauseMenu.text("journal.empty"), WIDE), LEFT, TOP + 40, Book.SOFT);
             return;

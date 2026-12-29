@@ -161,8 +161,7 @@ public final class SkillBook extends MenuScreen {
         for (int k = 0; k < paths.size(); k++) {
             Paths.Path path = paths.get(k);
             var icon = PauseMenu.PathIcons.of(path.id());
-            Component name = path.name().copy().append(": ").append(say("path." + path.id().getPath()));
-            addRenderableWidget(new Book.Mark(4, 60 + k * 28, (g, x, y) -> g.renderFakeItem(icon, x, y), name, path.id().equals(last), () -> {
+            addRenderableWidget(new Book.Mark(4, 60 + k * 28, (g, x, y) -> g.renderFakeItem(icon, x, y), path.name(), path.id().equals(last), () -> {
                 last = path.id();
                 pick("");
             }));
@@ -427,7 +426,6 @@ public final class SkillBook extends MenuScreen {
         String path = last.getPath();
         Book.title(g, tree.getConfig().title().getString(), RIGHT, TOP - 3, WIDE);
         Book.divider(g, RIGHT, TOP + 18, WIDE);
-        Book.line(g, say("path." + path), RIGHT, TOP + 33, Book.SOFT);
         int ways = WAYS.getOrDefault(path, 0);
         if (ways == 0) return;
         Book.line(g, say("earn"), RIGHT, TOP + 52, Book.RED);

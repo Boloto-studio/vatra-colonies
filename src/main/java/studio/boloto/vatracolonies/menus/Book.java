@@ -81,12 +81,8 @@ final class Book {
         g.pose().popPose();
     }
 
-    static void divider(GuiGraphics g, int x, int y) {
-        divider(g, x, y, 160);
-    }
-
     static void divider(GuiGraphics g, int x, int y, int w) {
-        g.blit(Art.DIVIDER, x, y, 0, 0, w, 9, 160, 9);
+        for (int done = 0; done < w; done += 160) g.blit(Art.DIVIDER, x + done, y, 0, 0, Math.min(160, w - done), 9, 160, 9); // the pattern repeats
     }
 
     static void line(GuiGraphics g, Component text, int x, int y, int color) {

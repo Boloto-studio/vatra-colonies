@@ -25,6 +25,9 @@ final class PlayerPanel {
     private static final String[] FIRE = {".....e.....", ".....E.....", "....eEe....", "....EFE....", "...eEFE....", "...EFGFe.e.", ".e.EFGGE.E.", ".EeFGHGFeE.",
             ".EEFGHGFEE.", "eEFGHHHGFEe", "EFFGHWHGFFE", "EFGHWWWHGFE", "eFGHWWWHGFe", ".eFGHWHGFe.", "..eEFGFEe.."};
 
+    private static final int[] DIGITS = {0b111101101101111, 0b010110010010111, 0b111001111100111, 0b111001011001111, 0b101101111001001, 0b111100111001111, 0b111100111101111,
+            0b111001001010010, 0b111101111101111, 0b111101111001111, 0b001001010100100};
+
     private PlayerPanel() {}
 
     static void draw(GuiGraphics g, LocalPlayer player, Vitals v, double now) {
@@ -130,6 +133,26 @@ final class PlayerPanel {
         p.groove(GROOVE, y, 7, end);
         p.fill(GROOVE + by, y, 7, end, 0, full * width, colours);
         p.glow(GROOVE, y, 7, end, 0xFFF0D2, .45F * v.glow(which, now));
+        int[] numbers = HudConfig.barNumbers() ? v.numbers(which) : null;
+        if (numbers != null) {
+            String text = numbers[0] + "/" + numbers[1];
+            small(p, text, GROOVE + (NORMAL - 24 - GROOVE - text.length() * 4) / 2, y + 1);
+        }
+    }
+
+    /** Digits of 3 by 5 pixels, which fit inside a thin bar, with a dark edge. */
+    private static void small(Paint p, String text, int x, int y) {
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < text.length(); i++) {
+                int bits = DIGITS["0123456789/".indexOf(text.charAt(i))];
+                for (int k = 0; k < 15; k++) {
+                    if ((bits >> 14 - k & 1) == 0) continue;
+                    int px = x + i * 4 + k % 3, py = y + k / 3;
+                    if (pass == 1) p.rect(px, py, 1, 1, Paint.TEXT);
+                    else p.rect(px - 1, py - 1, 3, 3, 0x1A0D08);
+                }
+            }
+        }
     }
 
     /** The sunken box an icon sits in, left of its bar. */

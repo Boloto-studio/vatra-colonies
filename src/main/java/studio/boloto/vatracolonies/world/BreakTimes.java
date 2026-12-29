@@ -47,7 +47,10 @@ public final class BreakTimes {
             event.setNewSpeed(event.getNewSpeed() * (spawner.vatra$isOut() ? 4 : hardSpawner(event.getEntity(), state)));
         } else if (state.getBlock() instanceof BranchBlock branch) {
             final float hardness = state.getDestroySpeed(event.getEntity().level(), pos);
-            final double wanted = Math.min(WorldConfig.TREE_HARDNESS_MAX.get(), logs(event.getEntity(), branch, state, pos) * WorldConfig.HARDNESS_PER_LOG.get());
+            final int radius = branch.getRadius(state);
+            // slim tops leave a giant fir with little wood in all, so the width at the cut counts as well
+            final double byWidth = radius > 8 ? radius * radius * WorldConfig.HARDNESS_BY_WIDTH.get() : 0;
+            final double wanted = Math.min(WorldConfig.TREE_HARDNESS_MAX.get(), Math.max(byWidth, logs(event.getEntity(), branch, state, pos) * WorldConfig.HARDNESS_PER_LOG.get()));
             if (hardness > 0 && wanted > hardness) event.setNewSpeed((float) (event.getNewSpeed() * hardness / wanted));
         }
     }

@@ -256,7 +256,7 @@ final class WorldsMenu extends MenuScreen {
         Art.panel(g, Book.LEATHER, X, 38, 380, 284);
         Art.panel(g, Art.PAPER, X + 10, 48, 274, 264);
         Book.title(g, getTitle().getString(), X + 22, 56, 260);
-        Book.divider(g, X + 22, 76);
+        Book.divider(g, X + 22, 76, 250);
         if (worlds == null) Book.line(g, PauseMenu.text("worlds.looking"), X + 22, TOP + 6, Book.SOFT);
         else if (worlds.isEmpty()) Book.line(g, PauseMenu.text("worlds.none"), X + 22, TOP + 6, Book.SOFT);
         else if (worlds.size() > ROWS) {

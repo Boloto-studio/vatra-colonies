@@ -8,6 +8,10 @@ import net.minecraft.world.entity.player.Player;
 final class IronMana {
     private IronMana() {}
 
+    static int[] numbers(Player player) {
+        return new int[]{Math.round(ClientMagicData.getPlayerMana()), (int) Math.round(player.getAttributeValue(AttributeRegistry.MAX_MANA.get()))};
+    }
+
     /** From 0 to 1. */
     static float get(Player player) {
         double max = player.getAttributeValue(AttributeRegistry.MAX_MANA.get());

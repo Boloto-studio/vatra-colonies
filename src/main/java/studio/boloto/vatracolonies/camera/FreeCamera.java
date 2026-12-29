@@ -9,7 +9,10 @@ import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -30,8 +33,9 @@ import studio.boloto.vatracolonies.VatraColonies;
 /**
  * Third person with a camera that goes all the way round the character. The mouse turns only the camera; the character turns
  * where they walk. Before an attack, a block or a click they face what the crosshair points at, so Epic Fight's attacks go
- * where the player looks. Its rolls already use the camera's direction and the keys. While it locks on to a target, on a
- * mount and while gliding, the normal camera takes over from the same spot.
+ * where the player looks. Its rolls already use the camera's direction and the keys. A drawn bow or loaded
+ * crossbow keeps them facing the crosshair. On a horse the horse is steered the same way. While it locks on to a target, on other
+ * mounts and while gliding, the normal camera takes over from the same spot.
  */
 @Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID, value = Dist.CLIENT)
 public final class FreeCamera {
@@ -52,8 +56,21 @@ public final class FreeCamera {
         Minecraft game = Minecraft.getInstance();
         LocalPlayer player = game.player;
         return player != null && CameraConfig.on(CameraConfig.free) && game.options.getCameraType() == CameraType.THIRD_PERSON_BACK
-                && game.getCameraEntity() == player && !player.isSpectator() && !player.isPassenger() && !player.isFallFlying()
+                && game.getCameraEntity() == player && !player.isSpectator() && (!player.isPassenger() || riding(player)) && !player.isFallFlying()
                 && !player.isSleeping() && player.isAlive() && !(ModList.get().isLoaded("epicfight") && FightInput.lockedOn());
+    }
+
+    /** Horses, donkeys and camels turn with their rider; everything else that carries players steers in its own way. */
+    private static boolean riding(LocalPlayer player) {
+        return player.getVehicle() instanceof AbstractHorse horse && horse.getControllingPassenger() == player;
+    }
+
+    private static boolean aiming(LocalPlayer player) {
+        return player.isUsingItem() || loaded(player.getMainHandItem()) || loaded(player.getOffhandItem());
+    }
+
+    private static boolean loaded(ItemStack stack) {
+        return stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack);
     }
 
     /** Mouse movement, in the game's own units. True if the camera took it. */
@@ -118,6 +135,7 @@ public final class FreeCamera {
         if (most < 1.0E-4F) {
             if (walking) standYaw = player.getYRot();
             walking = false;
+            if (riding(player)) return; // the horse stands still while its rider looks around
             float along = Mth.wrapDegrees(yaw - standYaw), limit = CameraConfig.followYaw.get();
             // look along with the camera, but not at someone standing behind their back
             steer(player, standYaw + (Math.abs(along) > 110 ? 0 : Mth.clamp(along, -limit, limit)), .3F);
@@ -127,9 +145,10 @@ public final class FreeCamera {
         walking = true;
         float speed = Math.min(most, Mth.sqrt(forward * forward + left * left));
         float wanted = yaw - (float) Math.toDegrees(Math.atan2(left, forward));
-        steer(player, wanted, CameraConfig.turnSpeed.get() / 100F);
+        boolean horse = riding(player);
+        steer(player, wanted, CameraConfig.turnSpeed.get() / (horse ? 200F : 100F));
         tilt(player, player.isSwimming() || player.getAbilities().flying ? pitch : pitch * .65F, .65F);
-        if (player.isSprinting() || Minecraft.getInstance().options.keySprint.isDown()) {
+        if (horse || player.isSprinting() || Minecraft.getInstance().options.keySprint.isDown()) {
             input.forwardImpulse = speed; // run in a small curve: sideways or backwards would end the sprint
             input.leftImpulse = 0;
         } else {
@@ -184,7 +203,7 @@ public final class FreeCamera {
         if (event.phase != TickEvent.Phase.START) return;
         wasOn = wasOn && on();
         Minecraft game = Minecraft.getInstance();
-        if (wasOn && game.screen == null && (game.options.keyAttack.isDown() || game.options.keyUse.isDown() || game.player.isUsingItem())) face();
+        if (wasOn && game.screen == null && (game.options.keyAttack.isDown() || game.options.keyUse.isDown() || aiming(game.player))) face();
     }
 
     private static void face() {

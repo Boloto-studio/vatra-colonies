@@ -91,6 +91,16 @@ final class Vitals {
         return (float) Math.max(0, 1 - (now - hitAt) / length);
     }
 
+    /** What is left and the most of a thin bar, or null. */
+    int[] numbers(Bar bar) {
+        return switch (bar) {
+            case STAMINA -> EPIC ? EpicStamina.numbers(who) : null;
+            case MANA -> IRON ? IronMana.numbers(who) : null;
+            case FOOD -> new int[]{Math.round(realFood), 20};
+            default -> null;
+        };
+    }
+
     int shownHealth() {
         return Mth.ceil(realHealth);
     }

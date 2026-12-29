@@ -41,7 +41,9 @@ public final class CitizenMoves {
     private static final List<String> INPUTS = List.of("limb_swing", "limb_speed", "head_pitch", "head_yaw", "frame_time", "swing_progress", "is_hurt", "age", "id",
             "is_riding", "rot_x", "rot_y", "pos_y", "is_on_ground", "is_in_water", "is_climbing", "is_jumping", "is_using_item", "is_blocking", "is_right_handed",
             "is_swinging_right_arm", "is_swinging_left_arm", "is_holding_item_right", "is_holding_item_left", "fluid_depth_up", "is_in_lava");
-    private static final Map<LivingEntity, State> STATES = new WeakHashMap<>();
+    private static final Map<LivingEntity, State> STATES = new WeakHashMap<>(), IN_WINDOWS = new WeakHashMap<>();
+    /** Set while a window is drawn. A citizen's picture in it has a clock of its own, or it would pull the one in the world back and forth. */
+    public static boolean window;
 
     private static Formulas formulas;
     private static boolean tried;
@@ -104,9 +106,10 @@ public final class CitizenMoves {
             before[i] = all[i].storePose();
         }
         changed = true;
-        State s = STATES.computeIfAbsent(citizen, c -> new State());
-        float now = citizen.tickCount + partial;
-        if (s.v == null || now != s.last) work(m, citizen, s, partial, now); // shaders draw everyone twice per picture
+        float time = window ? Minecraft.getInstance().getFrameTime() : partial; // windows always pass 1: they turn the citizen to the mouse and leave its old direction as it was
+        State s = (window ? IN_WINDOWS : STATES).computeIfAbsent(citizen, c -> new State());
+        float now = citizen.tickCount + time;
+        if (s.v == null || now != s.last) work(m, citizen, s, partial, time, now); // shaders draw everyone twice per picture
         pose(s.v);
         skirt = null;
         for (String each : SKIRTS) if (skirt == null && m.body.hasChild(each)) skirt = m.body.getChild(each);
@@ -144,7 +147,7 @@ public final class CitizenMoves {
         changed = false;
     }
 
-    private static void work(HumanoidModel<?> m, AbstractEntityCitizen c, State s, float partial, float now) {
+    private static void work(HumanoidModel<?> m, AbstractEntityCitizen c, State s, float partial, float time, float now) {
         float passed = Mth.clamp((now - s.last) / 20, 0, .1F), yaw = Mth.rotLerp(partial, c.yBodyRotO, c.yBodyRot);
         if (s.v == null || now < s.last || now - s.last > 20) { // first seen, or not for a while: nothing to go on from
             s.v = new float[formulas.size()];
@@ -155,8 +158,8 @@ public final class CitizenMoves {
         s.yaw += Mth.wrapDegrees(yaw - s.yaw); // never jumps from 180 to -180
         float[] v = s.v;
         boolean right = c.getMainArm() == HumanoidArm.RIGHT, swings = m.attackTime > 0, main = c.swingingArm != InteractionHand.OFF_HAND;
-        float speed = Math.min(1, c.walkAnimation.speed(partial)), look = Mth.rotLerp(partial, c.yHeadRotO, c.yHeadRot);
-        float[] known = {c.walkAnimation.position(partial) * (c.isBaby() ? 3 : 1), c.isPassenger() ? 0 : speed, Mth.lerp(partial, c.xRotO, c.getXRot()), Mth.wrapDegrees(look - yaw), passed, m.attackTime,
+        float speed = Math.min(1, c.walkAnimation.speed(time)), look = Mth.rotLerp(partial, c.yHeadRotO, c.yHeadRot);
+        float[] known = {c.walkAnimation.position(time) * (c.isBaby() ? 3 : 1), c.isPassenger() ? 0 : speed, Mth.lerp(partial, c.xRotO, c.getXRot()), Mth.wrapDegrees(look - yaw), passed, m.attackTime,
                 yes(c.hurtTime > 0), now, c.getId(), yes(c.isPassenger()), Mth.lerp(partial, c.xRotO, c.getXRot()) * Mth.DEG_TO_RAD, s.yaw * Mth.DEG_TO_RAD, (float) Mth.lerp(partial, c.yo, c.getY()),
                 yes(c.onGround()), yes(c.isInWater()), yes(c.onClimbable()), yes(!c.onGround() && c.getDeltaMovement().y > .1), yes(c.isUsingItem()), yes(c.isBlocking()), yes(right),
                 yes(swings && main == right), yes(swings && main != right), yes(!(right ? c.getMainHandItem() : c.getOffhandItem()).isEmpty()),
