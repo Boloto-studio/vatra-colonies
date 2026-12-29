@@ -264,7 +264,9 @@ Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the
   is already finite. Create's drills still break a burning spawner at normal speed.
 - **Big trees take longer to fell** (`BreakTimes`): 0.48 hardness per log that would fall, never less than Dynamic Trees' own. With a stone axe a 210-log redwood takes 38 s
   (was 7.5), ordinary trees are unchanged. Only players are slowed: don't raise `maxTreeHardness` in Dynamic Trees' config, because foresters read that.
-  Trunks thicker than a block also count by width (`hardnessByWidth`): a giant fir went from 5.6 to 13.6 s with a stone axe.
+  Trunks thicker than a block also count by width (`thickTrunks`, 1.40.1): a giant fir takes a minute with an iron axe, less with Hutsul's skills. No tree is harder than `hardestTree`.
+  The soil under it takes as long: digging it up fells the tree too.
+  Worlds keep their old numbers in `serverconfig`, so changing a default only reaches them under a new name.
 - **Thick trunks are no staircase** (`TrunkMixin`, 1.38.0): horses used to step up the slope and were thrown into the air.
 - **No endless water** (`WorldRules`): sets `waterSourceConversion` to false at every start. A KubeJS script can't: its start event never ran for it.
 - **Village chests are watched** (`VillageChests`). Chests the world filled inside a village count what a player takes (up to 4 of one item = one thing): a warning after 5,

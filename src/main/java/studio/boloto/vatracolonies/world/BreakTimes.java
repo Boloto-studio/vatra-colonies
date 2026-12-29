@@ -2,6 +2,7 @@ package studio.boloto.vatracolonies.world;
 
 import com.ferreusveritas.dynamictrees.api.network.MapSignal;
 import com.ferreusveritas.dynamictrees.block.branch.BranchBlock;
+import com.ferreusveritas.dynamictrees.block.rooty.RootyBlock;
 import com.ferreusveritas.dynamictrees.systems.nodemapper.NetVolumeNode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -46,13 +47,26 @@ public final class BreakTimes {
             if (spawner == null) return;
             event.setNewSpeed(event.getNewSpeed() * (spawner.vatra$isOut() ? 4 : hardSpawner(event.getEntity(), state)));
         } else if (state.getBlock() instanceof BranchBlock branch) {
-            final float hardness = state.getDestroySpeed(event.getEntity().level(), pos);
-            final int radius = branch.getRadius(state);
-            // slim tops leave a giant fir with little wood in all, so the width at the cut counts as well
-            final double byWidth = radius > 8 ? radius * radius * WorldConfig.HARDNESS_BY_WIDTH.get() : 0;
-            final double wanted = Math.min(WorldConfig.TREE_HARDNESS_MAX.get(), Math.max(byWidth, logs(event.getEntity(), branch, state, pos) * WorldConfig.HARDNESS_PER_LOG.get()));
-            if (hardness > 0 && wanted > hardness) event.setNewSpeed((float) (event.getNewSpeed() * hardness / wanted));
+            slow(event, state, pos, wanted(event.getEntity(), branch, state, pos));
+        } else if (state.getBlock() instanceof RootyBlock soil) {
+            // digging up the soil fells the tree too, and a shovel would do it in no time
+            final Level level = event.getEntity().level();
+            final BlockPos trunk = pos.relative(soil.getTrunkDirection(level, pos));
+            final BlockState above = level.getBlockState(trunk);
+            if (above.getBlock() instanceof BranchBlock branch) slow(event, state, pos, wanted(event.getEntity(), branch, above, trunk));
         }
+    }
+
+    private static double wanted(final Player player, final BranchBlock branch, final BlockState state, final BlockPos pos) {
+        final int radius = branch.getRadius(state);
+        // slim tops leave a giant fir with little wood in all, so the width at the cut counts as well
+        final double byWidth = radius > 8 ? (radius * radius - 64) * WorldConfig.HARDNESS_BY_WIDTH.get() : 0;
+        return Math.min(WorldConfig.TREE_HARDNESS_MAX.get(), Math.max(byWidth, logs(player, branch, state, pos) * WorldConfig.HARDNESS_PER_LOG.get()));
+    }
+
+    private static void slow(final PlayerEvent.BreakSpeed event, final BlockState state, final BlockPos pos, final double wanted) {
+        final float hardness = state.getDestroySpeed(event.getEntity().level(), pos);
+        if (hardness > 0 && wanted > hardness) event.setNewSpeed((float) (event.getNewSpeed() * hardness / wanted));
     }
 
     private static float hardSpawner(final Player player, final BlockState state) {

@@ -25,9 +25,9 @@ public final class WorldConfig {
         builder.pop().push("trees");
         HARDNESS_PER_LOG = builder.comment("Extra time for players to fell a big dynamic tree: hardness per log that falls. 0 switches it off.",
                 "Seconds = hardness x 1.5 / axe speed (stone 4, iron 6, diamond 8). Citizens and machines are not affected.").defineInRange("hardnessPerLog", 0.48, 0, 10);
-        HARDNESS_BY_WIDTH = builder.comment("Extra time for trunks thicker than a block: hardness = this x half the trunk's width x half the trunk's width, in pixels (16 to a block).",
-                "0.25 gives 49 for a trunk of 1.75 blocks and 144 for one of 3 blocks. The larger of the two rules counts. 0 switches it off.").defineInRange("hardnessByWidth", 0.25, 0, 10);
-        TREE_HARDNESS_MAX = builder.comment("The hardest a tree can get.").defineInRange("maxHardness", 160.0, 1, 10000);
+        HARDNESS_BY_WIDTH = builder.comment("Extra time for trunks thicker than a block: hardness = this x (half the trunk's width squared - 64), in pixels (16 to a block).",
+                "1.82 gives 240 for a giant fir of 1.75 blocks, a minute with an iron axe. The larger of the two rules counts. 0 switches it off.").defineInRange("thickTrunks", 1.82, 0, 100);
+        TREE_HARDNESS_MAX = builder.comment("The hardest a tree can get. 360 is a minute and a half with an iron axe.").defineInRange("hardestTree", 360.0, 1, 10000);
         builder.pop().push("water");
         NO_ENDLESS_WATER = builder.comment("Two water sources don't make a third. Sets the game rule waterSourceConversion at every start.").define("noEndlessWater", true);
         builder.pop().push("villages");
