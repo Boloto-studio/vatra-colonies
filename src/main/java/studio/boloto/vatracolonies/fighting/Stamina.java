@@ -6,6 +6,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import studio.boloto.vatracolonies.VatraColonies;
@@ -13,8 +15,9 @@ import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 import yesman.epicfight.world.entity.ai.attribute.EpicFightAttributes;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.UUID;
 
 /**
  * Sprinting and jumping use Epic Fight's stamina. The server takes it; the player's own game sees the same number and stops the
@@ -25,7 +28,8 @@ public final class Stamina {
     private static final int STEP = 5; // each change is a message to every player nearby
 
     private static final int JUMP_REST = 20;
-    private static final Map<Player, Integer> REST_UNTIL = new WeakHashMap<>(); // server only, in the player's ticks
+    /** Server only, in the server's ticks: a player's own count starts over after a death, and nothing would come back for as long as that life had lasted. */
+    private static final Map<UUID, Integer> REST_UNTIL = new HashMap<>();
     private static boolean tired; // the local player
 
     private Stamina() {}
@@ -50,7 +54,7 @@ public final class Stamina {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         int ticks = FightConfig.sprintTicks();
         if (ticks == 0 || !player.isSprinting() || free(player)) return;
-        REST_UNTIL.put(player, player.tickCount + Math.max(1, FightConfig.restTicks()));
+        REST_UNTIL.put(player.getUUID(), player.server.getTickCount() + Math.max(1, FightConfig.restTicks()));
         if (player.tickCount % STEP == 0) take(player, normal(player) * STEP / ticks);
     }
 
@@ -59,7 +63,7 @@ public final class Stamina {
         if (!(event.getEntity() instanceof ServerPlayer player) || free(player) || FightConfig.jumpCost() <= 0) return;
         take(player, normal(player) * FightConfig.jumpCost());
         // Epic Fight gives this back within a few ticks, so without a pause hopping along would cost nothing
-        REST_UNTIL.merge(player, player.tickCount + JUMP_REST, Math::max);
+        REST_UNTIL.merge(player.getUUID(), player.server.getTickCount() + JUMP_REST, Math::max);
     }
 
     private static void take(ServerPlayer player, double amount) {
@@ -69,8 +73,27 @@ public final class Stamina {
 
     /** No stamina comes back during a sprint and shortly after, or right after a jump. */
     public static boolean recovers(Player player) {
-        Integer until = REST_UNTIL.get(player);
-        return until == null || player.tickCount > until || until - player.tickCount > 72000; // the count starts over after a death
+        if (!(player instanceof ServerPlayer known)) return true;
+        Integer until = REST_UNTIL.get(player.getUUID());
+        return until == null || known.server.getTickCount() > until;
+    }
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        REST_UNTIL.remove(event.getEntity().getUUID());
+    }
+
+    /** Epic Fight starts a new life with none. */
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        PlayerPatch<?> patch = patch(event.getEntity());
+        if (patch != null) patch.setStamina(patch.getMaxStamina());
+    }
+
+    /** The next world counts from 0 again. */
+    @SubscribeEvent
+    public static void onStop(ServerStoppedEvent event) {
+        REST_UNTIL.clear();
     }
 
     /** For the player's own game: too tired to sprint, until some stamina is back. */

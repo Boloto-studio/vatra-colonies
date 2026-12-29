@@ -60,7 +60,7 @@ final class WorldsMenu extends MenuScreen {
     private List<World> worlds;
     private final Map<String, ResourceLocation> pictures = new HashMap<>();
     private final List<FaviconTexture> made = new ArrayList<>();
-    private boolean looked, gone;
+    private boolean looked, looking, gone;
     private int picked, first;
     private long clicked;
 
@@ -87,7 +87,7 @@ final class WorldsMenu extends MenuScreen {
                             return;
                         }
                         worlds = found;
-                        rebuildWidgets();
+                        if (!looking) rebuildWidgets(); // otherwise the screen is being built right now anyway
                     }, minecraft);
         } catch (Exception e) {
             ScreenSwap.giveUp(ScreenSwap.Kind.WORLDS, before, e);
@@ -156,7 +156,11 @@ final class WorldsMenu extends MenuScreen {
 
     @Override
     protected void build() {
-        if (!looked) look();
+        if (!looked) {
+            looking = true;
+            look();
+            looking = false;
+        }
         World world = world();
         if (worlds != null) for (int k = first; k < Math.min(worlds.size(), first + ROWS); k++) {
             int at = k;

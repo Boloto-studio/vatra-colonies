@@ -197,6 +197,7 @@ with its songs in `music/`. `SongLoaderMixin` takes any song missing from that f
   drinks change nothing. Axes that chop never turn it on; war axes are weapons because Epic Fight's `battle_autoswitch_items` names them.
 - `fighting/Axes`: outside battle mode an axe that chops can't hurt creatures.
 - `fighting/Stamina`: sprinting and jumping use Epic Fight's stamina. Numbers: `config/vatracolonies-common.toml`, on the server.
+  Recovery starts 1 second after a sprint and a new life starts full. The wait is counted in server ticks (1.37.1): a player's own clock restarts after a death.
 - `client/SkillPointToast`: a new skill point is a toast instead of a chat line, and the skill screen's tooltip shows the cost.
 
 ## Player HUD (1.26.0)

@@ -52,7 +52,7 @@ final class MainMenu extends TitleScreen {
     private Fit fit = new Fit(1, 0, 0, Fit.W, Fit.H);
     @Nullable
     private LastPlayed last;
-    private boolean looked, failed;
+    private boolean looked, building, failed;
     @Nullable
     private FaviconTexture picture;
 
@@ -65,11 +65,13 @@ final class MainMenu extends TitleScreen {
             minecraft.setConnectedToRealms(false);
             minecraft.getTextureManager().getTexture(Art.LOGO).setFilter(true, false); // it is shown smaller than it is
             if (!looked) {
-                looked = true;
+                looked = building = true;
                 LastPlayed.find().thenAcceptAsync(found -> {
                     last = found;
-                    if (found != null && minecraft.screen == this) rebuildWidgets();
+                    // an answer that was there at once comes back during init, which builds the boards itself right after
+                    if (found != null && minecraft.screen == this && !building) rebuildWidgets();
                 }, minecraft);
+                building = false;
             }
             build();
         } catch (Exception | LinkageError | AssertionError e) {
