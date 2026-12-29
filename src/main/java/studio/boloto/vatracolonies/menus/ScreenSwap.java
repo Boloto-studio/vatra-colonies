@@ -180,6 +180,28 @@ public final class ScreenSwap {
                 return before;
             }
         },
+        /** If it breaks, the city mod's own window opens in its place. */
+        BUILD {
+            @Override
+            boolean replaces(Screen screen) {
+                return OtherMods.has("structurize") && BuildMenu.replaces(screen);
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.build;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new BuildMenu((com.ldtteam.structurize.client.gui.WindowExtendedBuildTool) ((com.ldtteam.blockui.BOScreen) usual).getWindow());
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
+            }
+        },
         /** The crafting guide replaces no screen; without it the pages beside the crafting grid are Minecraft's own again. */
         GUIDE {
             @Override

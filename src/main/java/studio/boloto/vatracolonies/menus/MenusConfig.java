@@ -4,7 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 /** The [menus] part of config/vatracolonies-client.toml: every replaced screen can be given back to the game (and to FancyMenu). */
 public final class MenusConfig {
-    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal, tabs, factions, skills;
+    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal, tabs, factions, skills, build;
 
     private MenusConfig() {}
 
@@ -39,6 +39,7 @@ public final class MenusConfig {
         tabs = builder.comment("Leather tabs above the inventory, in place of Custom NPCs' grey ones.").define("newTabs", true);
         factions = builder.comment("Vatra's own book of factions and alliances. Off: the windows of Custom NPCs and Recruits.").define("newFactions", true);
         skills = builder.comment("Vatra's own skill trees screen. Off: the one of Pufferfish's Skills.").define("newSkills", true);
+        build = builder.comment("Vatra's own building window, with styles, variants and woods. Off: Structurize's.").define("newBuildingWindow", true);
         builder.pop();
     }
 }

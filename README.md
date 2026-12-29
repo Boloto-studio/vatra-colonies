@@ -186,6 +186,17 @@ its name and its constructor without parameters. A picture is dropped in, chosen
 - `[livingMenu] skinUploadTest = true` sends nothing and pretends that it worked. It also works without a Minecraft account.
 - After a change, `PlayerInfoMixin` shows the new skin on the player in worlds until the game restarts.
 
+## Building window and woods (1.42.0)
+
+- **Window** (`menus/BuildMenu`): replaces Structurize's build tool. Category, building, then style, variant and starting wood. Structurize's own window
+  stays alive behind it: it knows the position, the ground height and what may be built. `newBuildingWindow = false` in the config brings the old one back,
+  and it also opens by itself if ours breaks. City view comes from RTS Camera 0.4.0 or newer; without that mod there is no button.
+- **Woods** (`plans/`): the wood is part of the pack's name, `Medieval Oak (Fir)`. MineColonies saves that name with each building, so upgrades, repairs and the
+  builder's requests keep the wood by themselves. `StructurePacksMixin` answers such names by loading the plan and repainting it. Only the wood a building
+  starts with is swapped; woods that come in at later levels stay. A piece a wood doesn't have uses the closest wood (`Woods.CLOSEST`).
+- **What can be built** (`resources/vatra_plans/catalogue.json`): made by scripts in the workspace, not by hand. `starting_woods.json` holds each plan's own wood.
+- **Our redecorated plans** sit in `resources/vatra_plans/<style>/<path>` and are used in place of the style's own file.
+
 ## Bug reports (1.21.0)
 Package `report`. `ReportScreen` is the "Report a bug" form, `CrashScreen` appears on the main menu after a crash. `LogCleaner` removes names, addresses, chat and
 sign-in tokens from logs before anything is sent. The picture is sent as it is. Address: `[bugReports] address` in `vatracolonies-client.toml`; empty means reports are
