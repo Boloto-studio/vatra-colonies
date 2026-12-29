@@ -22,6 +22,7 @@ import studio.boloto.vatracolonies.jewellery.Jewellery;
 import studio.boloto.vatracolonies.money.MoneyChanger;
 import studio.boloto.vatracolonies.skills.HarvestModifier;
 import studio.boloto.vatracolonies.skills.SkillAttributes;
+import studio.boloto.vatracolonies.tavern.Shynkar;
 import studio.boloto.vatracolonies.warehouse.WarehouseManager;
 import studio.boloto.vatracolonies.world.BannerSymbols;
 import studio.boloto.vatracolonies.world.WorldConfig;
@@ -49,6 +50,7 @@ public class VatraColonies {
             WoodCarts.register(FMLJavaModLoadingContext.get().getModEventBus());
             if (FMLEnvironment.dist.isClient()) WoodCartLooks.register(FMLJavaModLoadingContext.get().getModEventBus());
         }
+        if (ModList.get().isLoaded("drinkbeer")) Shynkar.register(FMLJavaModLoadingContext.get().getModEventBus());
         if (ModList.get().isLoaded("epicfight")) {
             Raiders.register(FMLJavaModLoadingContext.get().getModEventBus());
             if (FMLEnvironment.dist.isClient()) FighterBodies.register(FMLJavaModLoadingContext.get().getModEventBus());

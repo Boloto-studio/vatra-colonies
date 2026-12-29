@@ -6,6 +6,9 @@ Small MineColonies additions for the Vatra modpack (Minecraft 1.20.1, Forge 47).
   Unlocks when the farm that owns the field reaches level 2.
 - **Warehouse manager:** a citizen who packs loose items in a warehouse into crates and blocks, and unpacks them when someone
   needs loose ones. Unlocks at warehouse level 3. Players choose how many stacks of each item stay loose and which items to pack.
+- **Shynkar:** a citizen who runs the tavern and brews beer in the DrinkBeer kegs standing in it. Works from tavern level 1. Asks for
+  ingredients and empty mugs, fetches water without a bucket, and keeps the beer in the tavern. Players choose which beers to brew and
+  how many mugs of each to keep. Beers that need rarer things start switched off.
 
 ## Build
 Run `./get-libs.sh` once, then `./gradlew build` with Java 17. The mod ends up in `build/libs/`.
