@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:cooked_beef", "minecraft:cooked_porkchop",
+    { "id": "alexsdelight:cooked_bison", "required": false },
+    { "id": "alexsmobs:cooked_kangaroo_meat", "required": false },
+    { "id": "butchercraft:cooked_lung", "required": false },
+    { "id": "create:honeyed_apple", "required": false },
+    { "id": "drinkbeer:beer_mug_pumpkin_kvass", "required": false },
+    { "id": "iceandfire:fire_dragon_flesh", "required": false },
+    { "id": "iceandfire:ice_dragon_flesh", "required": false },
+    { "id": "iceandfire:lightning_dragon_flesh", "required": false }
+  ]
+}
