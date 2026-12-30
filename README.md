@@ -276,9 +276,9 @@ screen with its FancyMenu layout. If one of ours fails, that is logged once and 
 
 ## World rules (package `world`)
 Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the pack's `defaultconfigs/` to change it for new worlds). Players get the server's values.
-- **Spawners run out** (`BaseSpawnerMixin`). Each picks 24-40 creatures on its first wave, saves what's left in itself (`VatraSpawnsLeft`), ignores light and then goes out with
-  a puff of smoke. Until then it is as hard as obsidian and survives explosions; afterwards it breaks in a moment. `{VatraEndless:1b}` in a spawner's data leaves it as in
-  vanilla, and a spawn egg fills it up again. Ice and Fire's dread spawner counts too, but keeps its flame and hardness. Valhelsia's special spawner has its own code and
+- **Spawners run out** (`BaseSpawnerMixin`). Each picks 5-7 waves on its first one, saves what's left in itself (`VatraWavesLeft`), ignores light and then breaks by itself in
+  a puff of smoke. Until then it is half as hard as obsidian and survives explosions. `{VatraEndless:1b}` in a spawner's data leaves it as in vanilla, and a spawn egg fills
+  it up again. Ice and Fire's dread spawner counts too, but keeps its flame and hardness. Valhelsia's special spawner has its own code and
   is already finite. Create's drills still break a burning spawner at normal speed.
 - **Big trees take longer to fell** (`BreakTimes`): 0.48 hardness per log that would fall, never less than Dynamic Trees' own. With a stone axe a 210-log redwood takes 38 s
   (was 7.5), ordinary trees are unchanged. Only players are slowed: don't raise `maxTreeHardness` in Dynamic Trees' config, because foresters read that.
@@ -334,3 +334,6 @@ Cooks now help themselves, and so does anyone who stood there for a minute.
 
 ## Citizens in windows (1.38.0)
 `CitizenWindows` tells `CitizenMoves` that a window is being drawn. The picture there has its own clock, and takes the direction the window sets as it is; both used to make it jitter.
+
+## Dead bodies (1.46.3)
+Corpse's "Transfer items" puts accessories back on first (`body/Accessories`, Curios): each takes a free slot that accepts it, the rest goes on as before.

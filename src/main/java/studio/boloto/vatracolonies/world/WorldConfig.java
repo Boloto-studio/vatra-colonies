@@ -7,7 +7,7 @@ public final class WorldConfig {
     public static final ForgeConfigSpec SPEC;
 
     static final ForgeConfigSpec.BooleanValue FINITE_SPAWNERS, SPAWNERS_IGNORE_LIGHT, NO_ENDLESS_WATER;
-    static final ForgeConfigSpec.IntValue SPAWNS_MIN, SPAWNS_MAX;
+    static final ForgeConfigSpec.IntValue WAVES_MIN, WAVES_MAX;
     static final ForgeConfigSpec.DoubleValue SPAWNER_HARDNESS;
     static final ForgeConfigSpec.DoubleValue HARDNESS_PER_LOG, HARDNESS_BY_WIDTH, TREE_HARDNESS_MAX;
     static final ForgeConfigSpec.BooleanValue GUARD_CHESTS;
@@ -16,12 +16,12 @@ public final class WorldConfig {
     static {
         final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         builder.push("spawners");
-        FINITE_SPAWNERS = builder.comment("Every monster spawner makes a limited number of creatures and then goes out.",
+        FINITE_SPAWNERS = builder.comment("Every monster spawner sends a limited number of waves and then breaks by itself.",
                 "One with the tag {VatraEndless:1b} is left as in vanilla.").define("finite", true);
-        SPAWNS_MIN = builder.comment("Creatures per spawner. Each spawner picks a number between these two and keeps it.").defineInRange("creaturesMin", 24, 1, 10000);
-        SPAWNS_MAX = builder.defineInRange("creaturesMax", 40, 1, 10000);
+        WAVES_MIN = builder.comment("Waves per spawner, up to 4 creatures each. Each spawner picks a number between these two and keeps it.").defineInRange("wavesMin", 5, 1, 10000);
+        WAVES_MAX = builder.defineInRange("wavesMax", 7, 1, 10000);
         SPAWNERS_IGNORE_LIGHT = builder.comment("Torches don't stop a spawner.").define("ignoreLight", true);
-        SPAWNER_HARDNESS = builder.comment("How hard a burning spawner is to break. Vanilla is 5, obsidian is 50.").defineInRange("hardness", 50.0, 5, 1000);
+        SPAWNER_HARDNESS = builder.comment("How hard a spawner is to break. Vanilla is 5, obsidian is 50.").defineInRange("spawnerHardness", 25.0, 5, 1000);
         builder.pop().push("trees");
         HARDNESS_PER_LOG = builder.comment("Extra time for players to fell a big dynamic tree: hardness per log that falls. 0 switches it off.",
                 "Seconds = hardness x 1.5 / axe speed (stone 4, iron 6, diamond 8). Citizens and machines are not affected.").defineInRange("hardnessPerLog", 0.48, 0, 10);

@@ -64,3 +64,4 @@ from_pack customnpcs-1.20.1.jar d1e7ac5d82bd50f89cef0b2ca512bad412ccafbe6d874306
 from_pack recruits-1.14.2.3.jar 7b1f5c63932d020cf4414f99a30aa48568be1dfb8d8042a9374cb5503ae5ff12 'recruits-'
 from_pack drinkbeer-1.0.5.jar 9daf9a45b30dca5a8bb09f975d73638304dd61b81b49c8f31dd3d7c138826c5d 'drinkbeer-refill-'
 from_pack reactivemusic-0.3.0.jar 6c6d8d8cc721c136fb48a195064d8214a0dcb8319778b0c71dae2da0bc36f12d 'reactivemusic-'
+from_pack corpse-1.0.20.jar 552237475b031dea2294ab1b5a8300b718eb1e4b0cb2e5b1731618a768cdd7df 'corpse-forge-'

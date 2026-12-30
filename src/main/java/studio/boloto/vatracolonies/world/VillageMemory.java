@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /** How much each player took from each village of one dimension. Saved in data/vatracolonies_villages.dat. */
 final class VillageMemory extends SavedData {
-    private record Taken(double things, long when) {}
+    private record Taken(double things, long when, int warnings) {}
 
     private final Map<UUID, Map<Long, Taken>> players = new HashMap<>();
 
@@ -24,9 +24,17 @@ final class VillageMemory extends SavedData {
         villages.values().removeIf(taken -> taken.things - (now - taken.when) / forgetTicks <= 0);
         final Taken before = villages.get(village);
         final double sum = things + (before == null ? 0 : before.things - (now - before.when) / forgetTicks);
-        villages.put(village, new Taken(sum, now));
+        villages.put(village, new Taken(sum, now, before == null ? 0 : before.warnings));
         setDirty();
         return sum;
+    }
+
+    /** Counts a warning and returns how many this player has had from the village now. Forgotten together with the thefts. */
+    int warn(final UUID player, final long village) {
+        final Taken taken = players.get(player).get(village);
+        players.get(player).put(village, new Taken(taken.things, taken.when, taken.warnings + 1));
+        setDirty();
+        return taken.warnings + 1;
     }
 
     private static VillageMemory load(final CompoundTag tag) {
@@ -36,7 +44,7 @@ final class VillageMemory extends SavedData {
             final Map<Long, Taken> map = new HashMap<>();
             for (final String village : villages.getAllKeys()) {
                 final CompoundTag taken = villages.getCompound(village);
-                map.put(Long.parseLong(village), new Taken(taken.getDouble("things"), taken.getLong("when")));
+                map.put(Long.parseLong(village), new Taken(taken.getDouble("things"), taken.getLong("when"), taken.getInt("warnings")));
             }
             memory.players.put(UUID.fromString(player), map);
         }
@@ -51,6 +59,7 @@ final class VillageMemory extends SavedData {
                 final CompoundTag one = new CompoundTag();
                 one.putDouble("things", taken.things);
                 one.putLong("when", taken.when);
+                one.putInt("warnings", taken.warnings);
                 villages.put(Long.toString(village), one);
             });
             tag.put(player.toString(), villages);

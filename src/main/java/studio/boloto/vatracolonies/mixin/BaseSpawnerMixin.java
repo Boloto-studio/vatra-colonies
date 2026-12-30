@@ -18,7 +18,6 @@ import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.SpawnData;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -29,12 +28,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import studio.boloto.vatracolonies.world.FiniteSpawner;
 
-/** Spawners make a limited number of creatures, whatever the light, and then go out. The number left is saved in the spawner. */
+/** Spawners send a limited number of waves, whatever the light, and then break. The number left is saved in the spawner. */
 @Mixin(value = BaseSpawner.class, remap = false)
 public class BaseSpawnerMixin implements FiniteSpawner {
-    /** -1: hasn't made anything yet, so its number isn't picked. */
+    /** Waves. -1: hasn't made anything yet, so its number isn't picked. */
     @Unique private int vatra$left = -1;
-    @Unique private boolean vatra$endless;
+    @Unique private boolean vatra$endless, vatra$wave;
 
     @Override
     public boolean vatra$isOut() {
@@ -44,24 +43,35 @@ public class BaseSpawnerMixin implements FiniteSpawner {
     // serverTick
     @Inject(method = "m_151311_", at = @At("HEAD"), cancellable = true, remap = false)
     private void vatra$out(ServerLevel level, BlockPos pos, CallbackInfo info) {
-        if (vatra$isOut()) info.cancel();
+        vatra$wave = false;
+        if (!vatra$isOut()) return;
+        vatra$break(level, pos); // one that went out before spawners broke by themselves
+        info.cancel();
+    }
+
+    @Inject(method = "m_151311_", at = @At("RETURN"), remap = false)
+    private void vatra$endOfWave(ServerLevel level, BlockPos pos, CallbackInfo info) {
+        if (!vatra$wave) return;
+        vatra$wave = false;
+        if (vatra$left < 0) vatra$left = FiniteSpawner.pick(level.random);
+        vatra$left--;
+        level.blockEntityChanged(pos); // or the count is lost when the area unloads
+        if (vatra$left == 0) vatra$break(level, pos);
+    }
+
+    @Unique
+    private void vatra$break(ServerLevel level, BlockPos pos) {
+        if (FiniteSpawner.at(level, pos) != this) return; // in a minecart
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 30, 0.3, 0.3, 0.3, 0.02);
+        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1, 0.7f);
+        level.destroyBlock(pos, false);
     }
 
     // ServerLevel.tryAddFreshEntityWithPassengers
     @Redirect(method = "m_151311_", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;m_8860_(Lnet/minecraft/world/entity/Entity;)Z"), remap = false)
     private boolean vatra$count(ServerLevel level, Entity entity, ServerLevel sameLevel, BlockPos pos) {
-        if (vatra$isOut()) return false; // ran out in the middle of a wave
         if (!level.tryAddFreshEntityWithPassengers(entity)) return false;
-        if (vatra$endless || !FiniteSpawner.enabled()) return true;
-        if (vatra$left < 0) vatra$left = FiniteSpawner.pick(level.random);
-        vatra$left--;
-        level.blockEntityChanged(pos); // or the count is lost when the area unloads
-        if (vatra$left == 0) {
-            final BlockState state = level.getBlockState(pos);
-            level.sendBlockUpdated(pos, state, state, 3); // tells players' games
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 30, 0.3, 0.3, 0.3, 0.02);
-            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1, 0.7f);
-        }
+        if (!vatra$endless && FiniteSpawner.enabled()) vatra$wave = true;
         return true;
     }
 
@@ -116,7 +126,7 @@ public class BaseSpawnerMixin implements FiniteSpawner {
     // load
     @Inject(method = "m_151328_", at = @At("TAIL"), remap = false)
     private void vatra$load(Level level, BlockPos pos, CompoundTag tag, CallbackInfo info) {
-        vatra$left = tag.contains(LEFT) ? tag.getInt(LEFT) : -1;
+        vatra$left = tag.contains(LEFT) ? tag.getInt(LEFT) : tag.contains(OLD_LEFT) ? Math.min(7, (tag.getInt(OLD_LEFT) + 3) / 4) : -1;
         vatra$endless = tag.getBoolean(ENDLESS);
     }
 

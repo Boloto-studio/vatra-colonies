@@ -181,7 +181,9 @@ public final class FreeCamera {
         if (entity != null) point = entity.getLocation();
         Vec3 way = point.subtract(eye);
         if (way.lengthSqr() < 1) return new float[]{yaw, pitch};
-        return new float[]{(float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()))};
+        // straight up or down there's hardly a direction to turn to, and the smallest movement would swing it round: keep the camera's
+        float turn = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-way.x, way.z)) - yaw), sure = Mth.clamp(((float) way.horizontalDistance() - .3F) / .7F, 0, 1);
+        return new float[]{yaw + turn * sure, (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()))};
     }
 
     private static void faceNow(LocalPlayer player) {

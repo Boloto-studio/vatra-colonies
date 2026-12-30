@@ -61,6 +61,8 @@ import static studio.boloto.vatracolonies.skills.Skills.plastun;
 public final class PlastunEvents {
     private static final int MINUTE = 1200;
     private static final int XP_HUNT = 300;
+    /** Shots come slower than blows, can miss and use up arrows. */
+    private static final double XP_SHOT = 1.5;
     private static final String SHOT = "vatra.shot", DOWN = "vatra.down";
     private static final TagKey<EntityType<?>> FOREST_FOLK = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("vatra", "forest_folk"));
     private static final TagKey<net.minecraft.world.level.biome.Biome> CONIFEROUS = TagKey.create(Registries.BIOME, new ResourceLocation("forge", "is_coniferous"));
@@ -222,7 +224,7 @@ public final class PlastunEvents {
         if (shot != null && event.getSource().getEntity() instanceof ServerPlayer player && KozakEvents.isEnemy(target, player)) {
             double far = target.position().distanceTo(new Vec3(shot.getDouble("x"), shot.getDouble("y"), shot.getDouble("z")));
             KozakEvents.experience(player, Skills.PLASTUN, KozakEvents.worth(target, Math.min(event.getAmount(), target.getHealth()))
-                    * (far > 30 ? 1.25 : 1) * hidden(target, player));
+                    * XP_SHOT * (far > 30 ? 1.25 : 1) * hidden(target, player));
         }
         if (target instanceof ServerPlayer player && Skills.has(player, plastun("smoke"))) {
             float after = player.getHealth() - event.getAmount();
