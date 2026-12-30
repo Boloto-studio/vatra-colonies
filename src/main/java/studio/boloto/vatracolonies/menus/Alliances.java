@@ -3,7 +3,7 @@ package studio.boloto.vatracolonies.menus;
 import com.mojang.blaze3d.platform.Lighting;
 import com.talhanation.recruits.Main;
 import com.talhanation.recruits.client.ClientManager;
-import com.talhanation.recruits.client.gui.faction.TeamEditScreen;
+import com.talhanation.recruits.client.gui.faction.FactionEditScreen;
 import com.talhanation.recruits.network.MessageAddPlayerToTeam;
 import com.talhanation.recruits.network.MessageChangeDiplomacyStatus;
 import com.talhanation.recruits.network.MessageCreateTeam;
@@ -133,7 +133,7 @@ final class Alliances {
 
     /** Where a colour is in Recruits' list for soldiers, or -1. */
     static int clothes(int color) {
-        return TeamEditScreen.unitColors.indexOf(new Color(color));
+        return FactionEditScreen.unitColors.indexOf(new Color(color));
     }
 
     /** What a new alliance costs, and each later change of it. */

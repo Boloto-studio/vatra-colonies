@@ -141,7 +141,7 @@ public final class OtherMods {
     }
 
     static boolean factions(Player player) {
-        return attempt("the factions", () -> open((Screen) Class.forName("com.talhanation.recruits.client.gui.faction.TeamMainScreen")
+        return attempt("the factions", () -> open((Screen) Class.forName("com.talhanation.recruits.client.gui.faction.FactionMainScreen")
                 .getConstructor(Player.class).newInstance(player)));
     }
 

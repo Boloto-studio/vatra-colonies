@@ -79,7 +79,7 @@ dependencies {
     compileOnly fg.deobf("blank:ftblibrary:2001.2.13")
     compileOnly fg.deobf("blank:architectury:9.2.14")
     compileOnly fg.deobf("blank:customnpcs:1.20.1")
-    compileOnly fg.deobf("blank:recruits:1.14.2.3")
+    compileOnly fg.deobf("blank:recruits:1.15.2")
     compileOnly fg.deobf("blank:astikorcartsredux:1.2.5")
     compileOnly fg.deobf("blank:drinkbeer:1.0.5")
     compileOnly fg.deobf("blank:xaerominimap:26.6.0")

@@ -65,7 +65,7 @@ public final class AllianceBook extends MenuScreen {
 
     static boolean replaces(Screen screen) {
         String name = screen.getClass().getName();
-        return name.equals("noppes.npcs.client.gui.player.GuiFaction") || name.equals("com.talhanation.recruits.client.gui.faction.TeamMainScreen");
+        return name.equals("noppes.npcs.client.gui.player.GuiFaction") || name.equals("com.talhanation.recruits.client.gui.faction.FactionMainScreen");
     }
 
     static AllianceBook inPlaceOf(Screen usual, @Nullable Screen before) {

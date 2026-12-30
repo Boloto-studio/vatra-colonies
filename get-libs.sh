@@ -61,7 +61,7 @@ from_pack ftbquests-2001.4.22.jar 9ea9d159a78a2724cfe0457b024680fdb52a2126eff9cf
 from_pack ftblibrary-2001.2.13.jar 41810281b65336265cae2c88412022d02f2f0a3f28c66a06173d86f98acf14a7 'ftb-library-forge-'
 from_pack architectury-9.2.14.jar 218b471d0b8a1f6cda14cfc1beb9eeb0df54304500acc6c5613d9b88ec65d9af 'architectury-'
 from_pack customnpcs-1.20.1.jar d1e7ac5d82bd50f89cef0b2ca512bad412ccafbe6d87430669971a71e35659ba 'CustomNPCs-'
-from_pack recruits-1.14.2.3.jar 7b1f5c63932d020cf4414f99a30aa48568be1dfb8d8042a9374cb5503ae5ff12 'recruits-'
+from_pack recruits-1.15.2.jar 4b53c1b752e886ba10985aad2df30d668971810230eb77867e07428a21d1af7f 'recruits-'
 from_pack drinkbeer-1.0.5.jar 9daf9a45b30dca5a8bb09f975d73638304dd61b81b49c8f31dd3d7c138826c5d 'drinkbeer-refill-'
 from_pack xaerominimap-26.6.0.jar 9b39cd06094d7631c8614d172d0ba8399c71c981530af417f12a7909fcb855bd 'xaerominimap-forge-'
 from_pack xaeroworldmap-1.47.0.jar 88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b 'xaeroworldmap-forge-'
