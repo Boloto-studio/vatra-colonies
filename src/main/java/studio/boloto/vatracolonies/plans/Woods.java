@@ -95,6 +95,8 @@ public final class Woods {
         }
         ListTag extras = plan.getList("tile_entities", Tag.TAG_COMPOUND);
         for (int i = 0; i < extras.size(); i++) {
+            CompoundTag wheel = extras.getCompound(i).getCompound("Material");          // the wood of a water wheel
+            if (wheel.contains("Name")) wheel.putString("Name", swap(wheel.getString("Name"), from, to));
             CompoundTag looks = extras.getCompound(i).getCompound("textureData");
             for (String part : List.copyOf(looks.getAllKeys())) {
                 if (looks.get(part) instanceof StringTag) looks.putString(part, swap(looks.getString(part), from, to));

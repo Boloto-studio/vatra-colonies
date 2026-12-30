@@ -38,6 +38,7 @@ public class VatraColonies {
         LinuxMemory.start();
         Network.register();
         studio.boloto.vatracolonies.plans.Hearths.register(FMLJavaModLoadingContext.get().getModEventBus());
+        if (ModList.get().isLoaded("create")) studio.boloto.vatracolonies.plans.Machines.register(FMLJavaModLoadingContext.get().getModEventBus());
         WarehouseManager.register(FMLJavaModLoadingContext.get().getModEventBus());
         SkillAttributes.register(FMLJavaModLoadingContext.get().getModEventBus());
         SkillBooks.register(FMLJavaModLoadingContext.get().getModEventBus());
