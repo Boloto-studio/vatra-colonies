@@ -159,6 +159,28 @@ public final class ScreenSwap {
                 return before;
             }
         },
+        /** Only ever opened by ourselves. */
+        PARTY {
+            @Override
+            boolean replaces(Screen screen) {
+                return false;
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.factions;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return usual;
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
+            }
+        },
         SKILLS {
             @Override
             boolean replaces(Screen screen) {

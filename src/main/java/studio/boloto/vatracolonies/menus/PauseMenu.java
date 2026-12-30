@@ -94,9 +94,13 @@ final class PauseMenu extends MenuScreen {
             return true;
         });
         tile(3, "faction", "faction", "recruits", null, () -> OtherMods.factions(player));
-        TileButton party = tile(4, "party", "party", null, null, () -> true);
-        party.active = false;
-        party.tip(text("later", text("party")));
+        TileButton party = tile(4, "party", "party", null, null, () -> {
+            minecraft.setScreen(new PartyBook(this));
+            return true;
+        });
+        // alone in a world there is nobody to invite
+        party.active = !alone;
+        party.tip(alone ? text("party.alone") : text("party"));
         tile(5, "ring", "jewels", "curios", "key.curios.open.desc", () -> OtherMods.press("key.curios.open.desc"));
         tile(6, "beast", "bestiary", "alexsmobs", null, OtherMods::bestiary);
         tile(7, "horse", "mounts", "kindred", "key.kindred.open_roster", () -> OtherMods.press("key.kindred.open_roster"));

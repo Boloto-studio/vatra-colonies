@@ -9,13 +9,16 @@ import java.util.function.IntUnaryOperator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import studio.boloto.vatracolonies.party.ClientParty;
+import studio.boloto.vatracolonies.party.PartyNews;
 
-/** Under the player: the same piece in small, for a mount and later for party members. */
+/** Under the player: the same piece in small, for a mount and the party's members. */
 final class SmallPanels {
     private static final int X = 20, Y = 84, STEP = 22, HEIGHT = 20, WIDTH = 92;
 
@@ -33,7 +36,13 @@ final class SmallPanels {
             all.add(new Member("mount" + mount.getId(), mount.getDisplayName().getString(), null, mount instanceof AbstractHorse ? HudIcons.HORSE : HudIcons.PAW,
                     Mth.clamp(mount.getHealth() / mount.getMaxHealth(), 0, 1), -1));
         }
-        return all; // party members go here once there are parties
+        for (PartyNews.Member member : ClientParty.state().members()) {
+            PartyNews.Health health = ClientParty.health(member.id());
+            PlayerInfo info = Minecraft.getInstance().getConnection() == null ? null : Minecraft.getInstance().getConnection().getPlayerInfo(member.id());
+            if (member.id().equals(player.getUUID()) || !member.online() || health == null || info == null) continue;
+            all.add(new Member("party" + member.id(), member.name(), info.getSkinLocation(), HudIcons.PAW, health.health(), health.mana()));
+        }
+        return all;
     }
 
     static void draw(GuiGraphics g, List<Member> members, double now) {

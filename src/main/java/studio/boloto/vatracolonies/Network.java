@@ -25,14 +25,19 @@ import studio.boloto.vatracolonies.story.Storylines;
 import java.util.List;
 import java.util.Optional;
 import studio.boloto.vatracolonies.guide.GridFill;
+import studio.boloto.vatracolonies.party.ClientParty;
+import studio.boloto.vatracolonies.party.Parties;
+import studio.boloto.vatracolonies.party.PartyNews;
 import studio.boloto.vatracolonies.guide.Locks;
 import studio.boloto.vatracolonies.skills.MaisterEvents;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /** Messages between client and server, from the field menu, skill books and the pause menu. The server checks everything again. */
 public final class Network {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VatraColonies.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -134,6 +139,23 @@ public final class Network {
                     ctx.get().enqueueWork(() -> Locks.received(m.skills()));
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        toClient(10, PartyNews.State.class, PartyNews::write, PartyNews::state, m -> ClientParty.received(m));
+        toClient(11, PartyNews.Healths.class, PartyNews::write, PartyNews::healths, m -> ClientParty.received(m));
+        toClient(12, PartyNews.Call.class, PartyNews::write, PartyNews::call, m -> ClientParty.received(m));
+        toClient(13, PartyNews.Spoiler.class, PartyNews::write, PartyNews::spoiler, m -> ClientParty.received(m));
+        CHANNEL.registerMessage(14, PartyNews.Act.class, PartyNews::write, PartyNews::act, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> {
+                if (ctx.get().getSender() != null) Parties.act(ctx.get().getSender(), m);
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    private static <T> void toClient(int id, Class<T> kind, BiConsumer<T, FriendlyByteBuf> write, Function<FriendlyByteBuf, T> read, Consumer<T> received) {
+        CHANNEL.registerMessage(id, kind, write, read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> received.accept(m));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

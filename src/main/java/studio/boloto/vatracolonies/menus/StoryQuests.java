@@ -18,6 +18,9 @@ import noppes.npcs.controllers.data.PlayerQuestData;
 import noppes.npcs.controllers.data.Quest;
 import noppes.npcs.controllers.data.QuestData;
 import noppes.npcs.shared.client.util.NoppesStringUtils;
+import studio.boloto.vatracolonies.party.ClientParty;
+import studio.boloto.vatracolonies.party.PartyNews;
+import studio.boloto.vatracolonies.story.GoalNames;
 import studio.boloto.vatracolonies.menus.Journal.Gift;
 import studio.boloto.vatracolonies.menus.Journal.Goal;
 import studio.boloto.vatracolonies.menus.Journal.Objective;
@@ -110,10 +113,13 @@ final class StoryQuests {
                 String name = k < part.tasks().size() ? part.tasks().get(k) : "";
                 if (name.isBlank()) {
                     if (goal == null) continue;
-                    name = goal.getMCText().getString();
-                } else if (goal != null && goal.getMaxProgress() > 1) name += " (" + goal.getProgress() + "/" + goal.getMaxProgress() + ")";
+                    name = GoalNames.of(goal);
+                }
+                PartyNews.Goal together = goal == null ? null : ClientParty.goal(part.quest(), k); // all bags of a party count
+                int have = together == null ? goal == null ? 0 : goal.getProgress() : together.have();
+                if (goal != null && goal.getMaxProgress() > 1) name += " (" + have + "/" + goal.getMaxProgress() + ")";
                 // without goals the mod calls it done from the start
-                tasks.add(new Goal(name, over || ready && goals.length > 0 || goal != null && goal.isCompleted()));
+                tasks.add(new Goal(name, over || ready && goals.length > 0 || goal != null && (goal.isCompleted() || together != null && together.have() >= together.need())));
             }
             if (over) continue;
             if (quest.completion == EnumQuestCompletion.Npc && giver.isEmpty() && quest.getNpcName() != null) giver = quest.getNpcName();

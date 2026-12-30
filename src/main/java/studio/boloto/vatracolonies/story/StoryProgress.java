@@ -38,6 +38,11 @@ public final class StoryProgress {
 
     private StoryProgress() {}
 
+    /** The order of this world's story, on the server's side. */
+    public static Storylines lines() {
+        return lines;
+    }
+
     /** The file can change while the world runs: the workshop writes it. */
     private static boolean look(MinecraftServer server) {
         Path file = server.getWorldPath(new LevelResource("customnpcs")).resolve("storylines.json");

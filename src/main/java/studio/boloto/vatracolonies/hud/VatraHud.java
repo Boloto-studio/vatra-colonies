@@ -17,6 +17,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import studio.boloto.vatracolonies.VatraColonies;
+import studio.boloto.vatracolonies.menus.PartyCard;
 
 /** Vatra's own HUD. One layer instead of the pieces from Minecraft, Epic Fight, Iron's Spells and Cold Sweat, which it hides. */
 @Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID, value = Dist.CLIENT)
@@ -77,6 +78,7 @@ public final class VatraHud {
             }
             Effects.draw(gui, g, player, width, height, now);
         }
+        PartyCard.draw(g, width);
         g.setColor(1, 1, 1, 1);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
