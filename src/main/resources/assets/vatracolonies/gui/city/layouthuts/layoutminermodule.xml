@@ -1,0 +1,14 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="levels"/>
+<view size="208 212" pos="258 52">
+<list id="levels" size="216 206" pos="-2 2">
+<vatrarow size="100% 46" linewidth="0">
+<vatratext id="lvl" size="30 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="yLevel" size="60 9" pos="40 5" color="8015667" textalign="MIDDLE_LEFT" />
+<vatratext id="nONodes" size="98 9" pos="102 5" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="changeToLevel" size="108 20" pos="4 20" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.minerminenode)" />
+<buttonimage id="repair" size="84 20" pos="118 20" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.minerrepairnode)" />
+</vatrarow>
+</list>
+</view>
+</window>

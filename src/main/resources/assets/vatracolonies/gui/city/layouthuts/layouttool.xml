@@ -1,0 +1,7 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="tools"/>
+<view size="208 212" pos="258 52">
+<vatratext id="desc" size="208 120" pos="0 4" color="4530959" textalign="TOP_LEFT" wrap="true"/>
+<buttonimage id="giveTool" size="140 20" pos="34 190" board="red" label="$(com.minecolonies.coremod.gui.givetool)" />
+</view>
+</window>

@@ -1,0 +1,17 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="racks"/>
+<view size="208 212" pos="258 52">
+<vatratext size="200 9" pos="0 4" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.widen)" />
+<vatrarow size="208 40" pos="0 16" slot="0 7">
+<itemicon id="resourceIcon" size="16 16" pos="1 8"/>
+<vatratext id="resourceName" size="116 9" pos="26 5" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="resourceAvailableNeeded" size="60 9" pos="26 20" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="resourceMissing" size="40 9" pos="90 20" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="upgradeProgress" size="50 9" pos="150 4" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="resourceAdd" size="64 20" pos="144 16" board="red" label="$(gui.vatracolonies.citybook.give)" />
+<vatratext id="resourceId" size="9 9" pos="0 0" visible="false"/><vatratext id="resourceQuantity" size="9 9" pos="0 0" visible="false"/></vatrarow>
+<vatratext size="200 9" pos="0 72" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.tidy)" />
+<vatratext size="208 9" pos="0 84" color="8015667" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.tidytext)" />
+<buttonimage id="sort" size="120 20" pos="0 98" board="wood" label="$(gui.vatracolonies.citybook.sortall)" />
+</view>
+</window>

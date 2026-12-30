@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 /** What the leather books have in common: the cover, the pages and what is written on them. */
-final class Book {
+public final class Book {
     static final ResourceLocation LEATHER = Art.of("panel_leather");
     static final int INK = Art.INK, SOFT = 0xFF7A4F33, RED = 0xFF93171D, GREEN = 0xFF3C5C42;
 
@@ -46,7 +46,7 @@ final class Book {
     private Book() {}
 
     /** An open book: the cover, a stack of page edges and two pages. {@code split} is where the right page starts. */
-    static void open(GuiGraphics g, int x, int y, int w, int h, int split) {
+    public static void open(GuiGraphics g, int x, int y, int w, int h, int split) {
         Art.panel(g, LEATHER, x, y, w, h);
         g.fill(x + 10, y + 17, x + w - 10, y + h - 14, 0xFF45230F);
         for (int k = x + 11; k < x + w - 11; k++) g.fill(k, y + 18, k + 1, y + h - 15, (k & 1) == 0 ? 0xFFCFA186 : 0xFFA97A58);
@@ -71,7 +71,7 @@ final class Book {
         }
     }
 
-    static void title(GuiGraphics g, String text, int x, int y, int room) {
+    public static void title(GuiGraphics g, String text, int x, int y, int room) {
         Font font = Minecraft.getInstance().font;
         float scale = font.width(text) * 2 <= room ? 2 : 1;
         g.pose().pushPose();
@@ -81,7 +81,7 @@ final class Book {
         g.pose().popPose();
     }
 
-    static void divider(GuiGraphics g, int x, int y, int w) {
+    public static void divider(GuiGraphics g, int x, int y, int w) {
         for (int done = 0; done < w; done += 160) g.blit(Art.DIVIDER, x + done, y, 0, 0, Math.min(160, w - done), 9, 160, 9); // the pattern repeats
     }
 

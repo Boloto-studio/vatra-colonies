@@ -1,0 +1,25 @@
+<window>
+<layout source="minecolonies:gui/townhall/windowtownhall.xml"/>
+<view id="part-settings" size="208 212" pos="258 52">
+<vatrarow id="movein" size="208 28" pos="0 4" tooltip="$(com.minecolonies.coremod.gui.townhall.movein.tooltip)">
+<vatratext id="1" size="160 9" pos="4 9" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.movein)" />
+<buttonimage id="trigger" size="28 14" pos="178 7" board="switch" />
+</vatrarow>
+<vatrarow id="job" size="208 28" pos="0 32" tooltip="$(com.minecolonies.coremod.gui.townhall.jobhiring.tooltip)">
+<vatratext id="2" size="160 9" pos="4 9" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.autohire)" />
+<buttonimage id="trigger" size="28 14" pos="178 7" board="switch" />
+</vatrarow>
+<vatrarow id="housing" size="208 28" pos="0 60" tooltip="$(com.minecolonies.coremod.gui.townhall.housing.tooltip)">
+<vatratext id="3" size="160 9" pos="4 9" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.autohome)" />
+<buttonimage id="trigger" size="28 14" pos="178 7" board="switch" />
+</vatrarow>
+<vatrarow id="entermessages" size="208 28" pos="0 88" tooltip="$(com.minecolonies.coremod.gui.townhall.entermsgs.tooltip)">
+<vatratext id="desc" size="160 9" pos="4 9" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.whoenters)" />
+<buttonimage id="trigger" size="28 14" pos="178 7" board="switch" />
+</vatrarow>
+<vatrarow id="tape" size="208 28" pos="0 116" tooltip="$(com.minecolonies.coremod.gui.townhall.tape.tooltip)">
+<vatratext id="desc" size="160 9" pos="4 9" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.tape)" />
+<buttonimage id="trigger" size="28 14" pos="178 7" board="switch" />
+</vatrarow>
+</view>
+</window>

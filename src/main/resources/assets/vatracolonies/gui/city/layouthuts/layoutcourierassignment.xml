@@ -1,0 +1,12 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="couriers"/>
+<view size="208 212" pos="258 52">
+<list id="workers" size="216 178" pos="-2 2">
+<vatrarow size="100% 20" linewidth="0">
+<vatratext id="workerName" size="196 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+<buttonimage id="hire" size="101 20" pos="0 190" board="red" label="$(gui.vatracolonies.citybook.hire)" />
+<buttonimage id="recall" size="101 20" pos="107 190" board="wood" label="$(gui.vatracolonies.citybook.call)" />
+</view>
+</window>

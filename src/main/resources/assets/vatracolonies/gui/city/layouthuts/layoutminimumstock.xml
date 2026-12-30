@@ -1,0 +1,14 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="stock"/>
+<view size="208 212" pos="258 52">
+<list id="resourcesstock" size="216 184" pos="-2 2">
+<vatrarow size="100% 22" slot="3 2" linewidth="0">
+<itemicon id="resourceIcon" size="16 16" pos="4 3"/>
+<vatratext id="resourceName" size="118 9" pos="26 7" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="resourceQty" size="32 9" pos="146 7" color="8015667" textalign="MIDDLE_RIGHT" />
+<buttonimage id="removeStock" size="14 14" pos="186 4" board="x" label="x" />
+</vatrarow>
+</list>
+<buttonimage id="addStock" size="120 20" pos="44 190" board="red" label="$(gui.vatracolonies.citybook.addstock)" />
+</view>
+</window>

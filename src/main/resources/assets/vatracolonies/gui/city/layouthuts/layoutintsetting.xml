@@ -1,0 +1,5 @@
+<window size="100% 100%" pause="false" lightbox="false">
+<text id="id" size="0 0" pos="0 0" visible="false"/>
+<vatratext id="desc" size="198 9" pos="4 4" color="4530959" textalign="MIDDLE_LEFT" />
+<input id="trigger" size="60 14" pos="5 18" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+</window>

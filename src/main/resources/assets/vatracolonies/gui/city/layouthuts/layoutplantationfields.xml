@@ -1,0 +1,16 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="fields"/>
+<view size="208 212" pos="258 52">
+<list id="fields" size="216 132" pos="-2 2">
+<vatrarow size="100% 26" slot="4 4" linewidth="0">
+<itemicon id="icon" size="16 16" pos="5 5"/>
+<vatratext id="dist" size="138 9" pos="28 8" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="assign" size="28 14" pos="172 6" board="switch" source="minecolonies:textures/gui/builderhut/builder_button_mini.png"/>
+</vatrarow>
+</list>
+<vatratext id="fieldCount" size="208 9" pos="0 142" color="8015667" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.fields.fieldcount)" />
+<vatratext id="plantCount" size="208 9" pos="0 154" color="8015667" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.fields.plantcount)" />
+<vatratext id="AssignmentModeLabel" size="208 9" pos="0 172" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.fields.assignmentmode)" />
+<buttonimage id="assignmentMode" size="208 16" pos="0 184" board="field" label="$(com.minecolonies.coremod.gui.hiring.off)" />
+</view>
+</window>

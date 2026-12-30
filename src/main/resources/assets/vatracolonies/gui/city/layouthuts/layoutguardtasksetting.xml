@@ -1,0 +1,7 @@
+<window size="100% 100%" pause="false" lightbox="false">
+<text id="id" size="0 0" pos="0 0" visible="false"/>
+<vatratext id="desc" size="198 9" pos="4 4" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="trigger" size="96 16" pos="4 18" board="field" />
+<buttonimage id="setPositions" size="84 19" pos="102 16" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.targetpatrol)" />
+<buttonimage id="helpButton" size="14 14" pos="188 18" board="step" label="?" />
+</window>

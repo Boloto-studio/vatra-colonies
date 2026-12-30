@@ -4,7 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 /** The [menus] part of config/vatracolonies-client.toml: every replaced screen can be given back to the game (and to FancyMenu). */
 public final class MenusConfig {
-    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal, tabs, factions, skills, build;
+    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal, tabs, factions, skills, build, city, cityItems;
 
     private MenusConfig() {}
 
@@ -25,6 +25,14 @@ public final class MenusConfig {
         return itemWall.get();
     }
 
+    public static boolean cityBook() {
+        return studio.boloto.vatracolonies.hints.HintConfig.SPEC.isLoaded() && city.get();
+    }
+
+    public static boolean cityItems() {
+        return studio.boloto.vatracolonies.hints.HintConfig.SPEC.isLoaded() && cityItems.get();
+    }
+
     public static void define(ForgeConfigSpec.Builder builder) {
         builder.push("menus");
         pause = builder.comment("Vatra's own pause menu, with the character, the paths and buttons for the pack's screens. Off: the usual one.").define("newPauseMenu", true);
@@ -40,6 +48,8 @@ public final class MenusConfig {
         factions = builder.comment("Vatra's own book of factions and alliances. Off: the windows of Custom NPCs and Recruits.").define("newFactions", true);
         skills = builder.comment("Vatra's own skill trees screen. Off: the one of Pufferfish's Skills.").define("newSkills", true);
         build = builder.comment("Vatra's own building window, with styles, variants and woods. Off: Structurize's.").define("newBuildingWindow", true);
+        city = builder.comment("The city's buildings and town hall as a book with a list of contents. Off: MineColonies' own windows with tabs at the side.").define("newCityBook", true);
+        cityItems = builder.comment("Racks, building chests, graves, citizens' bags and recipe teaching as drawn furniture. Off: MineColonies' grey ones.").define("newCityStorage", true);
         builder.pop();
     }
 }

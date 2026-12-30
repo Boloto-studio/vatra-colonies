@@ -1,0 +1,14 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="tasks"/>
+<view size="208 212" pos="258 52">
+<list id="tasks" size="216 208" pos="-2 2">
+<vatrarow size="100% 38" slot="3 9" linewidth="0">
+<image id="deliveryImage" source="minecraft:textures/misc/shadow.png" size="16 16" pos="4 10"/>
+<itemicon id="detailIcon" size="16 16" pos="4 10" visible="false"/>
+<vatratext id="shortDetail" size="176 9" pos="26 4" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="priority" size="176 9" pos="26 15" color="8015667" textalign="MIDDLE_LEFT" />
+<vatratext id="requester" size="176 9" pos="26 26" color="8015667" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+</view>
+</window>

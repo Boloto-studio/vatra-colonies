@@ -1,0 +1,15 @@
+<window>
+<layout source="minecolonies:gui/layouthuts/layouthutpageactionsmin.xml"/>
+<view id="part-main" size="208 212" pos="258 52">
+<vatratext size="208 9" pos="0 92" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.barbpoints.current)" />
+<vatratext id="current" size="208 9" pos="0 103" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext size="208 9" pos="0 119" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.barbpoints)" />
+<list id="positions" size="216 52" pos="-2 130">
+<vatrarow size="100% 13" linewidth="0">
+<vatratext id="pos" size="196 9" pos="4 2" color="4530959" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+<buttonimage id="hireSpies" size="186 20" pos="0 190" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.spies)" />
+<itemicon id="hireSpiesIcon" size="16 16" pos="190 192"/>
+</view>
+</window>

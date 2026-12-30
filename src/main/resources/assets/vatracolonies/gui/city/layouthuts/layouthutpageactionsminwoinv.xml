@@ -1,0 +1,9 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="main"/>
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="name" size="9 9" pos="0 0" visible="false"/><buttonimage id="editName" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="allinventory" size="9 9" pos="0 0" board="link" visible="false"/></view>
+<view id="part-main" size="208 212" pos="258 52">
+<vatratext size="146 9" pos="0 4" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.building)" />
+<buttonimage id="info" size="60 12" pos="148 2" board="link" label="$(gui.vatracolonies.citybook.help)" tooltip="$(com.minecolonies.core.building.help)"/>
+<buttonimage id="build" size="208 20" pos="0 18" board="red" label="$(com.minecolonies.coremod.gui.workerhuts.buildrepair)" />
+</view>
+</window>

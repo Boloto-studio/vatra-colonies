@@ -1,0 +1,24 @@
+<window>
+<layout source="minecolonies:gui/townhall/windowtownhall.xml"/>
+<view id="part-works" size="208 212" pos="258 52">
+<list id="workOrderList" size="216 206" pos="-2 2">
+<vatrarow size="100% 32" linewidth="0">
+<vatratext id="work" size="138 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="assignee" size="138 9" pos="6 18" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="plus" size="15 14" pos="150 8" board="step" label="^" tooltip="$(gui.vatracolonies.citybook.sooner)"/>
+<buttonimage id="minus" size="15 14" pos="167 8" board="step" label="v" tooltip="$(gui.vatracolonies.citybook.later)"/>
+<buttonimage id="delete" size="15 14" pos="187 8" board="x" label="x" />
+<vatratext id="hiddenId" size="9 9" pos="0 0" visible="false"/></vatrarow>
+</list>
+</view>
+<view id="part-news" size="208 212" pos="258 52">
+<list id="eventsList" size="216 206" pos="-2 2">
+<vatrarow size="100% 36" linewidth="0">
+<vatratext id="action" size="144 9" pos="6 3" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="name" size="144 9" pos="6 14" color="9639709" textalign="MIDDLE_LEFT" />
+<vatratext id="pos" size="144 9" pos="6 25" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="addfakeplayer" size="50 18" pos="152 10" board="wood" label="$(com.minecolonies.coremod.gui.townhall.add)" />
+</vatrarow>
+</list>
+</view>
+</window>

@@ -1,0 +1,13 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="workers"/>
+<view size="208 212" pos="258 52">
+<list id="workers" size="216 118" pos="-2 2">
+<vatrarow size="100% 20" linewidth="0">
+<vatratext id="workerName" size="196 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+<vatratext id="text" size="208 50" pos="0 126" color="8015667" textalign="TOP_LEFT" wrap="true" text="$(com.minecolonies.coremod.gui.quarry.desc)"/>
+<buttonimage id="hire" size="101 20" pos="0 190" board="red" label="$(gui.vatracolonies.citybook.hire)" />
+<buttonimage id="recall" size="101 20" pos="107 190" board="wood" label="$(gui.vatracolonies.citybook.call)" />
+</view>
+</window>

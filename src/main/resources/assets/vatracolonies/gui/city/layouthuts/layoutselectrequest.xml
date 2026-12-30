@@ -1,0 +1,15 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="requests"/>
+<view size="208 212" pos="258 52">
+<list id="requests" size="216 184" pos="-2 2">
+<vatrarow id="requestx" size="100% 34" slot="3 7" linewidth="0">
+<itemicon id="requestStack" size="16 16" pos="4 8"/>
+<image id="deliveryImage" source="minecraft:textures/misc/shadow.png" size="16 16" pos="4 8" visible="false"/>
+<vatratext id="shortDetail" size="114 9" pos="26 7" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="requester" size="114 9" pos="26 19" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="select" size="60 20" pos="144 6" board="wood" label="$(com.minecolonies.coremod.gui.scantool.select)" />
+</vatrarow>
+</list>
+<buttonimage id="cancel" size="120 20" pos="44 190" board="wood" label="$(com.minecolonies.coremod.gui.back)" />
+</view>
+</window>

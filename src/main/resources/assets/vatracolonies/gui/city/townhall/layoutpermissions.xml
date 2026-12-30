@@ -1,0 +1,63 @@
+<window>
+<layout source="minecolonies:gui/townhall/windowtownhall.xml"/>
+<view id="unused" size="1 1" pos="0 0" visible="false"><buttonimage id="prevPage" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="nextPage" size="9 9" pos="0 0" board="link" visible="false"/><vatratext id="pageNum" size="9 9" pos="0 0" visible="false"/></view>
+<switch id="pages" size="216 212" pos="256 52">
+<view id="pageAddPlayer" size="216 212">
+<input id="addPlayerName" size="136 14" pos="4 3" maxlength="32" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<buttonimage id="addPlayer" size="60 20" pos="148 0" board="red" label="$(com.minecolonies.coremod.gui.townhall.add)" />
+<list id="users" size="216 94" pos="0 24">
+<vatrarow size="100% 26" linewidth="0">
+<vatratext id="name" size="86 9" pos="6 8" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="rank" size="84 9" pos="98 8" color="8015667" textalign="MIDDLE_LEFT" />
+<dropdown id="rankPicker" size="86 16" pos="94 4" dropDownSize="94 45" maxContentHeight="45" board="field" >
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="86 15" pos="0 0" board="option"/></view>
+</dropdown>
+<buttonimage id="removePlayer" size="14 14" pos="188 5" board="x" label="x" />
+</vatrarow>
+</list>
+<vatratext size="200 9" pos="2 124" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.townhall.permevents)" />
+<list id="eventsList" size="216 74" pos="0 136">
+<vatrarow size="100% 36" linewidth="0">
+<vatratext id="action" size="144 9" pos="6 3" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="name" size="144 9" pos="6 14" color="9639709" textalign="MIDDLE_LEFT" />
+<vatratext id="pos" size="144 9" pos="6 25" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="addfakeplayer" size="50 18" pos="152 10" board="wood" label="$(com.minecolonies.coremod.gui.townhall.add)" />
+</vatrarow>
+</list>
+</view>
+<view id="managePermissions" size="216 212">
+<list id="rankButtonList" size="100 66" pos="0 2">
+<vatrarow size="100% 18" linewidth="0">
+<vatratext id="rankId" size="9 9" pos="0 0" visible="false"/><buttonimage id="rankButton" size="90 17" pos="0 0" board="row" />
+</vatrarow>
+</list>
+<input id="addRankName" size="80 14" pos="106 3" maxlength="32" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<buttonimage id="buttonAddRank" size="16 16" pos="192 2" board="step" label="+" />
+<vatratext id="rankType" size="66 9" pos="104 24" color="8015667" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.ranktype)" />
+<dropdown id="rankTypePicker" size="98 16" pos="104 34" dropDownSize="106 48" maxContentHeight="48" board="field" >
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="98 15" pos="0 0" board="option"/></view>
+</dropdown>
+<vatratext id="isSubscriber" size="75 9" pos="104 57" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.subscriber)" />
+<buttonimage id="setSubscriber" size="28 14" pos="180 54" board="switch" />
+<list id="rankList" size="216 114" pos="0 72">
+<vatrarow size="100% 20" linewidth="0">
+<vatratext id="name" size="160 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="trigger" size="28 14" pos="172 3" board="switch" />
+<vatratext id="index" size="9 9" pos="0 0" visible="false"/></vatrarow>
+</list>
+<buttonimage id="removeRank" size="120 20" pos="46 190" board="red" label="$(com.minecolonies.coremod.gui.townhall.removerank)" />
+</view>
+<view id="freeBlockList" size="216 212">
+<vatratext size="204 20" pos="2 4" color="8015667" textalign="TOP_LEFT" wrap="true" text="$(gui.vatracolonies.citybook.opentext)"/>
+<input id="addBlockName" size="136 14" pos="4 29" maxlength="32" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<buttonimage id="addBlock" size="60 20" pos="148 26" board="red" label="$(com.minecolonies.coremod.gui.townhall.add)" />
+<list id="blocks" size="216 134" pos="0 50">
+<vatrarow size="100% 26" linewidth="0">
+<vatratext id="name" size="174 18" pos="6 4" color="4530959" textalign="TOP_LEFT" wrap="true"/>
+<buttonimage id="removeBlock" size="14 14" pos="188 6" board="x" label="x" />
+</vatrarow>
+</list>
+<buttonimage id="blockTool" size="120 20" pos="46 190" board="wood" label="$(gui.vatracolonies.citybook.spot)" />
+</view>
+</switch>
+</window>

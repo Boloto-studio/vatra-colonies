@@ -1,0 +1,313 @@
+package studio.boloto.vatracolonies.citybook;
+
+import com.ldtteam.blockui.BOGuiGraphics;
+import com.ldtteam.blockui.Pane;
+import com.ldtteam.blockui.PaneParams;
+import com.ldtteam.blockui.controls.ButtonImage;
+import com.ldtteam.blockui.controls.Text;
+import com.ldtteam.blockui.util.cursor.Cursor;
+import com.ldtteam.blockui.views.BOWindow;
+import com.ldtteam.blockui.views.View;
+import com.minecolonies.api.colony.buildings.modules.IBuildingModuleView;
+import com.minecolonies.api.colony.buildings.views.IBuildingView;
+import com.minecolonies.core.client.gui.AbstractWindowModuleBuilding;
+import com.minecolonies.core.client.gui.WindowHutAllInventory;
+import com.minecolonies.core.client.gui.WindowHutNameEntry;
+import com.minecolonies.core.client.gui.map.WindowColonyMap;
+import com.minecolonies.core.client.gui.townhall.*;
+import com.minecolonies.core.colony.buildings.moduleviews.*;
+import com.minecolonies.core.colony.buildings.workerbuildings.BuildingTownHall;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import studio.boloto.vatracolonies.menus.Art;
+import studio.boloto.vatracolonies.menus.Book;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
+
+/**
+ * The open book behind a building's page. The left page names the building and lists what's in it, in place of MineColonies' tabs at the side;
+ * the window's own buttons and lists lie on the right page. A layout may hold several pages, as views whose id starts with {@code part-}.
+ */
+public final class CityBook extends Pane {
+    private static final int LEFT = 26, RIGHT = 258, TOP = 24, WIDE = 208, LIST = 56, LIST_END = 250, FOOT = 254;
+
+    private interface Icon {
+        void draw(GuiGraphics g, int x, int y);
+    }
+
+    private record Line(String key, String name, Icon icon, Supplier<String> value, Runnable open) {}
+
+    /** The page opened last from a contents list, so that a window that comes back later still knows which one it is. */
+    private static String lastPage = "";
+    private static BlockPos lastBuilding;
+
+    private final String heading;
+    private final List<Line> lines = new ArrayList<>();
+    private IBuildingView building;
+    private String page = "";
+
+    public CityBook(PaneParams params) {
+        super(params);
+        heading = params.getString("heading", "");
+    }
+
+    // ---- what's in the book ----
+
+    /** Called when a window has been made. Windows without our layout are left alone. */
+    public static void fill(BOWindow window, IBuildingView building) {
+        CityBook book = CityLayouts.book(window);
+        if (book == null) return;
+        // MineColonies' tabs at the side
+        for (Pane pane : new ArrayList<>(window.getChildren())) {
+            if (pane instanceof ButtonImage && (pane.getX() == -20 || pane.getX() == -15)) window.removeChild(pane);
+        }
+        book.building = building;
+        if (building instanceof BuildingTownHall.View hall) book.city(hall);
+        else book.building();
+        if (window instanceof WindowHutAllInventory) book.page = "store";
+        else if (window instanceof WindowMainPage) book.page = "city";
+        else if (window instanceof WindowInfoPage) book.page = "works";
+        else if (window instanceof WindowCitizenPage) book.page = "citizens";
+        else if (window instanceof WindowPermissionsPage) book.page = "players";
+        else if (window instanceof WindowAlliancePage) book.page = "allies";
+        else if (window instanceof WindowStatsPage) book.page = "stats";
+        else if (window instanceof WindowSettings) book.page = "settings";
+        else if (window instanceof AbstractWindowModuleBuilding) book.page = "main";
+        else if (building.getID().equals(lastBuilding)) book.page = lastPage;
+        book.part(book.page);
+    }
+
+    private void building() {
+        add("main", item(building.getBuildingType().getBuildingBlock()), null, building::getWindow);
+        List<WorkerBuildingModuleView> workers = building.getModuleViews(WorkerBuildingModuleView.class).stream().filter(view -> !view.isPageVisible()).toList();
+        if (!workers.isEmpty()) {
+            add("workers", item(Items.PLAYER_HEAD), () -> of(workers.stream().mapToInt(view -> view.getAssignedCitizens().size()).sum(),
+                    workers.stream().mapToInt(WorkerBuildingModuleView::getMaxInhabitants).max().orElse(0)), building::getWindow);
+        }
+        for (LivingBuildingModuleView home : building.getModuleViews(LivingBuildingModuleView.class)) {
+            if (workers.isEmpty()) add("home", item(Items.RED_BED), () -> of(home.getAssignedCitizens().size(), home.getMax()), building::getWindow);
+        }
+        boolean stored = false;
+        for (IBuildingModuleView view : building.getAllModuleViews()) {
+            if (!view.isPageVisible()) continue;
+            if (!stored && (view instanceof SettingsModuleView || view instanceof BuildingStatisticsModuleView)) stored = storage();
+            module(view);
+        }
+        if (!stored) storage();
+    }
+
+    private boolean storage() {
+        return add("store", item(Items.BUNDLE), null, () -> new WindowHutAllInventory(building, null));
+    }
+
+    private void city(BuildingTownHall.View hall) {
+        add("city", item(hall.getBuildingType().getBuildingBlock()), null, () -> new WindowMainPage(hall));
+        add("works", item(Items.MAP), () -> "" + hall.getColony().getWorkOrders().size(), () -> new WindowInfoPage(hall));
+        add("citizens", item(Items.PLAYER_HEAD), () -> "" + hall.getColony().getCitizens().size(), () -> new WindowCitizenPage(hall));
+        add("mood", item(Items.POPPY), () -> String.format(Locale.ROOT, "%.1f", hall.getColony().getOverallHappiness()), () -> new WindowCitizenPage(hall));
+        add("players", item(Items.NAME_TAG), () -> "" + hall.getColony().getPermissions().getPlayers().size(), () -> permissions(hall, 0));
+        add("ranks", item(Items.OAK_SIGN), null, () -> permissions(hall, 1));
+        add("open", item(Items.OAK_DOOR), null, () -> permissions(hall, 2));
+        add("allies", picture(Art.of("ic_alliance"), 16), null, () -> new WindowAlliancePage(hall));
+        add("news", item(Items.BELL), null, () -> new WindowInfoPage(hall));
+        add("settings", picture(modules("settings"), 20), null, () -> new WindowSettings(hall));
+        add("stats", item(Items.WRITABLE_BOOK), null, () -> new WindowStatsPage(hall));
+        add("map", item(Items.FILLED_MAP), null, () -> new WindowColonyMap(hall));
+        for (IBuildingModuleView view : hall.getAllModuleViews()) if (view.isPageVisible()) module(view);
+    }
+
+    private static BOWindow permissions(BuildingTownHall.View hall, int page) {
+        WindowPermissionsPage window = new WindowPermissionsPage(hall);
+        window.setPage(false, page);
+        return window;
+    }
+
+    private void module(IBuildingModuleView view) {
+        String key = view instanceof MinimumStockModuleView ? "stock" : view instanceof WarehouseOptionsModuleView ? "racks" : view instanceof UniversityResearchModuleView ? "research"
+                : view instanceof MinerGuardAssignModuleView ? "guards" : view instanceof RestaurantMenuModuleView ? "menu" : view instanceof WorkOrderListModuleView ? "jobs"
+                : view instanceof GraveyardManagementModuleView ? "graves" : view instanceof CourierAssignmentModuleView ? "couriers" : view instanceof FieldsModuleView ? "fields"
+                : view instanceof EnchanterStationsModuleView ? "gather" : view instanceof MinerLevelManagementModuleView ? "levels" : view instanceof BuildingStatisticsModuleView ? "stats"
+                : view instanceof RequestTaskModuleView ? "tasks" : view instanceof BuildingResourcesModuleView ? "materials"
+                : view.getClass() == SettingsModuleView.class ? "settings" : null;
+        ItemLike item = key == null ? null : switch (key) {
+            case "stock" -> Items.BARREL;
+            case "racks" -> Items.HOPPER;
+            case "research" -> Items.BOOK;
+            case "guards" -> Items.IRON_SWORD;
+            case "menu" -> Items.COOKED_CHICKEN;
+            case "jobs" -> Items.MAP;
+            case "graves" -> Items.POPPY;
+            case "couriers" -> Items.FEATHER;
+            case "fields" -> Items.WHEAT;
+            case "gather" -> Items.EXPERIENCE_BOTTLE;
+            case "levels" -> Items.LADDER;
+            case "stats" -> Items.WRITABLE_BOOK;
+            case "tasks" -> Items.PAPER;
+            case "materials" -> Items.OAK_PLANKS;
+            default -> null;
+        };
+        String desc = view.getDesc() == null ? "" : view.getDesc().toLowerCase(Locale.US);
+        String name = key != null ? words(key) : I18n.get(desc).replaceAll("\u00a7.|:\\s*$", "");
+        Supplier<String> value = view instanceof MinimumStockModuleView stock ? () -> "" + stock.getStock().size()
+                : view instanceof CraftingModuleView crafts ? () -> of(crafts.getRecipes().size(), crafts.getMaxRecipes()) : null;
+        // two pages of one kind, such as two lists of items, each keep their own name
+        String id = "module-" + desc + "-" + view.getIcon();
+        lines.add(new Line(id, name, item != null ? item(item) : picture(modules(view.getIcon()), 20), value, () -> go(id, view.getWindow())));
+    }
+
+    private boolean add(String key, Icon icon, Supplier<String> value, Supplier<BOWindow> window) {
+        lines.add(new Line(key, words(key), icon, value, () -> go(key, window.get())));
+        return true;
+    }
+
+    private void go(String key, BOWindow window) {
+        lastPage = key;
+        lastBuilding = building.getID();
+        CityBook book = CityLayouts.book(window);
+        if (book != null) {
+            book.page = key;
+            book.part(key);
+        }
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+        window.open();
+    }
+
+    /** Shows the views made for this page; the first ones if none are. */
+    private void part(String key) {
+        List<Pane> parts = window == null ? List.of() : ((View) window).getChildren().stream().map(child -> (Pane) child).filter(child -> child.getID().startsWith("part-")).toList();
+        if (parts.isEmpty()) return;
+        String wanted = parts.stream().anyMatch(pane -> pane.getID().equals("part-" + key)) ? "part-" + key : parts.get(0).getID();
+        parts.forEach(pane -> pane.setVisible(pane.getID().equals(wanted)));
+    }
+
+    // ---- words and pictures ----
+
+    private static String words(String key) {
+        return I18n.get("gui.vatracolonies.citybook." + key);
+    }
+
+    private static String of(int some, int all) {
+        return I18n.get("gui.vatracolonies.citybook.of", some, all);
+    }
+
+    private static ResourceLocation modules(String icon) {
+        return new ResourceLocation("minecolonies", "textures/gui/modules/" + icon + ".png");
+    }
+
+    private static Icon item(ItemLike item) {
+        ItemStack stack = new ItemStack(item);
+        return (g, x, y) -> g.renderFakeItem(stack, x, y);
+    }
+
+    private static Icon picture(ResourceLocation texture, int size) {
+        return (g, x, y) -> {
+            Art.see();
+            g.blit(texture, x, y, 16, 16, 0, 0, size, size, size, size);
+        };
+    }
+
+    // ---- drawing ----
+
+    private int step() {
+        return Math.min(22, (LIST_END - LIST) / Math.max(1, lines.size()));
+    }
+
+    private boolean over(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    private String rename() {
+        return words("rename");
+    }
+
+    @Override
+    public void drawSelf(BOGuiGraphics g, double mx, double my) {
+        Book.open(g, 0, 0, 492, 294, 246);
+        boolean close = over(mx, my, 468, 2, 20, 18);
+        g.fill(468, 2, 488, 20, 0xFF280902);
+        g.fill(469, 3, 487, 19, close ? 0xFFB22520 : 0xFF93171D);
+        g.fill(469, 3, 487, 4, 0xFFCC443B);
+        Art.text(g, "x", 475.5f, 6, 0xFFFFE9D0, 0);
+        if (building == null) return;
+        var font = Minecraft.getInstance().font;
+        boolean hall = building instanceof BuildingTownHall.View;
+        int level = building.getBuildingLevel(), most = building.getBuildingMaxLevel(), beads = most * 12;
+        Book.title(g, hall ? building.getColony().getName() : I18n.get(building.getBuildingDisplayName()), LEFT, TOP, WIDE - beads - 6);
+        for (int k = 0; k < most; k++) {
+            int bx = LEFT + WIDE - beads + 3 + k * 12, by = TOP + 5;
+            if (k < level) {
+                g.fill(bx, by, bx + 9, by + 8, 0xFF280902);
+                g.fill(bx + 1, by + 1, bx + 8, by + 7, 0xFF93171D);
+                g.fill(bx + 2, by + 1, bx + 5, by + 3, 0xFFCC443B);
+            } else {
+                g.fill(bx, by, bx + 9, by + 8, 0xFF936946);
+                g.fill(bx + 1, by + 1, bx + 8, by + 7, 0xFFE8CDB4);
+            }
+        }
+        Book.divider(g, LEFT, TOP + 19, WIDE);
+        int step = step(), at = LIST;
+        for (Line line : lines) {
+            boolean on = line.key.equals(page), lit = over(mx, my, LEFT - 3, at, WIDE + 6, step);
+            if (on) g.fill(LEFT - 3, at, LEFT + WIDE + 3, at + step - 1, 0xFF7D0D19);
+            else if (lit) {
+                g.fill(LEFT - 3, at, LEFT + WIDE + 3, at + step - 1, 0xFFFFF0D8);
+                g.setCursor(Cursor.HAND);
+            }
+            line.icon.draw(g, LEFT + 1, at + (step - 17) / 2);
+            String value = line.value == null ? "" : line.value.get();
+            int end = LEFT + WIDE - font.width(value) - 2, color = on ? 0xFFFFDCC1 : lit ? 0xFF93171D : Art.INK, y = at + (step - 9) / 2;
+            String name = Art.shorten(line.name, end - LEFT - 26);
+            Art.text(g, name, LEFT + 22, y, color, 0);
+            Art.text(g, value, end, y, on ? 0xFFF0C25A : 0xFF7A4F33, 0);
+            for (int dot = LEFT + 26 + font.width(name); dot < end - 4; dot += 4) g.fill(dot, y + 7, dot + 1, y + 8, on ? 0x88F0C25A : 0x887A4F33);
+            at += step;
+        }
+        String from = hall ? I18n.get("gui.vatracolonies.citybook.mayor", building.getColony().getPermissions().getOwnerName())
+                : I18n.get("gui.vatracolonies.citybook.part", building.getColony().getName());
+        int renameAt = LEFT + WIDE - font.width(rename());
+        Art.text(g, Art.shorten(from, renameAt - LEFT - 8), LEFT, FOOT, 0xFF7A4F33, 0);
+        boolean renaming = over(mx, my, renameAt - 2, FOOT - 3, 220, 14) && mx < LEFT + WIDE + 2;
+        Art.text(g, rename(), renameAt, FOOT, renaming ? 0xFF93171D : 0xFF7A4F33, 0);
+        if (renaming || close) g.setCursor(Cursor.HAND);
+
+        String title = lines.stream().filter(line -> line.key.equals(page)).map(Line::name).findFirst().orElse(null);
+        if (title == null && window.findPaneByID("desc") instanceof Text desc && !desc.getTextAsString().isBlank()) title = desc.getTextAsString();
+        if (title == null) title = heading.isEmpty() ? "" : words(heading);
+        Book.title(g, title.replaceAll("\u00a7.|:\\s*$", ""), RIGHT, TOP, WIDE);
+        Book.divider(g, RIGHT, TOP + 19, WIDE);
+        g.flush();
+    }
+
+    @Override
+    public boolean handleClick(double mx, double my) {
+        if (over(mx, my, 468, 2, 20, 18)) {
+            window.close();
+            return true;
+        }
+        if (building == null) return false;
+        int step = step(), row = (int) Math.floor((my - LIST) / step);
+        if (mx >= LEFT - 3 && mx < LEFT + WIDE + 3 && row >= 0 && row < lines.size()) {
+            lines.get(row).open.run();
+            return true;
+        }
+        int renameAt = LEFT + WIDE - Minecraft.getInstance().font.width(rename());
+        if (over(mx, my, renameAt - 2, FOOT - 3, LEFT + WIDE + 4 - renameAt, 14)) {
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+            if (building instanceof BuildingTownHall.View hall) new WindowTownHallNameEntry(hall.getColony()).open();
+            else new WindowHutNameEntry(building).open();
+            return true;
+        }
+        return false;
+    }
+}

@@ -1,0 +1,13 @@
+<window>
+<layout source="minecolonies:gui/layouthuts/layouthutpageactionsmin.xml"/>
+<view id="part-home" size="208 212" pos="258 52">
+<vatratext id="assignedlabel" size="208 9" pos="0 4" color="8015667" textalign="MIDDLE_LEFT" />
+<list id="assignedCitizen" size="216 164" pos="-2 18">
+<vatrarow size="100% 20" linewidth="0">
+<vatratext id="name" size="196 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+<buttonimage id="assign" size="101 20" pos="0 190" board="red" label="$(gui.vatracolonies.citybook.choose)" />
+<buttonimage id="recall" size="101 20" pos="107 190" board="wood" label="$(gui.vatracolonies.citybook.call)" />
+</view>
+</window>

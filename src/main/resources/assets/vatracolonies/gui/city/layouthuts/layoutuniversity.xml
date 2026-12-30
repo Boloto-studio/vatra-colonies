@@ -1,0 +1,12 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="research"/>
+<view size="208 212" pos="258 52">
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="title" size="9 9" pos="0 0" visible="false"/></view>
+<vatratext id="maxresearchwarn" size="208 9" pos="0 3" color="8015667" textalign="MIDDLE_LEFT" />
+<list id="researches" size="216 190" pos="-2 18">
+<vatrarow size="100% 28" linewidth="0">
+<buttonimage id="name" size="200 20" pos="2 3" board="wood" />
+</vatrarow>
+</list>
+</view>
+</window>

@@ -1,0 +1,21 @@
+<window>
+<layout source="minecolonies:gui/townhall/windowtownhall.xml"/>
+<view id="part-stats" size="208 212" pos="258 52">
+<vatratext size="120 9" pos="0 4" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.population)" />
+<vatratext id="totalCitizens" size="86 9" pos="122 4" color="4530959" textalign="MIDDLE_RIGHT" />
+<list id="citizen-stats" size="216 84" pos="-2 16">
+<vatrarow size="100% 13" linewidth="0">
+<vatratext id="citizensAmount" size="198 9" pos="4 2" color="4530959" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+<vatratext size="34 9" pos="0 111" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.show)" />
+<list id="stats" size="216 82" pos="-2 128">
+<vatrarow size="100% 13" linewidth="0">
+<vatratext id="desc" size="198 9" pos="4 2" color="4530959" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+<dropdown id="intervals" size="130 16" pos="38 108" dropDownSize="138 75" maxContentHeight="75" board="field" >
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="130 15" pos="0 0" board="option"/></view>
+</dropdown>
+</view>
+</window>

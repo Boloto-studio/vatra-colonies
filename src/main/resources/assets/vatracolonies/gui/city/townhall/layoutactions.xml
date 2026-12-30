@@ -1,0 +1,27 @@
+<window>
+<layout source="minecolonies:gui/townhall/windowtownhall.xml"/>
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="name" size="9 9" pos="0 0" visible="false"/><buttonimage id="rename" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="map" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="patreon" size="9 9" pos="0 0" board="link" visible="false"/></view>
+<view id="part-city" size="208 212" pos="258 52">
+<vatratext size="200 9" pos="0 4" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.looks)" />
+<buttonimage id="bannerPicker" size="208 20" pos="0 16" board="wood" label="$(gui.vatracolonies.citybook.flag)" />
+<vatratext size="96 9" pos="0 46" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.colour)" />
+<vatratext size="96 9" pos="0 66" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.pack)" />
+<vatratext size="96 9" pos="0 86" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.clothes)" />
+<vatratext size="96 9" pos="0 106" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.names)" />
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="pickColor" size="9 9" pos="0 0" visible="false"/></view>
+<buttonimage id="colonyStylePicker" size="110 16" pos="98 62" board="field" />
+<buttonimage id="resettexture" size="110 16" pos="98 82" board="field" label="$(com.minecolonies.gui.reset)" visible="false"/>
+<dropdown id="nameStylePicker" size="102 16" pos="98 102" dropDownSize="110 45" maxContentHeight="45" board="field" enabled="false">
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="102 15" pos="0 0" board="option"/></view>
+</dropdown>
+<dropdown id="textureStylePicker" size="102 16" pos="98 82" dropDownSize="110 60" maxContentHeight="60" board="field" enabled="false">
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="102 15" pos="0 0" board="option"/></view>
+</dropdown>
+<dropdown id="colorPicker" size="102 16" pos="98 42" dropDownSize="110 75" maxContentHeight="75" board="field" >
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="102 15" pos="0 0" board="option"/></view>
+</dropdown>
+<vatratext size="200 9" pos="0 130" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.building.townhall)" />
+<buttonimage id="build" size="208 20" pos="0 142" board="red" label="$(com.minecolonies.coremod.gui.townhall.build)" />
+<buttonimage id="mercenaries" size="208 20" pos="0 168" board="wood" label="$(com.minecolonies.coremod.gui.townhall.mercenary)" />
+</view>
+</window>

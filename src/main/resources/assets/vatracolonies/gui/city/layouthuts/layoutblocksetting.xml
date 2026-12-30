@@ -1,0 +1,6 @@
+<window size="100% 100%" pause="false" lightbox="false">
+<text id="id" size="0 0" pos="0 0" visible="false"/>
+<vatratext id="desc" size="198 9" pos="4 4" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="trigger" size="110 19" pos="4 16" board="wood" />
+<itemicon id="icon" size="16 16" pos="122 17"/>
+</window>

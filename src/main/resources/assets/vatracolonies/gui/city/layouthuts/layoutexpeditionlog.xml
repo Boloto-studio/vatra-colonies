@@ -1,0 +1,16 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="expedition"/>
+<view size="208 212" pos="258 52">
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="desc" size="9 9" pos="0 0" visible="false"/></view>
+<vatratext id="name" size="208 9" pos="0 3" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="status" size="208 9" pos="0 14" color="8015667" textalign="MIDDLE_LEFT" />
+<view id="healthBar" size="120 11" pos="0 26"><vatratext id="healthLabel" size="30 11" pos="135 10" text="44"/></view>
+<view id="saturationBar" size="120 22" pos="0 38"/>
+<view id="equipment" size="164 16" pos="0 64"/>
+<gradient id="" size="164 36" pos="0 86" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(232,205,180,1.0)" />
+<gradient id="resourcesbg" size="164 80" pos="0 128" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(232,205,180,1.0)" />
+<box size="164 36" pos="0 86" linewidth="1" color="rgba(147,105,70,1.0)"><view id="mobs" size="100% 100%"/></box>
+<box size="164 80" pos="0 128" linewidth="1" color="rgba(147,105,70,1.0)"><view id="resources" size="100% 100%"/></box>
+<image id="rip" source="minecolonies:textures/icons/grave_icon.png" size="8 8" pos="170 131" tooltip="$(com.minecolonies.gui.workerhuts.expedition.killed.tip)" visible="false"/>
+</view>
+</window>

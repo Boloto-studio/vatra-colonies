@@ -1,0 +1,29 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="recipes"/>
+<view size="208 212" pos="258 52">
+<list id="recipes" size="216 184" pos="-2 2">
+<vatrarow size="100% 55" slot="81 18" linewidth="0">
+<gradient id="gradient" size="100% 54" pos="0 0" visible="false" gradientstart="rgba(199,154,120,0.6)" gradientend="rgba(199,154,120,0.6)"/>
+<view id="3x3" size="60 54" pos="0 0"><gradient size="16 16" pos="4 2" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res1" size="16 16" pos="4 2"/>
+<gradient size="16 16" pos="21 2" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res2" size="16 16" pos="21 2"/>
+<gradient size="16 16" pos="38 2" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res3" size="16 16" pos="38 2"/>
+<gradient size="16 16" pos="4 19" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res4" size="16 16" pos="4 19"/>
+<gradient size="16 16" pos="21 19" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res5" size="16 16" pos="21 19"/>
+<gradient size="16 16" pos="38 19" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res6" size="16 16" pos="38 19"/>
+<gradient size="16 16" pos="4 36" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res7" size="16 16" pos="4 36"/>
+<gradient size="16 16" pos="21 36" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res8" size="16 16" pos="21 36"/>
+<gradient size="16 16" pos="38 36" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res9" size="16 16" pos="38 36"/>
+</view>
+<image source="vatracolonies:textures/gui/menus/arrow.png" size="18 13" pos="58 20"/>
+<itemicon id="output" size="16 16" pos="82 19"/>
+<buttonimage id="up" size="15 14" pos="104 11" board="step" label="^" tooltip="$(gui.vatracolonies.citybook.sooner)"/>
+<buttonimage id="down" size="15 14" pos="104 29" board="step" label="v" tooltip="$(gui.vatracolonies.citybook.later)"/>
+<buttonimage id="toggle" size="78 18" pos="124 2" board="wood" label="$(com.minecolonies.coremod.gui.recipe.disable)" />
+<buttonimage id="remove" size="78 18" pos="124 22" board="red" label="$(com.minecolonies.coremod.gui.recipe.remove)" />
+<vatratext id="intermediate" size="78 9" pos="124 43" color="8015667" textalign="MIDDLE" />
+</vatrarow>
+</list>
+<vatratext id="recipestatus" size="100 9" pos="0 196" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="crafting" size="104 20" pos="104 190" board="red" label="$(gui.vatracolonies.citybook.teach)" />
+</view>
+</window>

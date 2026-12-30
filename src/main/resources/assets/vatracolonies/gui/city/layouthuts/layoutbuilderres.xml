@@ -1,0 +1,19 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="materials"/>
+<view size="208 212" pos="258 52">
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="desc" size="9 9" pos="0 0" visible="false"/></view>
+<vatratext id="constructionName" size="208 9" pos="0 3" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="stepprogress" size="208 9" pos="0 14" color="8015667" textalign="MIDDLE_LEFT" />
+<vatratext id="progress" size="208 9" pos="0 25" color="8015667" textalign="MIDDLE_LEFT" />
+<list id="resources" size="216 172" pos="-2 38">
+<vatrarow size="100% 30" slot="3 5" linewidth="0">
+<itemicon id="resourceIcon" size="16 16" pos="4 6"/>
+<vatratext id="resourceName" size="122 9" pos="26 4" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="resourceAvailableNeeded" size="80 9" pos="26 17" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="resourceMissing" size="40 9" pos="108 17" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="resourceAdd" size="50 18" pos="150 9" board="wood" label="$(gui.vatracolonies.citybook.give)" />
+<vatratext id="resourceId" size="1 1" pos="0 0" visible="false"/><vatratext id="resourceQuantity" size="1 1" pos="0 0" visible="false"/>
+</vatrarow>
+</list>
+</view>
+</window>

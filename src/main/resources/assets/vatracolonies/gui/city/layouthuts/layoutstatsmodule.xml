@@ -1,0 +1,14 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading="stats"/>
+<view size="208 212" pos="258 52">
+<vatratext size="34 9" pos="0 6" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.show)" />
+<dropdown id="intervals" size="130 16" pos="38 3" dropDownSize="138 75" maxContentHeight="75" board="field" >
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="130 15" pos="0 0" board="option"/></view>
+</dropdown>
+<list id="stats" size="216 184" pos="-2 26">
+<vatrarow size="100% 14" linewidth="0">
+<vatratext id="desc" size="198 9" pos="4 2" color="4530959" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+</view>
+</window>
