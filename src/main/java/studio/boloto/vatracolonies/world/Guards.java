@@ -23,6 +23,10 @@ public final class Guards {
         return owned(entity) == 0;
     }
 
+    public static boolean isNoble(final Entity entity) {
+        return "villager_noble".equals(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).getPath());
+    }
+
     public static boolean isHired(final Entity entity) {
         return owned(entity) == 1;
     }

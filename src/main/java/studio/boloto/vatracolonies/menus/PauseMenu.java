@@ -42,7 +42,7 @@ final class PauseMenu extends MenuScreen {
     private final Player player = Minecraft.getInstance().player;
     private final CharacterView character = new CharacterView(Stances.of(TitleNames.own().chosen()));
     private final int rewards = OtherMods.questRewards(player);
-    private final List<Paths.Path> paths = Paths.all();
+    private List<Paths.Path> paths = Paths.all();
     private final List<Coming> coming = new ArrayList<>();
     private final List<Wood> rising = new ArrayList<>();
     private boolean picking;
@@ -122,6 +122,16 @@ final class PauseMenu extends MenuScreen {
         tile.tip(!tile.active ? text("missing", label) : key == null ? label : OtherMods.withKey(label, key));
         right(2 + k, tile);
         return tile;
+    }
+
+    /** Points spent in the skill book arrive from the server a moment after this menu is back. */
+    @Override
+    public void tick() {
+        super.tick();
+        List<Paths.Path> now = Paths.all();
+        if (now.equals(paths)) return;
+        paths = now;
+        rebuildWidgets();
     }
 
     private void opened(boolean worked) {

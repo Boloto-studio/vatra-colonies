@@ -2,6 +2,7 @@ package studio.boloto.vatracolonies.world;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -9,8 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.animal.IronGolem;
@@ -19,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -47,7 +47,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID)
 public final class VillageChests {
     private static final String VILLAGE = "VatraVillage";
-    private static final int ONE_THING = 4, AROUND = 48;
+    private static final int ONE_THING = 4, AROUND = 48, WARNINGS = 2;
     /** Villagers' opinion right after a theft. A full day takes 50 off, so it lasts for more than one. */
     private static final int OPINION = -175;
 
@@ -152,9 +152,11 @@ public final class VillageChests {
         final AABB around = new AABB(chest.getBlockPos()).inflate(AROUND, 24, AROUND);
         final List<Villager> villagers = level.getEntitiesOfClass(Villager.class, around, villager -> villager.isAlive() && !villager.isBaby());
         if (villagers.isEmpty()) return; // nobody left who could mind
-        final double sum = VillageMemory.of(level).add(player.getUUID(), chest.getPersistentData().getLong(VILLAGE), things,
-                level.getGameTime(), WorldConfig.FORGET_MINUTES.get() * 1200.0);
-        if (sum > WorldConfig.ANGRY_AT.get()) {
+        final VillageMemory memory = VillageMemory.of(level);
+        final long village = chest.getPersistentData().getLong(VILLAGE);
+        final double sum = memory.add(player.getUUID(), village, things, level.getGameTime(), WorldConfig.FORGET_MINUTES.get() * 1200.0);
+        final int warning = sum > WorldConfig.WARN_AT.get() && sum <= WorldConfig.ANGRY_AT.get() ? memory.warn(player.getUUID(), village) : 0;
+        if (sum > WorldConfig.ANGRY_AT.get() || warning > WARNINGS) {
             for (final Villager villager : villagers) {
                 final int missing = villager.getPlayerReputation(player) - OPINION;
                 if (missing > 0) villager.getGossips().add(player.getUUID(), GossipType.MAJOR_NEGATIVE, (missing + 4) / 5);
@@ -163,8 +165,8 @@ public final class VillageChests {
             callGuards(level, player, villagers, around);
             player.displayClientMessage(Component.translatable("vatracolonies.village.angry"), true);
             player.playNotifySound(SoundEvents.BELL_BLOCK, player.getSoundSource(), 1, 0.8f);
-        } else if (sum > WorldConfig.WARN_AT.get()) {
-            player.displayClientMessage(Component.translatable("vatracolonies.village.warning"), true);
+        } else if (warning > 0) {
+            player.displayClientMessage(Component.translatable(warning < WARNINGS ? "vatracolonies.village.warning" : "vatracolonies.village.last_warning"), true);
             player.playNotifySound(SoundEvents.VILLAGER_NO, player.getSoundSource(), 1, 1);
         }
     }
@@ -178,20 +180,23 @@ public final class VillageChests {
         if (event.getEntity() instanceof Villager && event.getSource().getEntity() instanceof final Mob mob && Guards.isFree(mob)) event.setCanceled(true);
     }
 
-    /** Fills the village up to the set number of guards. */
-    private static void callGuards(final ServerLevel level, final Player player, final List<Villager> villagers, final AABB around) {
-        final int wanted = WorldConfig.EXTRA_GUARDS.get();
-        if (wanted == 0) return;
-        final int here = level.getEntitiesOfClass(Mob.class, around, mob -> mob instanceof IronGolem || Guards.isFree(mob)).size();
+    /** Every free soldier and golem nearby goes for the thief, and more come running until there are as many soldiers as set. */
+    private static void callGuards(final ServerLevel level, final ServerPlayer player, final List<Villager> villagers, final AABB around) {
+        int soldiers = 0;
+        for (final Mob mob : level.getEntitiesOfClass(Mob.class, around, mob -> mob instanceof IronGolem golem ? !golem.isPlayerCreated() : Guards.isFree(mob))) {
+            mob.setTarget(player);
+            // golems are slow and a noble is no guard; someone who can't get to the thief doesn't count either
+            if (!(mob instanceof IronGolem) && !Guards.isNoble(mob) && reaches(mob, player)) soldiers++;
+        }
         final List<Villager> farthest = villagers.stream().sorted(Comparator.comparingDouble(villager -> -villager.distanceToSqr(player))).toList();
         final String[] kinds = {"recruit", "recruit_shieldman", "bowman"};
-        for (int i = here; i < wanted; i++) {
-            final EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation("recruits", kinds[i % kinds.length]));
-            if (type == null || !ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation("recruits", kinds[i % kinds.length]))) return;
-            final Entity guard = type.create(level);
-            if (guard == null) return;
-            final Villager from = farthest.get(i % farthest.size());
-            guard.moveTo(from.getX(), from.getY(), from.getZ(), level.random.nextFloat() * 360, 0);
+        for (int i = soldiers; i < WorldConfig.EXTRA_GUARDS.get(); i++) {
+            final ResourceLocation id = new ResourceLocation("recruits", kinds[i % kinds.length]);
+            if (!ForgeRegistries.ENTITY_TYPES.containsKey(id) || !(ForgeRegistries.ENTITY_TYPES.getValue(id).create(level) instanceof final Mob guard)) return;
+            if (!placeNear(level, guard, player)) {
+                final Villager from = farthest.get(i % farthest.size());
+                guard.moveTo(from.getX(), from.getY(), from.getZ(), level.random.nextFloat() * 360, 0);
+            }
             try {
                 guard.getClass().getMethod("initSpawn").invoke(guard); // gives them their equipment
             } catch (final ReflectiveOperationException e) {
@@ -199,6 +204,26 @@ public final class VillageChests {
                 return;
             }
             level.addFreshEntity(guard);
+            guard.setTarget(player);
         }
+    }
+
+    /** Outside, 14 to 26 blocks from the thief, on firm ground. */
+    private static boolean placeNear(final ServerLevel level, final Mob guard, final ServerPlayer player) {
+        for (int tries = 0; tries < 24; tries++) {
+            final double angle = level.random.nextDouble() * Math.PI * 2, far = 14 + level.random.nextDouble() * 12;
+            final BlockPos column = BlockPos.containing(player.getX() + Math.cos(angle) * far, player.getY(), player.getZ() + Math.sin(angle) * far);
+            if (!level.isLoaded(column)) continue;
+            final BlockPos feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+            if (Math.abs(feet.getY() - player.getY()) > 8 || !level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)) continue;
+            guard.moveTo(feet.getX() + .5, feet.getY(), feet.getZ() + .5, level.random.nextFloat() * 360, 0);
+            if (level.noCollision(guard) && !level.containsAnyLiquid(guard.getBoundingBox())) return true;
+        }
+        return false;
+    }
+
+    /** Near and roughly on the same floor. The soldiers' path finding runs on another thread, so it can't say right away whether there's a way. */
+    private static boolean reaches(final Mob mob, final Player player) {
+        return mob.distanceToSqr(player) < 32 * 32 && Math.abs(mob.getY() - player.getY()) < 8;
     }
 }

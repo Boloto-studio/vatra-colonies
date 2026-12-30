@@ -85,6 +85,7 @@ dependencies {
     compileOnly fg.deobf("blank:xaerominimap:26.6.0")
     compileOnly fg.deobf("blank:xaeroworldmap:1.47.0")
     compileOnly fg.deobf("blank:reactivemusic:0.3.0")
+    compileOnly fg.deobf("blank:corpse:1.0.20")
 }
 
 tasks.named('processResources', ProcessResources).configure {

@@ -66,3 +66,4 @@ from_pack drinkbeer-1.0.5.jar 9daf9a45b30dca5a8bb09f975d73638304dd61b81b49c8f31d
 from_pack xaerominimap-26.6.0.jar 9b39cd06094d7631c8614d172d0ba8399c71c981530af417f12a7909fcb855bd 'xaerominimap-forge-'
 from_pack xaeroworldmap-1.47.0.jar 88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b 'xaeroworldmap-forge-'
 from_pack reactivemusic-0.3.0.jar 6c6d8d8cc721c136fb48a195064d8214a0dcb8319778b0c71dae2da0bc36f12d 'reactivemusic-'
+from_pack corpse-1.0.20.jar 552237475b031dea2294ab1b5a8300b718eb1e4b0cb2e5b1731618a768cdd7df 'corpse-forge-'

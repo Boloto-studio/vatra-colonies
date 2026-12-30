@@ -511,6 +511,7 @@
   "vatracolonies.skill_cost.one": "Costs 1 point",
   "vatracolonies.skill_cost": "Costs %s points",
   "vatracolonies.village.warning": "The villagers are watching you. Take much more and they will defend what is theirs.",
+  "vatracolonies.village.last_warning": "Last warning! Take one more thing from this village and its guards will come for you.",
   "vatracolonies.village.angry": "Thief! The village's guards are after you.",
   "vatracolonies.menus.paused": "Paused",
   "vatracolonies.menus.back_to_game": "Back to game",
