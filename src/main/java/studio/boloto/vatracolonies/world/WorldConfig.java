@@ -11,6 +11,8 @@ public final class WorldConfig {
     static final ForgeConfigSpec.DoubleValue SPAWNER_HARDNESS;
     static final ForgeConfigSpec.DoubleValue HARDNESS_PER_LOG, HARDNESS_BY_WIDTH, TREE_HARDNESS_MAX;
     static final ForgeConfigSpec.BooleanValue GUARD_CHESTS;
+    /** Of a city's adults, how many go to the tavern in the evening. */
+    public static final ForgeConfigSpec.DoubleValue TAVERN_SHARE;
     static final ForgeConfigSpec.IntValue WARN_AT, ANGRY_AT, FORGET_MINUTES, EXTRA_GUARDS;
 
     static {
@@ -38,6 +40,8 @@ public final class WorldConfig {
         FORGET_MINUTES = builder.comment("Minutes of play until the village forgets one thing.").defineInRange("forgetMinutes", 10, 1, 10000);
         EXTRA_GUARDS = builder.comment("When a village gets angry and has fewer guards nearby than this, more come running. Needs Villager Recruits. 0 = off.")
                 .defineInRange("guardsWhenAngry", 4, 0, 12);
+        builder.pop().push("cities");
+        TAVERN_SHARE = builder.comment("The share of a city's adults who spend the evening in the tavern, never more than it has seats. 0 = off.").defineInRange("tavernEvenings", 0.33, 0, 1);
         builder.pop();
         SPEC = builder.build();
     }

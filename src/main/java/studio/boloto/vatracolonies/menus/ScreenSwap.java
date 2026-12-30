@@ -182,6 +182,30 @@ public final class ScreenSwap {
             }
         },
         /** Opened from the pause menu. If it breaks, the button opens Minecraft's own list. */
+        /** The notice boards of the mod Bountiful. */
+        BOARD {
+            @Override
+            boolean replaces(Screen screen) {
+                return screen.getClass().getName().equals("io.ejekta.bountiful.client.BoardScreen");
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.board;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return NoticeBoard.of(usual);
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                Minecraft.getInstance().player.closeContainer();
+                return null;
+            }
+        },
+        /** In place of the animal mod's book. If it breaks, that one opens again. */
         STATS {
             @Override
             boolean replaces(Screen screen) {

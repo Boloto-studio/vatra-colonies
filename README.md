@@ -354,3 +354,13 @@ Art: `ui-kit/generated/ability_v1/small.py` in the workspace.
 ## Names of furniture, first moves, parties (1.48.0)
 - `mixin/furniture`: Valhelsia's 17 colours of a chair shared one name, and builders sort materials by name, so they asked for the wrong one. Each has its own name now.
 - `fighting/FirstMoves` teaches everybody Epic Fight's roll. `party/Parties.onAttack`: members and their animals can't hurt each other.
+
+## Evenings at the tavern
+
+From dusk (12000) some citizens go to the tavern instead of to bed, sit on its marked seats with a mug and go home at a random time before 17000. `[cities] tavernEvenings` in the world's server config is the share of the adults
+(0.33, 0 = nobody). Guards, children, and sick, hurt, hungry or mourning citizens don't go; a raid sends everyone home. With three or more guests the client plays, one after another, every OGG in `assets/vatra/sounds/tavern/` of any
+resource pack, quieter with distance, and Reactive Music steps back. Without recordings nobody sings. Code: `tavern/Evenings` (server), `tavern/TavernSongs` (client).
+
+## Notice boards
+
+With the mod Bountiful installed, its board opens our `NoticeBoard` window: pinned notes, "Take the job", and the player's own jobs below with "Hand in". Without the mod nothing of it is loaded. Off switch: `[menus] newNoticeBoard`.
