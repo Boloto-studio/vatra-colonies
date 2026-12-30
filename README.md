@@ -344,6 +344,10 @@ Corpse's "Transfer items" puts accessories back on first (`body/Accessories`, Cu
   `assets/vatracolonies/encyclopedia/fighting.json` (weapon > kind > move: keys and Epic Fight animations); `MoveFilm` plays them with the player's own skin. Keys are shown as the player set them.
 - To add a part: a value in `Part`, its list in `build()` and its page in `below()`. After updating Epic Fight, look at a few moves: an animation it renamed is left out.
 
+## Small shields (1.49.1)
+`hud/SmallShields`: Epic Fight's other skills that have something to show (berserker, guard, revelation and all passive ones), beside `AbilityCharge`. Four in a row, then a second row. A skill of another mod that draws its own icon keeps it.
+Art: `ui-kit/generated/ability_v1/small.py` in the workspace.
+
 ## Names of furniture, first moves, parties (1.48.0)
 - `mixin/furniture`: Valhelsia's 17 colours of a chair shared one name, and builders sort materials by name, so they asked for the wrong one. Each has its own name now.
 - `fighting/FirstMoves` teaches everybody Epic Fight's roll. `party/Parties.onAttack`: members and their animals can't hurt each other.
