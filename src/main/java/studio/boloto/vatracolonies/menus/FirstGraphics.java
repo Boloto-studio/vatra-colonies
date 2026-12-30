@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import org.slf4j.Logger;
  */
 final class FirstGraphics {
     private static final Logger LOG = LogUtils.getLogger();
+    private static final String SIZED = "The interface size is automatic since version 0.1.0.\n";
     private static boolean looked;
 
     private FirstGraphics() {}
@@ -25,16 +27,34 @@ final class FirstGraphics {
         looked = true;
         Minecraft minecraft = Minecraft.getInstance();
         Path file = minecraft.gameDirectory.toPath().resolve("vatra_graphics.txt");
-        if (Files.exists(file)) return;
+        if (Files.exists(file)) {
+            sizeOnce(minecraft, file);
+            return;
+        }
         String card = GlUtil.getRenderer(), choice = fitting(card, Runtime.getRuntime().availableProcessors());
         try {
-            Files.writeString(file, "Vatra picked its graphics settings on the first start: " + choice + ", for " + card + "\nDelete this file to let it pick again.\n");
+            Files.writeString(file, "Vatra picked its graphics settings on the first start: " + choice + ", for " + card + "\nDelete this file to let it pick again.\n" + SIZED);
         } catch (IOException e) {
             LOG.error("Could not write {}", file, e); // then it would pick at every start and undo what the player changes
             return;
         }
         LOG.info("First start: {} graphics for {}", choice, card);
         SettingsPages.take(choice, minecraft.options);
+    }
+
+    /** The pack used to start everyone with size 3, which is small on anything finer than full HD. Who still has it gets the automatic one, once. */
+    private static void sizeOnce(Minecraft minecraft, Path file) {
+        try {
+            if (Files.readString(file).contains(SIZED.trim())) return;
+            Files.writeString(file, SIZED, StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            LOG.error("Could not update {}", file, e);
+            return;
+        }
+        if (minecraft.options.guiScale().get() != 3) return;
+        minecraft.options.guiScale().set(0);
+        minecraft.options.save();
+        minecraft.tell(minecraft::resizeDisplay); // not while a screen is being set up
     }
 
     /** @param threads how many things the processor can do at once */

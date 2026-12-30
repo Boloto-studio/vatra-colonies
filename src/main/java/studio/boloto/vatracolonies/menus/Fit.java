@@ -17,7 +17,9 @@ public record Fit(float scale, int x, int y, int width, int height) {
         if (scale < 1) {
             // whole pixels stay sharp, but only while that isn't tiny
             int whole = (int) Math.floor(scale * pixels + 1e-3);
-            if (whole >= 2) scale = (float) (whole / pixels);
+            // on fine screens half a pixel more doesn't show, and squarer ones need the room
+            if (whole >= 3 && scale * pixels >= whole + .5) scale = (float) ((whole + .5) / pixels);
+            else if (whole >= 2) scale = (float) (whole / pixels);
         }
         return new Fit(scale, middle ? Math.max(0, Math.round((width - W * scale) / 2)) : 0, Math.max(0, Math.round((height - H * scale) / 2)), width, height);
     }

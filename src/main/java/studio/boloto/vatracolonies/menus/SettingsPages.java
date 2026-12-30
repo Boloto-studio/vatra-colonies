@@ -194,7 +194,7 @@ final class SettingsPages {
     }
 
     private void screen() {
-        int sizes = minecraft.getWindow().calculateScale(0, minecraft.isEnforceUnicode()) + 1;
+        int sizes = minecraft.getWindow().calculateScale(AutoSize.LARGEST, minecraft.isEnforceUnicode()) + 1;
         choose("size", sizes, Math.min(options.guiScale().get(), sizes - 1), k -> k == 0 ? text("size.auto") : Component.literal(Integer.toString(k)), k -> {
             set(MenusConfig.biggerText, false);
             size(k);
@@ -265,10 +265,11 @@ final class SettingsPages {
     }
 
     private void accessibility() {
-        int most = minecraft.getWindow().calculateScale(0, minecraft.isEnforceUnicode()), now = minecraft.getWindow().calculateScale(options.guiScale().get(), minecraft.isEnforceUnicode());
+        int most = minecraft.getWindow().calculateScale(AutoSize.LARGEST, minecraft.isEnforceUnicode()), now = AutoSize.used(options.guiScale().get());
         toggle("bigger_text", MenusConfig.biggerText::get, on -> {
             set(MenusConfig.biggerText, on);
-            size(Math.max(1, Math.min(most, now + (on ? 1 : -1))));
+            int next = Math.max(1, Math.min(most, now + (on ? 1 : -1)));
+            size(!on && next == AutoSize.used(0) ? 0 : next);
         }).active = MenusConfig.biggerText.get() || now < most;
         toggle("dark_text", () -> options.textBackgroundOpacity().get() > 0, on -> options.textBackgroundOpacity().set(on ? .5 : 0));
         toggle("flashes", () -> !options.hideLightningFlash().get(), on -> options.hideLightningFlash().set(!on));

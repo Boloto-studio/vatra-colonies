@@ -53,6 +53,6 @@ public final class HudConfig {
     /** How much to scale the top left corner, so that every drawn pixel covers a whole number of screen pixels. */
     static float panelScale() {
         double gui = Minecraft.getInstance().getWindow().getGuiScale();
-        return (float) (Math.max(1, Math.round(gui * panelSize.get() / 100)) / gui);
+        return (float) (Math.max(1, Math.round(gui * panelSize.get() / 100 - .01)) / gui);
     }
 }
