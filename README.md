@@ -205,6 +205,8 @@ only saved in `vatra-reports/`. Nothing is sent unless the player presses Send.
 ## Vatra's own music (1.22.0)
 Reactive Music plays either its built-in songs or a custom list, never both. The pack's list is `resourcepacks/VatraMusic/ReactiveMusic.yaml`
 with its songs in `music/`. `SongLoaderMixin` takes any song missing from that folder out of Reactive Music itself.
+Names that start with `minecraft/` are Minecraft's own songs (1.46.2): `minecraft/game/calm1` is `minecraft:sounds/music/game/calm1.ogg`. `SoundtrackPlayer` reads
+them from the player's own game files, so no Mojang music is in the pack, and evens out how loud they are.
 
 ## Battle mode and stamina (1.26.0)
 - `client/AutoBattle`: battle mode follows the held item. Only a change of slot or item decides, so the key's choice stays until then. Food and

@@ -63,3 +63,4 @@ from_pack architectury-9.2.14.jar 218b471d0b8a1f6cda14cfc1beb9eeb0df54304500acc6
 from_pack customnpcs-1.20.1.jar d1e7ac5d82bd50f89cef0b2ca512bad412ccafbe6d87430669971a71e35659ba 'CustomNPCs-'
 from_pack recruits-1.14.2.3.jar 7b1f5c63932d020cf4414f99a30aa48568be1dfb8d8042a9374cb5503ae5ff12 'recruits-'
 from_pack drinkbeer-1.0.5.jar 9daf9a45b30dca5a8bb09f975d73638304dd61b81b49c8f31dd3d7c138826c5d 'drinkbeer-refill-'
+from_pack reactivemusic-0.3.0.jar 6c6d8d8cc721c136fb48a195064d8214a0dcb8319778b0c71dae2da0bc36f12d 'reactivemusic-'
