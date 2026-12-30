@@ -1,0 +1,7 @@
+<window size="400 302" pause="false" lightbox="true">
+<vatrasheet size="400 302" pos="0 0" heading="supplies" />
+<buttonimage id="cancel" size="18 17" pos="376 2" board="x" label="x" />
+<vatratext id="text" size="356 192" pos="22 64" color="4530959" textalign="TOP_LEFT" wrap="true" />
+<buttonimage id="colonyStylePicker" size="172 20" pos="22 262" board="wood" label="$(com.minecolonies.core.gui.supplies.selectstyle)" />
+<buttonimage id="place" size="172 20" pos="206 262" board="red" />
+</window>

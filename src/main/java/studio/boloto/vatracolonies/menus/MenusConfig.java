@@ -4,7 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 /** The [menus] part of config/vatracolonies-client.toml: every replaced screen can be given back to the game (and to FancyMenu). */
 public final class MenusConfig {
-    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal, tabs, factions, skills, build, city, cityItems, board;
+    static ForgeConfigSpec.BooleanValue pause, settings, main, biggerText, guide, guideBeside, itemWall, worlds, journal, tabs, factions, skills, build, styles, city, cityItems, board;
 
     private MenusConfig() {}
 
@@ -48,6 +48,7 @@ public final class MenusConfig {
         factions = builder.comment("Vatra's own book of factions and alliances. Off: the windows of Custom NPCs and Recruits.").define("newFactions", true);
         skills = builder.comment("Vatra's own skill trees screen. Off: the one of Pufferfish's Skills.").define("newSkills", true);
         build = builder.comment("Vatra's own building window, with styles, variants and woods. Off: Structurize's.").define("newBuildingWindow", true);
+        styles = builder.comment("Vatra's own page to choose a city's style on. Off: Structurize's list.").define("newStylePicker", true);
         city = builder.comment("The city's buildings and town hall as a book with a list of contents. Off: MineColonies' own windows with tabs at the side.").define("newCityBook", true);
         board = builder.comment("The notice boards in villages as a wooden board with pinned notes. Off: Bountiful's own window.").define("newNoticeBoard", true);
         cityItems = builder.comment("Racks, building chests, graves, citizens' bags and recipe teaching as drawn furniture. Off: MineColonies' grey ones.").define("newCityStorage", true);

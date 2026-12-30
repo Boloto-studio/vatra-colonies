@@ -292,6 +292,28 @@ public final class ScreenSwap {
                 return before;
             }
         },
+        /** If it breaks, the usual list of styles opens the next time. */
+        STYLES {
+            @Override
+            boolean replaces(Screen screen) {
+                return OtherMods.has("structurize") && StyleMenu.replaces(screen);
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.styles;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new StyleMenu((com.ldtteam.structurize.client.gui.WindowSwitchPack) ((com.ldtteam.blockui.BOScreen) usual).getWindow());
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
+            }
+        },
         /** The crafting guide replaces no screen; without it the pages beside the crafting grid are Minecraft's own again. */
         GUIDE {
             @Override

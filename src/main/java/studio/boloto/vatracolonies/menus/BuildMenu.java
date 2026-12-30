@@ -119,9 +119,11 @@ public final class BuildMenu extends MenuScreen {
     private void open(Building b) {
         Plan last = plan;
         building = b;
+        String city = StructurePacks.selectedPack == null ? "" : StructurePacks.selectedPack.getName(); // what was picked for the city, until something is built
         // the same style as before where there is one
         Plan start = b.plans().stream().filter(p -> last != null && p.pack().equals(last.pack())).findFirst()
-                .or(() -> b.plans().stream().filter(p -> last != null && p.style() == last.style()).findFirst()).orElse(b.plans().get(0));
+                .or(() -> b.plans().stream().filter(p -> last != null && p.style() == last.style()).findFirst())
+                .or(() -> b.plans().stream().filter(p -> last == null && p.pack().equals(city)).findFirst()).orElse(b.plans().get(0));
         choose(start, last != null && last.pack().equals(start.pack()));
         scroll = 0;
         page = b.many() ? Page.PIECES : Page.DESIGN;

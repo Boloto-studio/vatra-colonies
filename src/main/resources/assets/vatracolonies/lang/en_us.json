@@ -2161,6 +2161,7 @@
   "block.minecraft.banner.vatracolonies.spruce.green": "Green Spruce",
   "block.minecraft.banner.vatracolonies.spruce.red": "Red Spruce",
   "block.minecraft.banner.vatracolonies.spruce.black": "Black Spruce",
+  "gui.vatracolonies.citybook.supplies": "A place for your city",
   "gui.vatracolonies.citybook.search": "Search...",
   "gui.vatracolonies.citybook.anybuilder": "Any builder",
   "gui.vatracolonies.citybook.flipshown": "Flip shown",
