@@ -1,7 +1,7 @@
 <window>
 <layout source="minecolonies:gui/citizen/nav.xml"/>
 <view id="part-requests" size="208 212" pos="258 52">
-<list id="requests" size="216 208" pos="-2 2">
+<list id="requests" size="216 208" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.requests)" emptycolor="8015667" >
 <vatrarow id="requestx" size="100% 42" linewidth="0">
 <layout source="minecolonies:gui/layouthuts/layoutrequeststree.xml"/>
 </vatrarow>

@@ -9,7 +9,7 @@ import studio.boloto.vatracolonies.menus.MenusConfig;
 
 /**
  * MineColonies' windows keep their code, but read our layout when there is one: {@code minecolonies:gui/x.xml} becomes
- * {@code vatracolonies:gui/city/x.xml}. A window without one looks as MineColonies made it. The layouts come from drafts/city-menus/layouts.py.
+ * {@code vatracolonies:gui/city/x.xml}; the same for the windows MineColonies Tweaks and Compatibility add. A window without one looks as MineColonies made it. The layouts come from drafts/city-menus/layouts.py.
  */
 public final class CityLayouts {
     private static boolean ready;
@@ -17,8 +17,14 @@ public final class CityLayouts {
     private CityLayouts() {}
 
     public static ResourceLocation swap(ResourceLocation layout) {
-        if (!layout.getNamespace().equals("minecolonies") || !layout.getPath().startsWith("gui/") || !MenusConfig.cityBook()) return layout;
-        ResourceLocation ours = new ResourceLocation(VatraColonies.MOD_ID, "gui/city/" + layout.getPath().substring(4));
+        String from = switch (layout.getNamespace()) {
+            case "minecolonies" -> "";
+            case "minecolonies_tweaks" -> "tweaks/";
+            case "minecolonies_compatibility" -> "compat/";
+            default -> null;
+        };
+        if (from == null || !layout.getPath().startsWith("gui/") || !MenusConfig.cityBook()) return layout;
+        ResourceLocation ours = new ResourceLocation(VatraColonies.MOD_ID, "gui/city/" + from + layout.getPath().substring(4));
         if (Minecraft.getInstance().getResourceManager().getResource(ours).isEmpty()) return layout;
         prepare();
         return ours;
@@ -30,6 +36,7 @@ public final class CityLayouts {
         Loader.INSTANCE.register("vatrabook", CityBook::new);
         Loader.INSTANCE.register("vatratext", CityText::new);
         Loader.INSTANCE.register("vatrarow", CityRow::new);
+        Loader.INSTANCE.register("vatrasearch", CityParts.Search::new);
         Loader.INSTANCE.register("vatrasheet", CitySheet::new);
         Loader.INSTANCE.register("vatraface", CityParts.Face::new);
         Loader.INSTANCE.register("vatrameter", CityParts.Meter::new);

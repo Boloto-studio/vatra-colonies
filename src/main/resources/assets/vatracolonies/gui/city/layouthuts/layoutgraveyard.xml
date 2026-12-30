@@ -2,7 +2,7 @@
 <vatrabook id="vatra-book" size="492 294" pos="0 0" heading="graves"/>
 <view size="208 212" pos="258 52">
 <vatratext size="200 9" pos="0 3" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.graveyard.graves)" />
-<list id="graves" size="216 108" pos="-2 14">
+<list id="graves" size="216 108" pos="-2 14" emptytext="$(gui.vatracolonies.citybook.none.graves)" emptycolor="8015667" >
 <vatrarow size="100% 34" linewidth="0">
 <vatratext id="name" size="190 9" pos="6 3" color="4530959" textalign="MIDDLE_LEFT" />
 <vatratext id="dist" size="190 9" pos="6 13" color="8015667" textalign="MIDDLE_LEFT" />
@@ -10,7 +10,7 @@
 </vatrarow>
 </list>
 <vatratext size="200 9" pos="0 128" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.graveyard.rip)" />
-<list id="citizen" size="216 70" pos="-2 140">
+<list id="citizen" size="216 70" pos="-2 140" emptytext="$(gui.vatracolonies.citybook.none.buried)" emptycolor="8015667" >
 <vatrarow size="100% 14" linewidth="0">
 <vatratext id="citizenName" size="190 9" pos="6 2" color="4530959" textalign="MIDDLE_LEFT" />
 </vatrarow>

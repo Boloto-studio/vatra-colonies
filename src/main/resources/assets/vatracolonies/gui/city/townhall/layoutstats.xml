@@ -3,13 +3,13 @@
 <view id="part-stats" size="208 212" pos="258 52">
 <vatratext size="120 9" pos="0 4" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.population)" />
 <vatratext id="totalCitizens" size="86 9" pos="122 4" color="4530959" textalign="MIDDLE_RIGHT" />
-<list id="citizen-stats" size="216 84" pos="-2 16">
+<list id="citizen-stats" size="216 84" pos="-2 16" >
 <vatrarow size="100% 13" linewidth="0">
 <vatratext id="citizensAmount" size="198 9" pos="4 2" color="4530959" textalign="MIDDLE_LEFT" />
 </vatrarow>
 </list>
 <vatratext size="34 9" pos="0 111" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.show)" />
-<list id="stats" size="216 82" pos="-2 128">
+<list id="stats" size="216 82" pos="-2 128" emptytext="$(gui.vatracolonies.citybook.none.stats)" emptycolor="8015667" >
 <vatrarow size="100% 13" linewidth="0">
 <vatratext id="desc" size="198 9" pos="4 2" color="4530959" textalign="MIDDLE_LEFT" />
 </vatrarow>

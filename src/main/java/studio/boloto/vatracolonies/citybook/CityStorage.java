@@ -9,6 +9,11 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderNameTagEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import studio.boloto.vatracolonies.VatraColonies;
 import studio.boloto.vatracolonies.menus.Art;
 
@@ -19,6 +24,7 @@ import java.util.List;
  * The slots stay where MineColonies puts them; the pictures (ui-kit/generated/city_v1) are cut so that every slot has its compartment, however
  * many there are. In the pictures the panel's corner is at 60, 60.
  */
+@Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID, value = Dist.CLIENT)
 public final class CityStorage {
     private static final int AT = 60, W = 330, PALE = 0xFFF0CAB0;
 
@@ -46,7 +52,24 @@ public final class CityStorage {
             g.blit(of("citizen"), x + 173, y - AT, AT + 173, 0, W - AT - 173, 190, W, 190);
         } else card(g, screen, slots, x, y);
         satchel(g, x - 40, y + bagTop - 128);
-        if (citizen) WindowCitizenInventory.renderEntityInInventoryFollowsMouse(g, x + 197, y + 88, 30, x + 51 - mouseX, y + 25 - mouseY, ((ContainerCitizenInventory) screen.getMenu()).getEntity());
+        if (citizen) unnamed(() -> WindowCitizenInventory.renderEntityInInventoryFollowsMouse(g, x + 197, y + 88, 30, x + 51 - mouseX, y + 25 - mouseY, ((ContainerCitizenInventory) screen.getMenu()).getEntity()));
+    }
+
+    private static boolean unnamed;
+
+    /** Draws a citizen without the name over their head: the screen says it already. */
+    static void unnamed(Runnable figure) {
+        unnamed = true;
+        try {
+            figure.run();
+        } finally {
+            unnamed = false;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onNameTag(RenderNameTagEvent event) {
+        if (unnamed) event.setResult(Event.Result.DENY);
     }
 
     /**

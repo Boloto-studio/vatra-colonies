@@ -12,6 +12,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.fml.ModList;
 import studio.boloto.vatracolonies.menus.Art;
 
 import java.util.List;
@@ -28,6 +29,8 @@ public class CityButton extends ButtonImage {
     public CityButton(PaneParams params) {
         super(params);
         look = params.getString("board", "wood");
+        // a button that another mod's code answers to
+        if (params.hasAttribute("needs") && !ModList.get().isLoaded(params.getString("needs", ""))) setVisible(false);
     }
 
     private String words() {
@@ -38,8 +41,8 @@ public class CityButton extends ButtonImage {
     /** Whether the words mean on; null if they mean something else. */
     private Boolean state() {
         if (image != null && image.getPath().contains("builder_button_mini")) return image.getPath().contains("_check");
-        // the postbox's switch says so with signs
-        if (words().equals("\u2713")) return true;
+        // the postbox and the repair list say so with signs
+        if (words().equals("\u2713") || words().equals("O")) return true;
         if (words().equals("X")) return false;
         MutableComponent text = getText();
         if (text == null || !(text.getContents() instanceof TranslatableContents words)) return null;

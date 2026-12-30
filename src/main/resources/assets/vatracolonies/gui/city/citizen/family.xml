@@ -7,13 +7,13 @@
 <vatratext size="200 9" pos="0 46" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.family.partner)" />
 <vatratext id="partner" size="204 9" pos="2 59" color="4530959" textalign="MIDDLE_LEFT" />
 <vatratext size="200 9" pos="0 78" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.family.siblings)" />
-<list id="siblings" size="216 53" pos="-2 90">
+<list id="siblings" size="216 53" pos="-2 90" emptytext="$(gui.vatracolonies.citybook.none.kin)" emptycolor="8015667" >
 <vatrarow size="100% 13" linewidth="0">
 <vatratext id="name" size="196 9" pos="4 2" color="4530959" textalign="MIDDLE_LEFT" />
 </vatrarow>
 </list>
 <vatratext size="200 9" pos="0 148" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.family.children)" />
-<list id="children" size="216 53" pos="-2 160">
+<list id="children" size="216 53" pos="-2 160" emptytext="$(gui.vatracolonies.citybook.none.kin)" emptycolor="8015667" >
 <vatrarow size="100% 13" linewidth="0">
 <vatratext id="name" size="196 9" pos="4 2" color="4530959" textalign="MIDDLE_LEFT" />
 </vatrarow>

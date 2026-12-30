@@ -1,17 +1,17 @@
-<window size="280 280" pause="false" lightbox="true">
-<vatrasheet size="280 280" pos="0 0" heading="chooseitem" close="true" />
-<itemicon id="resourceIcon" size="16 16" pos="23 43"/>
-<vatratext id="resourceName" size="120 9" pos="46 47" color="4530959" textalign="MIDDLE_LEFT" />
-<input id="qty" size="32 14" pos="172 44" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
-<vatratext id="qtylabel" size="50 9" pos="208 47" color="8015667" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.scan.select.stack)" />
-<input id="name" size="230 14" pos="24 65" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
-<list id="resources" size="240 150" pos="20 84">
+<window size="280 286" pause="false" lightbox="true">
+<vatrasheet size="280 286" pos="0 0" heading="chooseitem" close="true" />
+<itemicon id="resourceIcon" size="16 16" pos="23 49" />
+<vatratext id="resourceName" size="120 9" pos="46 53" color="4530959" textalign="MIDDLE_LEFT" />
+<input id="qty" size="32 14" pos="172 50" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<vatratext id="qtylabel" size="50 9" pos="208 53" color="8015667" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.scan.select.stack)" />
+<vatrasearch hint="$(gui.vatracolonies.citybook.search)" id="name" size="230 14" pos="24 71" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<list id="resources" size="240 150" pos="20 90" emptytext="$(gui.vatracolonies.citybook.none.found)" emptycolor="8015667">
 <vatrarow size="100% 22" slot="3 2" linewidth="0">
-<itemicon id="resourceIcon" size="16 16" pos="4 3"/>
+<itemicon id="resourceIcon" size="16 16" pos="4 3" />
 <vatratext id="resourceName" size="140 9" pos="26 7" color="4530959" textalign="MIDDLE_LEFT" />
 <buttonimage id="select" size="54 19" pos="172 1" board="wood" label="$(gui.vatracolonies.citybook.pick)" />
 </vatrarow>
 </list>
-<buttonimage id="cancel" size="112 20" pos="24 240" board="wood" label="$(gui.cancel)" />
-<buttonimage id="done" size="112 20" pos="144 240" board="red" label="$(gui.vatracolonies.citybook.useit)" />
+<buttonimage id="cancel" size="112 20" pos="24 246" board="wood" label="$(gui.cancel)" />
+<buttonimage id="done" size="112 20" pos="144 246" board="red" label="$(gui.vatracolonies.citybook.useit)" />
 </window>

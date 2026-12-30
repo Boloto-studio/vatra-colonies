@@ -1,7 +1,7 @@
 <window size="492 294" pause="false" lightbox="true">
 <vatrabook id="vatra-book" size="492 294" pos="0 0" heading="architect"/>
 <view size="208 212" pos="258 52">
-<list id="resources" size="216 62" pos="-2 2">
+<list id="resources" size="216 62" pos="-2 2" >
 <vatrarow size="100% 20" linewidth="0">
 <vatratext id="resourceName" size="60 9" pos="4 5" color="4530959" textalign="MIDDLE_LEFT" />
 <itemicon id="resourceIcon" size="16 16" pos="70 1"/>
@@ -9,7 +9,7 @@
 </vatrarow>
 </list>
 <buttonimage id="request" size="208 20" pos="0 66" board="wood" label="$(com.minecolonies.coremod.gui.citizen.requesttitle)" />
-<list id="resourcesstock" size="216 96" pos="-2 90">
+<list id="resourcesstock" size="216 96" pos="-2 90" >
 <vatrarow size="100% 20" slot="3 1" linewidth="0">
 <itemicon id="resourceIcon" size="16 16" pos="4 2"/>
 <vatratext id="resourceName" size="140 9" pos="26 6" color="4530959" textalign="MIDDLE_LEFT" />

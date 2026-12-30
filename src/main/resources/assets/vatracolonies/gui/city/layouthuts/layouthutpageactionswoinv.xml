@@ -8,7 +8,7 @@
 <buttonimage id="forcePickup" size="208 20" pos="0 126" board="wood" label="$(gui.vatracolonies.citybook.fetch)" />
 </view>
 <view id="part-workers" size="208 212" pos="258 52">
-<list id="workers" size="216 178" pos="-2 2">
+<list id="workers" size="216 178" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.workers)" emptycolor="8015667" >
 <vatrarow size="100% 20" linewidth="0">
 <vatratext id="workerName" size="196 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
 </vatrarow>

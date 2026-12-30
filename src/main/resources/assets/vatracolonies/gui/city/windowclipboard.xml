@@ -1,9 +1,9 @@
-<window size="256 286" pause="false" lightbox="true">
-<vatrasheet size="256 286" pos="0 0" heading="cityneeds" close="true" />
-<buttonimage id="important" size="68 16" pos="166 40" board="wood" label="$(gui.vatracolonies.citybook.hideshow)" tooltip="$(com.minecolonies.coremod.gui.request.hideshow)"/>
-<list id="requests" size="216 208" pos="20 60">
+<window size="256 292" pause="false" lightbox="true">
+<vatrasheet size="256 292" pos="0 0" heading="cityneeds" close="true" />
+<buttonimage id="important" size="68 16" pos="166 50" board="wood" label="$(gui.vatracolonies.citybook.hideshow)" tooltip="$(com.minecolonies.coremod.gui.request.hideshow)" />
+<list id="requests" size="216 204" pos="20 70" emptytext="$(gui.vatracolonies.citybook.none.cityneeds)" emptycolor="8015667">
 <vatrarow id="requestx" size="100% 42" linewidth="0">
-<layout source="minecolonies:gui/layouthuts/layoutrequeststree.xml"/>
+<layout source="minecolonies:gui/layouthuts/layoutrequeststree.xml" />
 </vatrarow>
 </list>
 </window>

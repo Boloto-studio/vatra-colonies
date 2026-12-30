@@ -1,7 +1,7 @@
 <window size="492 294" pause="false" lightbox="true">
 <vatrabook id="vatra-book" size="492 294" pos="0 0" heading="levels"/>
 <view size="208 212" pos="258 52">
-<list id="levels" size="216 206" pos="-2 2">
+<list id="levels" size="216 206" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.levels)" emptycolor="8015667" >
 <vatrarow size="100% 46" linewidth="0">
 <vatratext id="lvl" size="30 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
 <vatratext id="yLevel" size="60 9" pos="40 5" color="8015667" textalign="MIDDLE_LEFT" />

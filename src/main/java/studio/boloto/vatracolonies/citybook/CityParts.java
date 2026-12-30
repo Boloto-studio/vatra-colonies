@@ -4,10 +4,12 @@ import com.ldtteam.blockui.BOGuiGraphics;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneParams;
 import com.ldtteam.blockui.controls.Button;
+import com.ldtteam.blockui.controls.TextFieldVanilla;
 import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
+import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.api.entity.citizen.Skill;
 import com.minecolonies.api.inventory.InventoryCitizen;
 import com.minecolonies.core.client.gui.containers.WindowCitizenInventory;
@@ -20,10 +22,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import studio.boloto.vatracolonies.menus.Art;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /** Small things the city book's pages are made of, for what MineColonies' layouts have no control for. */
 public final class CityParts {
@@ -39,8 +42,27 @@ public final class CityParts {
         }
     }
 
+    /** An input that says what it's for while it's empty. */
+    public static final class Search extends TextFieldVanilla {
+        private final String hint;
+
+        public Search(PaneParams params) {
+            super(params);
+            hint = params.getString("hint", "");
+        }
+
+        @Override
+        public void drawSelf(BOGuiGraphics g, double mx, double my) {
+            super.drawSelf(g, mx, my);
+            if (getText().isEmpty()) Art.text(g, hint, x + 6, y + (height - 8) / 2f, 0xFFA97A58, 0);
+        }
+    }
+
     /** A citizen's head and shoulders in a frame. */
     public static final class Face extends Pane {
+        /** The skins of citizens seen since the game started, for when they are too far away to be drawn. */
+        private static final Map<String, ResourceLocation> SEEN = new HashMap<>();
+
         public ICitizenDataView citizen;
 
         public Face(PaneParams params) {
@@ -53,18 +75,26 @@ public final class CityParts {
             g.fill(x - 2, y - 2, x + width + 2, y + height + 2, 0xFF845937);
             g.fill(x, y, x + width, y + height, 0xFFC79A78);
             Entity entity = citizen == null || Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(citizen.getEntityId());
+            String who = citizen == null ? "" : citizen.getColonyId() + ":" + citizen.getId();
+            if (entity instanceof AbstractEntityCitizen near && citizen.getCustomTexture() == null) SEEN.put(who, near.getTexture());
             if (entity instanceof LivingEntity living) {
                 g.flush();
                 int scale = width;
                 scissorsStart(g.pose(), width, height);
-                WindowCitizenInventory.renderEntityInInventoryFollowsAngle(g, x + width / 2, y + 5 + Math.round(living.getBbHeight() * scale), scale, .35f, 0, living);
+                CityStorage.unnamed(() -> WindowCitizenInventory.renderEntityInInventoryFollowsAngle(g, x + width / 2, y + 5 + Math.round(living.getBbHeight() * scale), scale, .35f, 0, living));
                 scissorsEnd(g);
             } else {
-                g.pose().pushPose();
-                g.pose().translate(x + width / 2f - 16, y + height / 2f - 16, 0);
-                g.pose().scale(2, 2, 1);
-                g.renderFakeItem(new ItemStack(Items.PLAYER_HEAD), 0, 0);
-                g.pose().popPose();
+                // too far away: the face alone, or only a shape if they weren't seen yet
+                int head = width * 5 / 8, left = x + (width - head) / 2, top = y + height / 6, shade = 0xFF936946;
+                ResourceLocation skin = SEEN.get(who);
+                g.fill(x + width / 8, y + height - height / 5, x + width - width / 8, y + height, shade);
+                if (skin == null) {
+                    g.fill(left, top, left + head, top + head, shade);
+                } else {
+                    Art.see();
+                    g.blit(skin, left, top, head, head, 8, 8, 8, 8, 128, 64);
+                    g.blit(skin, left - 1, top - 1, head + 2, head + 2, 40, 8, 8, 8, 128, 64);
+                }
             }
             g.flush();
         }

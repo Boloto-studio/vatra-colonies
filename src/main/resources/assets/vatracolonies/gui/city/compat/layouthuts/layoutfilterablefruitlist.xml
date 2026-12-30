@@ -1,0 +1,19 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading=""/>
+<view size="208 212" pos="258 52">
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="desc" size="9 9" pos="0 0" visible="false"/></view>
+<vatrasearch hint="$(gui.vatracolonies.citybook.search)" id="input" size="204 14" pos="2 3" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<list id="resources" size="216 140" pos="-2 24" emptytext="$(gui.vatracolonies.citybook.none.found)" emptycolor="8015667" >
+<vatrarow size="100% 20" slot="3 1" linewidth="0">
+<itemicon id="inputIcon" size="16 16" pos="4 2"/>
+<image source="vatracolonies:textures/gui/menus/arrow.png" size="12 9" pos="24 6"/>
+<itemicon id="outputIcon" size="16 16" pos="40 2"/>
+<vatratext id="outputName" size="108 9" pos="60 6" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="switch" size="28 14" pos="172 3" board="switch" />
+</vatrarow>
+</list>
+<buttonimage id="toggleInCurrent" size="101 20" pos="0 167" board="wood" label="$(gui.vatracolonies.citybook.flipshown)"  tooltip="$(gui.vatracolonies.citybook.flipshown.tip)"/>
+<buttonimage id="resetInCurrent" size="101 20" pos="107 167" board="wood" label="$(gui.vatracolonies.citybook.resetshown)"  tooltip="$(gui.vatracolonies.citybook.resetshown.tip)"/>
+<buttonimage id="resetDefault" size="140 20" pos="34 190" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.resetdefault)" />
+</view>
+</window>

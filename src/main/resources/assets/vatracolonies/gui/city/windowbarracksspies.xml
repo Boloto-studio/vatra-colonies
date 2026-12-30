@@ -1,8 +1,8 @@
-<window size="280 190" pause="false" lightbox="true">
-<vatrasheet size="280 190" pos="0 0" heading="spies" />
+<window size="280 196" pause="false" lightbox="true">
+<vatrasheet size="280 196" pos="0 0" heading="spies" />
 <buttonimage id="cancel" size="18 17" pos="256 2" board="x" label="x" />
-<vatratext id="text" size="232 84" pos="24 46" color="4530959" textalign="TOP_LEFT" wrap="true"/>
-<itemicon id="hireSpiesIcon" size="20 20" pos="26 146"/>
-<vatratext id="amount" size="40 9" pos="50 152" color="4530959" textalign="MIDDLE_LEFT" />
-<buttonimage id="hireSpies" size="122 20" pos="134 146" board="red" label="$(com.minecolonies.coremod.gui.barracks.spieshire)" />
+<vatratext id="text" size="232 84" pos="24 52" color="4530959" textalign="TOP_LEFT" wrap="true" />
+<itemicon id="hireSpiesIcon" size="20 20" pos="26 152" />
+<vatratext id="amount" size="40 9" pos="50 158" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="hireSpies" size="122 20" pos="134 152" board="red" label="$(com.minecolonies.coremod.gui.barracks.spieshire)" />
 </window>

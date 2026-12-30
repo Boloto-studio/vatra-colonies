@@ -7,6 +7,7 @@ import com.ldtteam.blockui.controls.ButtonImage;
 import com.ldtteam.blockui.controls.Text;
 import com.ldtteam.blockui.util.cursor.Cursor;
 import com.ldtteam.blockui.views.BOWindow;
+import com.ldtteam.blockui.views.SwitchView;
 import com.ldtteam.blockui.views.View;
 import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.colony.IColonyManager;
@@ -35,6 +36,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.fml.ModList;
 import studio.boloto.vatracolonies.menus.Art;
 import studio.boloto.vatracolonies.menus.Book;
 
@@ -42,6 +44,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * The open book behind a building's page. The left page names the building and lists what's in it, in place of MineColonies' tabs at the side;
@@ -135,20 +138,27 @@ public final class CityBook extends Pane {
     private void building() {
         add("main", item(building.getBuildingType().getBuildingBlock()), null, building::getWindow);
         List<WorkerBuildingModuleView> workers = building.getModuleViews(WorkerBuildingModuleView.class).stream().filter(view -> !view.isPageVisible()).toList();
-        if (!workers.isEmpty()) {
-            add("workers", item(Items.PLAYER_HEAD), () -> of(workers.stream().mapToInt(view -> view.getAssignedCitizens().size()).sum(),
+        // a warehouse has a place for its manager only from level 2
+        boolean room = workers.stream().anyMatch(view -> view.getMaxInhabitants() > 0 || !view.getAssignedCitizens().isEmpty());
+        if (room) {
+            add("workers", item(Items.IRON_AXE), () -> of(workers.stream().mapToInt(view -> view.getAssignedCitizens().size()).sum(),
                     workers.stream().mapToInt(WorkerBuildingModuleView::getMaxInhabitants).max().orElse(0)), building::getWindow);
         }
         for (LivingBuildingModuleView home : building.getModuleViews(LivingBuildingModuleView.class)) {
-            if (workers.isEmpty()) add("home", item(Items.RED_BED), () -> of(home.getAssignedCitizens().size(), home.getMax()), building::getWindow);
+            if (!room) add("home", item(Items.RED_BED), () -> of(home.getAssignedCitizens().size(), home.getMax()), building::getWindow);
         }
         boolean stored = false;
         for (IBuildingModuleView view : building.getAllModuleViews()) {
-            if (!view.isPageVisible()) continue;
+            if (!view.isPageVisible() || view.getDesc() != null && view.getDesc().endsWith("network_storage") && !networks()) continue;
             if (!stored && (view instanceof SettingsModuleView || view instanceof BuildingStatisticsModuleView)) stored = storage();
             module(view);
         }
         if (!stored) storage();
+    }
+
+    /** Whether a mod is there whose storage the page "Network Storage" could list. */
+    private static boolean networks() {
+        return Stream.of("ae2", "refinedstorage", "storagenetwork", "storagedrawers", "functionalstorage").anyMatch(ModList.get()::isLoaded);
     }
 
     private boolean storage() {
@@ -158,11 +168,11 @@ public final class CityBook extends Pane {
     private void city(BuildingTownHall.View hall) {
         add("city", item(hall.getBuildingType().getBuildingBlock()), null, () -> new WindowMainPage(hall));
         add("works", item(Items.MAP), () -> "" + hall.getColony().getWorkOrders().size(), () -> new WindowInfoPage(hall));
-        add("citizens", item(Items.PLAYER_HEAD), () -> "" + hall.getColony().getCitizens().size(), () -> new WindowCitizenPage(hall));
+        add("citizens", item(Items.LEATHER_CHESTPLATE), () -> "" + hall.getColony().getCitizens().size(), () -> new WindowCitizenPage(hall));
         add("mood", item(Items.POPPY), () -> String.format(Locale.ROOT, "%.1f", hall.getColony().getOverallHappiness()), () -> new WindowCitizenPage(hall));
-        add("players", item(Items.NAME_TAG), () -> "" + hall.getColony().getPermissions().getPlayers().size(), () -> permissions(hall, 0));
-        add("ranks", item(Items.OAK_SIGN), null, () -> permissions(hall, 1));
-        add("open", item(Items.OAK_DOOR), null, () -> permissions(hall, 2));
+        add("players", item(Items.NAME_TAG), () -> "" + hall.getColony().getPermissions().getPlayers().size(), () -> new WindowPermissionsPage(hall));
+        add("ranks", item(Items.OAK_SIGN), null, () -> new WindowPermissionsPage(hall));
+        add("open", item(Items.OAK_DOOR), null, () -> new WindowPermissionsPage(hall));
         add("allies", picture(Art.of("ic_alliance"), 16), null, () -> new WindowAlliancePage(hall));
         add("news", item(Items.BELL), null, () -> new WindowInfoPage(hall));
         add("settings", picture(modules("settings"), 20), null, () -> new WindowSettings(hall));
@@ -171,10 +181,20 @@ public final class CityBook extends Pane {
         for (IBuildingModuleView view : hall.getAllModuleViews()) if (view.isPageVisible()) module(view);
     }
 
-    private static BOWindow permissions(BuildingTownHall.View hall, int page) {
-        WindowPermissionsPage window = new WindowPermissionsPage(hall);
-        window.setPage(false, page);
-        return window;
+    /** The three pages about rights are one window, which goes back to its first page whenever it opens. */
+    private void turn() {
+        if (!(window instanceof WindowPermissionsPage) || !(window.findPaneByID("pages") instanceof SwitchView pages)) return;
+        String wanted = page.equals("ranks") ? "managePermissions" : page.equals("open") ? "freeBlockList" : "pageAddPlayer";
+        if (pages.getCurrentView() == null || !pages.getCurrentView().getID().equals(wanted)) pages.setView(wanted);
+    }
+
+    /** Compatibility's button for smithing templates is put where MineColonies' old window had room. */
+    private void smithing() {
+        Pane button = window.findPaneByID("minecolonies_compatibility:smithing_template_inventory"), count = window.findPaneByID("recipestatus");
+        if (button == null || button.getX() == RIGHT) return;
+        button.setPosition(RIGHT, 242);
+        button.setSize(100, 20);
+        if (count != null) count.setVisible(false);
     }
 
     private void module(IBuildingModuleView view) {
@@ -318,6 +338,8 @@ public final class CityBook extends Pane {
 
     @Override
     public void drawSelf(BOGuiGraphics g, double mx, double my) {
+        turn();
+        smithing();
         Book.open(g, 0, 0, 492, 294, 246);
         boolean close = over(mx, my, 468, 2, 20, 18);
         g.fill(468, 2, 488, 20, 0xFF280902);

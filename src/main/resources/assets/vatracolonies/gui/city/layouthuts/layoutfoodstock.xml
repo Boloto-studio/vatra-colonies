@@ -4,7 +4,7 @@
 <view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="title" size="9 9" pos="0 0" visible="false"/><vatratext id="desc" size="9 9" pos="0 0" visible="false"/></view>
 <vatratext size="200 9" pos="0 3" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.onmenu)" />
 <vatratext id="warning" size="208 22" pos="0 14" color="8015667" textalign="TOP_LEFT" wrap="true" text="$(com.minecolonies.core.menu.warning)"/>
-<list id="resourcesstock" size="216 52" pos="-2 38">
+<list id="resourcesstock" size="216 52" pos="-2 38" emptytext="$(gui.vatracolonies.citybook.none.menu)" emptycolor="8015667" >
 <vatrarow size="100% 20" slot="5 1" linewidth="0">
 <gradient id="gradient" size="2 17" pos="1 1" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(232,205,180,1.0)" />
 <itemicon id="resourceIcon" size="16 16" pos="6 2"/>
@@ -13,8 +13,8 @@
 </vatrarow>
 </list>
 <vatratext size="70 9" pos="0 96" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.adddish)" />
-<input id="input" size="130 14" pos="76 93" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
-<list id="resources" size="216 98" pos="-2 112">
+<vatrasearch hint="$(gui.vatracolonies.citybook.search)" id="input" size="130 14" pos="76 93" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<list id="resources" size="216 98" pos="-2 112" emptytext="$(gui.vatracolonies.citybook.none.found)" emptycolor="8015667" >
 <vatrarow size="100% 20" slot="5 1" linewidth="0">
 <gradient id="gradient" size="2 17" pos="1 1" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(232,205,180,1.0)" />
 <itemicon id="resourceIcon" size="16 16" pos="6 2"/>

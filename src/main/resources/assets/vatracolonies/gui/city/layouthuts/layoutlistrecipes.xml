@@ -1,7 +1,7 @@
 <window size="492 294" pause="false" lightbox="true">
 <vatrabook id="vatra-book" size="492 294" pos="0 0" heading="recipes"/>
 <view size="208 212" pos="258 52">
-<list id="recipes" size="216 184" pos="-2 2">
+<list id="recipes" size="216 184" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.recipes)" emptycolor="8015667" >
 <vatrarow size="100% 55" slot="81 18" linewidth="0">
 <gradient id="gradient" size="100% 54" pos="0 0" visible="false" gradientstart="rgba(199,154,120,0.6)" gradientend="rgba(199,154,120,0.6)"/>
 <view id="3x3" size="60 54" pos="0 0"><gradient size="16 16" pos="4 2" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="res1" size="16 16" pos="4 2"/>

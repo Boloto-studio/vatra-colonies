@@ -1,0 +1,11 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" heading=""/>
+<view size="208 212" pos="258 52">
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="desc" size="9 9" pos="0 0" visible="false"/><vatratext id="id" size="9 9" pos="0 0" visible="false"/><view id="box" size="1 1"/></view>
+<vatrarow size="208 28" pos="0 4">
+<vatratext size="166 9" pos="4 9" color="4530959" textalign="MIDDLE_LEFT" label="$(minecolonies_compatibility.text.restrict)" />
+<buttonimage id="trigger" size="28 14" pos="178 7" board="switch" />
+</vatrarow>
+<buttonimage id="giveTool" size="140 20" pos="34 190" board="red" label="$(com.minecolonies.coremod.gui.givetool)" />
+</view>
+</window>

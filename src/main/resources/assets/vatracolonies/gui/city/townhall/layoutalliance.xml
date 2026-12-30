@@ -2,7 +2,7 @@
 <layout source="minecolonies:gui/townhall/windowtownhall.xml"/>
 <view id="part-allies" size="208 212" pos="258 52">
 <vatratext size="200 9" pos="0 4" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.townhall.allies)" />
-<list id="allies" size="216 118" pos="-2 16">
+<list id="allies" size="216 118" pos="-2 16" emptytext="$(gui.vatracolonies.citybook.none.allies)" emptycolor="8015667" >
 <vatrarow size="100% 28" linewidth="0">
 <vatratext id="name" size="100 9" pos="6 3" color="4530959" textalign="MIDDLE_LEFT" />
 <vatratext id="dist" size="80 9" pos="6 15" color="8015667" textalign="MIDDLE_LEFT" />
@@ -10,7 +10,7 @@
 </vatrarow>
 </list>
 <vatratext size="200 9" pos="0 142" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.townhall.feuds)" />
-<list id="feuds" size="216 56" pos="-2 154">
+<list id="feuds" size="216 56" pos="-2 154" emptytext="$(gui.vatracolonies.citybook.none.feuds)" emptycolor="8015667" >
 <vatrarow size="100% 16" linewidth="0">
 <vatratext id="name" size="130 9" pos="6 3" color="4530959" textalign="MIDDLE_LEFT" />
 <vatratext id="dist" size="60 9" pos="140 3" color="8015667" textalign="MIDDLE_RIGHT" />

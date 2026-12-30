@@ -9,8 +9,8 @@
 <vatratext size="96 9" pos="0 86" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.clothes)" />
 <vatratext size="96 9" pos="0 106" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.names)" />
 <view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="pickColor" size="9 9" pos="0 0" visible="false"/></view>
-<buttonimage id="colonyStylePicker" size="110 16" pos="98 62" board="field" />
-<buttonimage id="resettexture" size="110 16" pos="98 82" board="field" label="$(com.minecolonies.gui.reset)" visible="false"/>
+<buttonimage id="colonyStylePicker" size="102 16" pos="98 62" board="field" />
+<buttonimage id="resettexture" size="102 16" pos="98 82" board="field" label="$(com.minecolonies.gui.reset)" visible="false"/>
 <dropdown id="nameStylePicker" size="102 16" pos="98 102" dropDownSize="110 45" maxContentHeight="45" board="field" enabled="false">
 <view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="102 15" pos="0 0" board="option"/></view>
 </dropdown>
@@ -20,8 +20,10 @@
 <dropdown id="colorPicker" size="102 16" pos="98 42" dropDownSize="110 75" maxContentHeight="75" board="field" >
 <view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="102 15" pos="0 0" board="option"/></view>
 </dropdown>
-<vatratext size="200 9" pos="0 130" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.building.townhall)" />
-<buttonimage id="build" size="208 20" pos="0 142" board="red" label="$(com.minecolonies.coremod.gui.townhall.build)" />
-<buttonimage id="mercenaries" size="208 20" pos="0 168" board="wood" label="$(com.minecolonies.coremod.gui.townhall.mercenary)" />
+<vatratext size="200 9" pos="0 126" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.building.townhall)" />
+<buttonimage id="build" size="208 20" pos="0 138" board="red" label="$(com.minecolonies.coremod.gui.townhall.build)" />
+<buttonimage id="mercenaries" size="208 20" pos="0 163" board="wood" label="$(com.minecolonies.coremod.gui.townhall.mercenary)" />
+<buttonimage id="batchUpgrade" size="101 20" pos="0 188" board="wood" label="$(gui.vatracolonies.citybook.upgrademany)" needs="minecolonies_tweaks" tooltip="$(gui.vatracolonies.citybook.upgrademany.tip)"/>
+<buttonimage id="batchRepair" size="101 20" pos="107 188" board="wood" label="$(gui.vatracolonies.citybook.repairmany)" needs="minecolonies_tweaks" tooltip="$(gui.vatracolonies.citybook.repairmany.tip)"/>
 </view>
 </window>

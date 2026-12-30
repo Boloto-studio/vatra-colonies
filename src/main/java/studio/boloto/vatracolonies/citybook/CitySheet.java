@@ -41,27 +41,27 @@ public final class CitySheet extends Pane {
         Art.panel(g, Art.PAPER, 12, 12, width - 24, height - 24);
         int left = 22, room = (split > 0 ? split - 10 : width - 22) - left;
         if (!heading.isEmpty()) {
-            Book.title(g, I18n.get("gui.vatracolonies.citybook." + heading), left, 17, room);
-            if (line) Book.divider(g, left, 35, room);
+            Book.title(g, I18n.get("gui.vatracolonies.citybook." + heading), left, 23, room);
+            if (line) Book.divider(g, left, 41, room);
         }
         if (split > 0) {
             g.fill(split, 16, split + 1, height - 16, 0x667A4F33);
-            Book.title(g, I18n.get("gui.vatracolonies.citybook." + second), split + 10, 17, width - 22 - split - 10);
-            Book.divider(g, split + 10, 35, width - 22 - split - 10);
+            Book.title(g, I18n.get("gui.vatracolonies.citybook." + second), split + 10, 23, width - 22 - split - 10);
+            Book.divider(g, split + 10, 41, width - 22 - split - 10);
         }
         if (building != null) {
-            g.fill(left, 44, left + room, 44 + 72, 0xFF7A4F33);
-            g.fill(left + 1, 45, left + room - 1, 44 + 71, 0xFFE8CDB4);
+            g.fill(left, 50, left + room, 50 + 72, 0xFF7A4F33);
+            g.fill(left + 1, 51, left + room - 1, 50 + 71, 0xFFE8CDB4);
             g.pose().pushPose();
-            g.pose().translate(left + room / 2f - 32, 48, 0);
+            g.pose().translate(left + room / 2f - 32, 54, 0);
             g.pose().scale(4, 4, 1);
             g.renderFakeItem(new ItemStack(building.getBuildingType().getBuildingBlock()), 0, 0);
             g.pose().popPose();
             int level = building.getBuildingLevel(), most = building.getBuildingMaxLevel();
-            Art.text(g, Art.shorten(I18n.get(building.getBuildingDisplayName()), room), left, 124, 0xFF93171D, 0);
+            Art.text(g, Art.shorten(I18n.get(building.getBuildingDisplayName()), room), left, 130, 0xFF93171D, 0);
             Art.text(g, Art.shorten(level == 0 ? I18n.get("gui.vatracolonies.citybook.level.first") : level < most ? I18n.get("gui.vatracolonies.citybook.level.next", level, level + 1)
-                    : I18n.get("gui.vatracolonies.citybook.level.top", level), room), left, 136, Art.INK, 0);
-            Art.text(g, Art.shorten(I18n.get("gui.vatracolonies.citybook.style", building.getStructurePack()), room), left, 150, 0xFF7A4F33, 0);
+                    : I18n.get("gui.vatracolonies.citybook.level.top", level), room), left, 142, Art.INK, 0);
+            Art.text(g, Art.shorten(I18n.get("gui.vatracolonies.citybook.style", building.getStructurePack()), room), left, 156, 0xFF7A4F33, 0);
         }
         if (close) {
             boolean lit = onClose(mx, my);

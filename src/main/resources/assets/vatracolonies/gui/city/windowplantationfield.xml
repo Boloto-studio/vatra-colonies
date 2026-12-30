@@ -1,12 +1,12 @@
-<window size="256 176" pause="false" lightbox="true">
-<vatrasheet size="256 176" pos="0 0" heading="plantation" close="true" />
-<vatratext id="not-in-colony" size="212 9" pos="22 46" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.fields.notincolony)" />
-<vatratext id="plants-header" size="212 9" pos="22 58" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.plantationfields.plants)" />
-<list id="plants" size="150 44" pos="54 74">
-<view size="100% 32"><gradient size="18 18" pos="8 6" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="icon1" size="16 16" pos="9 7"/>
-<gradient size="18 18" pos="42 6" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="icon2" size="16 16" pos="43 7"/>
-<gradient size="18 18" pos="76 6" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="icon3" size="16 16" pos="77 7"/>
-<gradient size="18 18" pos="110 6" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)"/><itemicon id="icon4" size="16 16" pos="111 7"/>
+<window size="256 182" pause="false" lightbox="true">
+<vatrasheet size="256 182" pos="0 0" heading="plantation" close="true" />
+<vatratext id="not-in-colony" size="212 9" pos="22 52" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.fields.notincolony)" />
+<vatratext id="plants-header" size="212 9" pos="22 64" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.plantationfields.plants)" />
+<list id="plants" size="150 44" pos="54 80">
+<view size="100% 32"><gradient size="18 18" pos="8 6" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)" /><itemicon id="icon1" size="16 16" pos="9 7" />
+<gradient size="18 18" pos="42 6" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)" /><itemicon id="icon2" size="16 16" pos="43 7" />
+<gradient size="18 18" pos="76 6" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)" /><itemicon id="icon3" size="16 16" pos="77 7" />
+<gradient size="18 18" pos="110 6" gradientstart="rgba(240,202,176,1.0)" gradientend="rgba(240,202,176,1.0)" /><itemicon id="icon4" size="16 16" pos="111 7" />
 </view></list>
-<buttonimage id="repair" size="140 20" pos="58 132" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.plantationfields.repair)" />
+<buttonimage id="repair" size="140 20" pos="58 138" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.plantationfields.repair)" />
 </window>

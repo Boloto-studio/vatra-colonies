@@ -1,26 +1,26 @@
 <window>
 <layout source="minecolonies:gui/townhall/windowtownhall.xml"/>
 <view id="part-citizens" size="208 212" pos="258 52">
-<input id="search" size="204 14" pos="2 3" maxlength="32" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" tooltip="$(com.minecolonies.core.townhall.citizen.filter)"/>
-<list id="citizenList" size="216 108" pos="-2 22">
+<vatrasearch hint="$(gui.vatracolonies.citybook.search)" id="search" size="204 14" pos="2 3" maxlength="32" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" tooltip="$(com.minecolonies.core.townhall.citizen.filter)"/>
+<list id="citizenList" size="216 108" pos="-2 22" emptytext="$(gui.vatracolonies.citybook.none.found)" emptycolor="8015667" >
 <vatrarow size="100% 18" linewidth="0">
 <buttonimage id="name" size="206 17" pos="0 0" board="row" />
 </vatrarow>
 </list>
-<entityicon id="entity" size="30 56" pos="2 140" visible="false"/>
-<vatratext id="job" size="150 9" pos="40 138" color="9639709" textalign="MIDDLE_LEFT" />
-<image id="gender" size="11 11" pos="194 137" source="minecolonies:textures/gui/citizen/colonist_wax_male_smaller.png"/>
-<image source="minecraft:textures/gui/icons.png" size="9 9" pos="40 153" imageoffset="52 0" imagesize="9 9"/>
-<vatratext id="health" size="42 9" pos="52 153" color="4530959" textalign="MIDDLE_LEFT" />
-<image source="minecolonies:textures/gui/citizen/icons.png" size="9 9" pos="98 153" imageoffset="52 0" imagesize="9 9"/>
-<vatratext id="happinessLevel" size="42 9" pos="110 153" color="4530959" textalign="MIDDLE_LEFT" />
-<image source="minecraft:textures/gui/icons.png" size="9 9" pos="150 153" imageoffset="52 27" imagesize="9 9"/>
-<vatratext id="saturation" size="42 9" pos="162 153" color="4530959" textalign="MIDDLE_LEFT" />
-<buttonimage id="recallone" size="130 20" pos="40 172" board="wood" label="$(gui.vatracolonies.citybook.callone)" />
+<entityicon id="entity" size="30 56" pos="174 140" visible="false"/>
+<vatratext id="job" size="136 9" pos="4 138" color="9639709" textalign="MIDDLE_LEFT" />
+<image id="gender" size="11 11" pos="146 137" source="minecolonies:textures/gui/citizen/colonist_wax_male_smaller.png"/>
+<image source="minecraft:textures/gui/icons.png" size="9 9" pos="4 153" imageoffset="52 0" imagesize="9 9"/>
+<vatratext id="health" size="42 9" pos="16 153" color="4530959" textalign="MIDDLE_LEFT" />
+<image source="minecolonies:textures/gui/citizen/icons.png" size="9 9" pos="62 153" imageoffset="52 0" imagesize="9 9"/>
+<vatratext id="happinessLevel" size="42 9" pos="74 153" color="4530959" textalign="MIDDLE_LEFT" />
+<image source="minecraft:textures/gui/icons.png" size="9 9" pos="114 153" imageoffset="52 27" imagesize="9 9"/>
+<vatratext id="saturation" size="42 9" pos="126 153" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="recallone" size="152 20" pos="4 172" board="wood" label="$(gui.vatracolonies.citybook.callone)" />
 </view>
 <view id="part-mood" size="208 212" pos="258 52">
 <vatratext id="happinessTitle" size="208 9" pos="0 4" color="9639709" textalign="MIDDLE_LEFT" />
-<list id="happinessList" size="216 190" pos="-2 18">
+<list id="happinessList" size="216 190" pos="-2 18" >
 <vatrarow size="100% 18" linewidth="0">
 <image id="icon" pos="4 3" size="11 11"/>
 <vatratext id="name" size="176 9" pos="22 4" color="4530959" textalign="MIDDLE_LEFT" />

@@ -1,0 +1,34 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrasheet size="492 294" pos="0 0" heading="upgrademany" line="false"/>
+<buttonimage id="cancel" size="18 17" pos="468 2" board="x" label="x" />
+<vatrasearch hint="$(gui.vatracolonies.citybook.search)" id="input" size="146 14" pos="21 46" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<vatratext size="146 9" pos="20 66" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.many.buildings)" />
+<list id="buildings" size="150 148" pos="18 78" emptytext="$(gui.vatracolonies.citybook.none.many)" emptycolor="8015667">
+<vatrarow size="100% 32" slot="3 6" linewidth="0">
+<itemicon id="buildingIcon" size="16 16" pos="4 7" />
+<vatratext id="buildingName" size="112 9" pos="26 5" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="builderName" size="112 9" pos="26 17" color="8015667" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+<vatratext size="146 9" pos="174 66" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.many.builders)" />
+<list id="builders" size="150 148" pos="172 78" emptytext="$(gui.vatracolonies.citybook.none.many.pick)" emptycolor="8015667">
+<vatrarow size="100% 32" linewidth="0">
+<vatratext id="builderName" size="130 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="assignedCount" size="130 9" pos="6 17" color="8015667" textalign="MIDDLE_LEFT" label="$(minecolonies_tweaks.gui.assigned_count_with_value)" />
+</vatrarow>
+</list>
+<vatratext size="146 9" pos="328 66" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.needs)" />
+<list id="upgradeResources" size="148 148" pos="326 78" emptytext="$(gui.vatracolonies.citybook.none.many.pick2)" emptycolor="8015667">
+<vatrarow size="100% 24" slot="3 3" linewidth="0">
+<itemicon id="resourceIcon" size="16 16" pos="4 4" />
+<vatratext id="resourceName" size="112 9" pos="26 8" color="4530959" textalign="MIDDLE_LEFT" />
+</vatrarow>
+</list>
+<vatratext id="selectionText" size="146 9" pos="20 230" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext size="298 9" pos="174 230" color="8015667" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.many.hint)" />
+<buttonimage id="assignAllAutomatically" size="80 20" pos="20 244" board="wood" label="$(gui.vatracolonies.citybook.many.auto)" />
+<buttonimage id="clearAssignments" size="80 20" pos="104 244" board="wood" label="$(gui.vatracolonies.citybook.many.clear)" />
+<buttonimage id="markAllDontUpgrade" size="80 20" pos="188 244" board="wood" label="$(gui.vatracolonies.citybook.many.skip)" />
+<buttonimage id="clearDontUpgrade" size="80 20" pos="272 244" board="wood" label="$(gui.vatracolonies.citybook.many.noskip)" />
+<buttonimage id="upgrade" size="112 20" pos="360 244" board="red" label="$(gui.vatracolonies.citybook.many.upgrade)" />
+</window>

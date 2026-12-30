@@ -1,23 +1,23 @@
-<window size="444 272" pause="false" lightbox="true">
-<vatrasheet size="444 272" pos="0 0" heading="upgrade" split="208" second="needs"/>
+<window size="444 278" pause="false" lightbox="true">
+<vatrasheet size="444 278" pos="0 0" heading="upgrade" split="208" second="needs"/>
 <buttonimage id="cancel" size="18 17" pos="420 2" board="x" label="x" />
-<view id="unused" size="1 1" pos="0 0" visible="false"><buttonimage id="previousStyle" size="9 9"/><buttonimage id="nextStyle" size="9 9"/><dropdown id="style" size="120 16" pos="0 0" dropDownSize="128 75" maxContentHeight="75" board="field" >
-<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="120 15" pos="0 0" board="option"/></view>
+<view id="unused" size="1 1" pos="0 0" visible="false"><buttonimage id="previousStyle" size="9 9" /><buttonimage id="nextStyle" size="9 9" /><dropdown id="style" size="120 16" pos="0 0" dropDownSize="128 75" maxContentHeight="75" board="field">
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false" /><buttonimage id="button" size="120 15" pos="0 0" board="option" /></view>
 </dropdown>
 </view>
-<vatratext size="40 9" pos="22 171" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.builder)" />
-<list id="resources" size="208 168" pos="218 46">
+<vatratext size="40 9" pos="22 177" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.builder)" />
+<list id="resources" size="208 168" pos="218 52">
 <vatrarow size="100% 24" slot="3 2" linewidth="0">
-<itemicon id="resourceIcon" size="16 16" pos="4 4"/>
+<itemicon id="resourceIcon" size="16 16" pos="4 4" />
 <vatratext id="resourceName" size="120 9" pos="28 8" color="4530959" textalign="MIDDLE_LEFT" />
 <vatratext id="resourceQuantity" size="36 9" pos="150 8" color="8015667" textalign="MIDDLE_RIGHT" />
 </vatrarow>
 </list>
-<buttonimage id="build" size="126 20" pos="22 222" board="red" />
-<buttonimage id="repair" size="90 20" pos="154 222" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.repair)" />
-<buttonimage id="deconstruct" size="86 20" pos="250 222" board="wood" label="$(gui.vatracolonies.citybook.takedown)" />
-<buttonimage id="pickup" size="80 20" pos="342 222" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.pickup)" visible="false"/>
-<dropdown id="worker" size="136 16" pos="62 168" dropDownSize="144 48" maxContentHeight="48" board="field" >
-<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false"/><buttonimage id="button" size="136 15" pos="0 0" board="option"/></view>
+<buttonimage id="build" size="126 20" pos="22 228" board="red" />
+<buttonimage id="repair" size="90 20" pos="154 228" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.repair)" />
+<buttonimage id="deconstruct" size="86 20" pos="250 228" board="wood" label="$(gui.vatracolonies.citybook.takedown)" />
+<buttonimage id="pickup" size="80 20" pos="342 228" board="wood" label="$(com.minecolonies.coremod.gui.workerhuts.pickup)" visible="false" />
+<dropdown id="worker" size="136 16" pos="62 174" dropDownSize="144 48" maxContentHeight="48" board="field">
+<view size="100% 15"><vatratext id="id" size="1 1" pos="0 0" visible="false" /><buttonimage id="button" size="136 15" pos="0 0" board="option" /></view>
 </dropdown>
 </window>

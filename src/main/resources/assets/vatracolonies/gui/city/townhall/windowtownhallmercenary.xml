@@ -1,6 +1,6 @@
-<window size="300 190" pause="false" lightbox="true">
-<vatrasheet size="300 190" pos="0 0" heading="mercenaries" close="true" />
-<vatratext id="text" size="252 84" pos="24 46" color="4530959" textalign="TOP_LEFT" wrap="true" text="$(com.minecolonies.coremod.gui.townhall.mercenarystory)"/>
-<buttonimage id="cancel" size="122 20" pos="24 148" board="wood" label="$(gui.vatracolonies.citybook.notnow)" />
-<buttonimage id="done" size="122 20" pos="154 148" board="red" label="$(com.minecolonies.coremod.gui.townhall.mercenaryhire)" />
+<window size="300 196" pause="false" lightbox="true">
+<vatrasheet size="300 196" pos="0 0" heading="mercenaries" close="true" />
+<vatratext id="text" size="252 84" pos="24 52" color="4530959" textalign="TOP_LEFT" wrap="true" text="$(com.minecolonies.coremod.gui.townhall.mercenarystory)" />
+<buttonimage id="cancel" size="122 20" pos="24 154" board="wood" label="$(gui.vatracolonies.citybook.notnow)" />
+<buttonimage id="done" size="122 20" pos="154 154" board="red" label="$(com.minecolonies.coremod.gui.townhall.mercenaryhire)" />
 </window>

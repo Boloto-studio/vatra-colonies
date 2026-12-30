@@ -1,11 +1,11 @@
-<window size="492 294" pause="false" lightbox="true">
-<vatrasheet size="492 294" pos="0 0" heading="map" line="false"/>
+<window size="492 300" pause="false" lightbox="true">
+<vatrasheet size="492 300" pos="0 0" heading="map" line="false"/>
 <buttonimage id="exit" size="18 17" pos="468 2" board="x" label="x" />
-<gradient size="446 222" pos="23 42" gradientstart="rgba(199,154,120,1.0)" gradientend="rgba(199,154,120,1.0)"/>
-<zoomdragview id="dragView" size="444 220" pos="24 43">
+<gradient size="446 222" pos="23 48" gradientstart="rgba(199,154,120,1.0)" gradientend="rgba(199,154,120,1.0)" />
+<zoomdragview id="dragView" size="444 220" pos="24 49">
 </zoomdragview>
-<vatratext size="220 9" pos="150 24" color="8015667" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.dragzoom)" />
-<vatratext id="scale" size="44 9" pos="380 24" color="8015667" textalign="MIDDLE_RIGHT" />
-<buttonimage id="inventory" size="18 18" pos="432 20" board="bag" tooltip="$(gui.vatracolonies.citybook.mapchest)"/>
-<vatratext id="warning" size="352 30" pos="70 140" color="4530959" textalign="MIDDLE" wrap="true" text="$(com.minecolonies.coremod.townhall.map.warning)"/>
+<vatratext size="220 9" pos="150 30" color="8015667" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.dragzoom)" />
+<vatratext id="scale" size="44 9" pos="380 30" color="8015667" textalign="MIDDLE_RIGHT" />
+<buttonimage id="inventory" size="18 18" pos="432 26" board="bag" tooltip="$(gui.vatracolonies.citybook.mapchest)" />
+<vatratext id="warning" size="352 30" pos="70 146" color="4530959" textalign="MIDDLE" wrap="true" text="$(com.minecolonies.coremod.townhall.map.warning)" />
 </window>

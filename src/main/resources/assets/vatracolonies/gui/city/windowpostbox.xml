@@ -1,8 +1,8 @@
 <window size="492 294" pause="false" lightbox="true">
 <vatrabook id="vatra-book" size="492 294" pos="0 0" left="ask" heading="onway"/>
 <view size="208 212" pos="26 52">
-<input id="name" size="204 14" pos="2 3" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
-<list id="resources" size="216 160" pos="-2 24">
+<vatrasearch hint="$(gui.vatracolonies.citybook.search)" id="name" size="204 14" pos="2 3" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<list id="resources" size="216 160" pos="-2 24" emptytext="$(gui.vatracolonies.citybook.none.found)" emptycolor="8015667" >
 <vatrarow size="100% 24" slot="3 3" linewidth="0">
 <itemicon id="resourceIcon" size="16 16" pos="4 4"/>
 <vatratext id="resourceName" size="86 9" pos="26 8" color="4530959" textalign="MIDDLE_LEFT" />
@@ -14,7 +14,7 @@
 <buttonimage id="deliverAvailable" size="28 14" pos="178 189" board="switch" />
 </view>
 <view size="208 212" pos="258 52">
-<list id="requests" size="216 182" pos="-2 2">
+<list id="requests" size="216 182" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.onway)" emptycolor="8015667" >
 <vatrarow id="requestx" size="100% 42" linewidth="0">
 <layout source="minecolonies:gui/layouthuts/layoutrequeststree.xml"/>
 </vatrarow>

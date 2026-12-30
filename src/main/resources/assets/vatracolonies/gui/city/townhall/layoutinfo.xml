@@ -1,7 +1,7 @@
 <window>
 <layout source="minecolonies:gui/townhall/windowtownhall.xml"/>
 <view id="part-works" size="208 212" pos="258 52">
-<list id="workOrderList" size="216 206" pos="-2 2">
+<list id="workOrderList" size="216 206" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.works)" emptycolor="8015667" >
 <vatrarow size="100% 32" linewidth="0">
 <vatratext id="work" size="138 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
 <vatratext id="assignee" size="138 9" pos="6 18" color="8015667" textalign="MIDDLE_LEFT" />
@@ -12,7 +12,7 @@
 </list>
 </view>
 <view id="part-news" size="208 212" pos="258 52">
-<list id="eventsList" size="216 206" pos="-2 2">
+<list id="eventsList" size="216 206" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.news)" emptycolor="8015667" >
 <vatrarow size="100% 36" linewidth="0">
 <vatratext id="action" size="144 9" pos="6 3" color="4530959" textalign="MIDDLE_LEFT" />
 <vatratext id="name" size="144 9" pos="6 14" color="9639709" textalign="MIDDLE_LEFT" />

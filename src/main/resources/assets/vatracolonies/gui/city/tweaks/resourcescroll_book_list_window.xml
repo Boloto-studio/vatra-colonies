@@ -1,0 +1,12 @@
+<window size="280 260" pause="false" lightbox="true">
+<vatrasheet size="280 260" pos="0 0" heading="scrolls" close="true" />
+<list id="resources" size="240 190" pos="20 52" emptytext="$(gui.vatracolonies.citybook.none.scrolls)" emptycolor="8015667">
+<vatrarow size="100% 34" slot="3 8" linewidth="0">
+<itemicon id="resourceIcon" size="16 16" pos="4 9" />
+<vatratext id="workerName" size="150 9" pos="26 4" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="desc1" size="150 9" pos="26 14" color="8015667" textalign="MIDDLE_LEFT" />
+<vatratext id="desc2" size="150 9" pos="26 24" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="open" size="48 19" pos="182 7" board="wood" label="$(minecolonies_tweaks.gui.resourcebook.open)" />
+</vatrarow>
+</list>
+</window>

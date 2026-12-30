@@ -2,7 +2,7 @@
 <vatrabook id="vatra-book" size="492 294" pos="0 0" heading="guards"/>
 <view size="208 212" pos="258 52">
 <vatratext id="noguardwarning" size="208 30" pos="0 4" color="8015667" textalign="TOP_LEFT" wrap="true" text="$(com.minecolonies.coremod.gui.workerhuts.miner.noguards)"/>
-<list id="guards" size="216 206" pos="-2 2">
+<list id="guards" size="216 206" pos="-2 2" >
 <vatrarow size="100% 24" linewidth="0">
 <vatratext id="guardName" size="110 9" pos="6 7" color="4530959" textalign="MIDDLE_LEFT" />
 <buttonimage id="assignGuard" size="78 20" pos="124 2" board="wood" />

@@ -182,8 +182,20 @@ public final class CityResearch extends Pane {
         return I18n.get("gui.vatracolonies.citybook." + key, args);
     }
 
-    private int tab() {
-        return (MAP_W - 70) / Math.max(1, branches.size());
+    private String branchName(int which) {
+        return text(IGlobalResearchTree.getInstance().getBranchData(branches.get(which)).getName()).getString();
+    }
+
+    /** Where each tab starts, and where the last one ends: as wide as its words, with the room that's left shared out. */
+    private int[] tabs() {
+        var font = Minecraft.getInstance().font;
+        int from = MAP_X + font.width(words("research")) + 8, words = 0;
+        for (int k = 0; k < branches.size(); k++) words += font.width(branchName(k));
+        int spare = Math.max(4, (MAP_X + MAP_W - from - words) / Math.max(1, branches.size()));
+        int[] at = new int[branches.size() + 1];
+        at[0] = from;
+        for (int k = 0; k < branches.size(); k++) at[k + 1] = at[k] + font.width(branchName(k)) + spare;
+        return at;
     }
 
     private Spot at(double mx, double my) {
@@ -214,14 +226,14 @@ public final class CityResearch extends Pane {
         Book.open(g, 0, 0, 492, 294, 326);
         if (tree == null) return;
         var font = Minecraft.getInstance().font;
-        Book.title(g, words("research"), MAP_X, 22, 66);
-        int tab = tab();
+        Art.text(g, words("research"), MAP_X, 29, Art.INK, 0);
+        int[] tabs = tabs();
         for (int k = 0; k < branches.size(); k++) {
-            int x = MAP_X + 70 + k * tab;
+            int x = tabs[k], tab = tabs[k + 1] - x;
             boolean on = branches.get(k).equals(branch), lit = !on && mx >= x && mx < x + tab && my >= 24 && my < 42;
             if (on) g.fill(x, 24, x + tab - 2, 41, 0xFF7D0D19);
             else g.fill(x, 24, x + tab - 2, 41, lit ? 0xFFFFF0D8 : 0x55C79A78);
-            Art.centered(g, Art.shorten(text(IGlobalResearchTree.getInstance().getBranchData(branches.get(k)).getName()).getString(), tab - 6), x + (tab - 2) / 2f, 29, on ? 0xFFF0C25A : lit ? 0xFF93171D : Art.INK, 0);
+            Art.centered(g, branchName(k), x + (tab - 2) / 2f, 29, on ? 0xFFF0C25A : lit ? 0xFF93171D : Art.INK, 0);
             if (lit) g.setCursor(Cursor.HAND);
         }
         g.flush();
@@ -340,8 +352,10 @@ public final class CityResearch extends Pane {
     @Override
     public boolean handleClick(double mx, double my) {
         if (tree == null) return false;
-        int tab = tab(), which = (int) Math.floor((mx - MAP_X - 70) / tab);
-        if (my >= 24 && my < 42 && which >= 0 && which < branches.size()) {
+        int[] tabs = tabs();
+        int which = -1;
+        for (int k = 0; k < branches.size(); k++) if (mx >= tabs[k] && mx < tabs[k + 1]) which = k;
+        if (my >= 24 && my < 42 && which >= 0) {
             if (!branches.get(which).equals(branch)) {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
                 new WindowResearchTree(branches.get(which), building, university).open();

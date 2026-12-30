@@ -1,7 +1,7 @@
 <window size="492 294" pause="false" lightbox="true">
 <vatrabook id="vatra-book" size="492 294" pos="0 0" heading="workers"/>
 <view size="208 212" pos="258 52">
-<list id="workers" size="216 118" pos="-2 2">
+<list id="workers" size="216 118" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.miners)" emptycolor="8015667" >
 <vatrarow size="100% 20" linewidth="0">
 <vatratext id="workerName" size="196 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
 </vatrarow>

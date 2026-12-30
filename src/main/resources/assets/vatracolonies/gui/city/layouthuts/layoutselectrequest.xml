@@ -1,7 +1,7 @@
 <window size="492 294" pause="false" lightbox="true">
 <vatrabook id="vatra-book" size="492 294" pos="0 0" heading="requests"/>
 <view size="208 212" pos="258 52">
-<list id="requests" size="216 184" pos="-2 2">
+<list id="requests" size="216 184" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.requests)" emptycolor="8015667" >
 <vatrarow id="requestx" size="100% 34" slot="3 7" linewidth="0">
 <itemicon id="requestStack" size="16 16" pos="4 8"/>
 <image id="deliveryImage" source="minecraft:textures/misc/shadow.png" size="16 16" pos="4 8" visible="false"/>
