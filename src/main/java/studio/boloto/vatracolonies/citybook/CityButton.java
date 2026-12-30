@@ -5,15 +5,21 @@ import com.ldtteam.blockui.PaneParams;
 import com.ldtteam.blockui.controls.ButtonImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import studio.boloto.vatracolonies.menus.Art;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
  * A button drawn in our style. {@code board} in the layout says which: wood, red, link (words only), step (a small square), x (a small red
- * square), field (a list to choose from), option (a line of that list), row (a line that can be picked) or switch.
+ * square), field (a list to choose from), option (a line of that list), row (a line that can be picked), bag or switch.
  * The windows' code goes on changing its words, and the pictures it sets only tell on, off and unavailable.
  */
 public class CityButton extends ButtonImage {
@@ -32,9 +38,14 @@ public class CityButton extends ButtonImage {
     /** Whether the words mean on; null if they mean something else. */
     private Boolean state() {
         if (image != null && image.getPath().contains("builder_button_mini")) return image.getPath().contains("_check");
+        // the postbox's switch says so with signs
+        if (words().equals("\u2713")) return true;
+        if (words().equals("X")) return false;
         MutableComponent text = getText();
         if (text == null || !(text.getContents() instanceof TranslatableContents words)) return null;
         String key = words.getKey().toLowerCase(Locale.ROOT);
+        if (key.equals("gui.yes") || key.endsWith("clear_on")) return true;
+        if (key.equals("gui.no") || key.endsWith("clear_off")) return false;
         return key.endsWith("retrieveon") || key.endsWith(".on") ? Boolean.TRUE : key.endsWith("retrieveoff") || key.endsWith(".off") ? Boolean.FALSE : null;
     }
 
@@ -87,12 +98,33 @@ public class CityButton extends ButtonImage {
                 g.fill(knob, y, knob + half, y + height, 0xFF280902);
                 g.fill(knob + 1, y + 1, knob + half - 1, y + height - 1, able ? on ? 0xFFFFE9A8 : 0xFFFFF0D8 : 0xFFE0CDB8);
             }
-            default -> {
-                boolean red = look.equals("red");
-                Art.slices(g, Art.of(!able ? "button_off" : red ? lit ? "button_red_hover" : "button_red" : lit ? "button_hover" : "button"), x, y, width, height, 20, 0, 200, 20);
-                centered(g, text, width - 18, !able ? 0xFFB5B0AC : lit ? 0xFFFFFFA0 : 0xFFFFFFFF, 0xFF3A2A20);
+            case "bag" -> {
+                CityRow.slot(g, x, y);
+                if (lit) g.fill(x + 1, y + 1, x + 17, y + 17, 0xFFFFF0D8);
+                g.renderFakeItem(new ItemStack(Items.BUNDLE), x + 1, y + 1);
             }
+            default -> board(g, look.equals("red"), text, x, y, width, height, lit, able);
         }
         g.flush();
+    }
+
+    /** A wooden or red board with words, in two lines if it's tall. */
+    public static void board(GuiGraphics g, boolean red, String text, int x, int y, int width, int height, boolean lit, boolean able) {
+        Art.slices(g, Art.of(!able ? "button_off" : red ? lit ? "button_red_hover" : "button_red" : lit ? "button_hover" : "button"), x, y, width, height, 20, height == 20 ? 0 : 4, 200, 20);
+        Font font = Minecraft.getInstance().font;
+        int room = width - (width < 70 ? 10 : 18), color = !able ? 0xFFB5B0AC : lit ? 0xFFFFFFA0 : 0xFFFFFFFF;
+        List<FormattedCharSequence> lines = height >= 26 ? font.split(Component.literal(text), room) : List.of();
+        if (lines.size() > 1) {
+            int shown = Math.min(lines.size(), (height - 4) / 10);
+            for (int k = 0; k < shown; k++) Art.text(g, lines.get(k), x + (width - font.width(lines.get(k))) / 2f, y + (height - 10 * shown) / 2f + 1 + 10 * k, color, 0xFF3A2A20);
+            return;
+        }
+        float full = Math.max(1, font.width(text)), small = Math.max(.6f, Math.min(1, room / full));
+        if (full * small > room) text = Art.shorten(text, (int) (room / small));
+        g.pose().pushPose();
+        g.pose().translate(x + (width - font.width(text) * small) / 2, y + (height - 8 * small) / 2, 0);
+        g.pose().scale(small, small, 1);
+        Art.text(g, text, 0, 0, color, 0xFF3A2A20);
+        g.pose().popPose();
     }
 }

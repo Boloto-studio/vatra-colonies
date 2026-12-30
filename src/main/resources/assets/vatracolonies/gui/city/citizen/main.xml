@@ -1,0 +1,78 @@
+<window>
+<layout source="minecolonies:gui/citizen/nav.xml"/>
+<view id="unused" size="200 60" pos="0 0" visible="false"><vatratext id="name" size="9 9" pos="0 0" visible="false"/><vatratext id="title" size="9 9" pos="0 0" visible="false"/><image id="deco1" size="1 1"/><image id="deco4" size="1 1"/><image id="gender" size="1 1"/><view id="healthBar" size="120 11"><vatratext id="healthLabel" size="30 11"/></view><view id="saturationBar" size="120 22"/><view id="happinessBar" size="120 11"/><vatratext id="happinessLabel" size="30 11"/></view>
+<image id="statusicon" size="16 16" pos="448 24"/>
+<view id="part-about" size="208 212" pos="258 52">
+<vatratext size="76 9" pos="0 2" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.athletics)" />
+<vatrameter of="athletics" size="82 7" pos="78 3"/>
+<vatratext id="athletics" size="18 9" pos="164 2" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="athletics_bts" size="22 12" pos="186 0" enabled="false"><buttonimage id="minus_athletics" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_athletics" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 19" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.dexterity)" />
+<vatrameter of="dexterity" size="82 7" pos="78 20"/>
+<vatratext id="dexterity" size="18 9" pos="164 19" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="dexterity_bts" size="22 12" pos="186 17" enabled="false"><buttonimage id="minus_dexterity" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_dexterity" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 36" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.strength)" />
+<vatrameter of="strength" size="82 7" pos="78 37"/>
+<vatratext id="strength" size="18 9" pos="164 36" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="strength_bts" size="22 12" pos="186 34" enabled="false"><buttonimage id="minus_strength" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_strength" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 53" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.agility)" />
+<vatrameter of="agility" size="82 7" pos="78 54"/>
+<vatratext id="agility" size="18 9" pos="164 53" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="agility_bts" size="22 12" pos="186 51" enabled="false"><buttonimage id="minus_agility" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_agility" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 70" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.stamina)" />
+<vatrameter of="stamina" size="82 7" pos="78 71"/>
+<vatratext id="stamina" size="18 9" pos="164 70" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="stamina_bts" size="22 12" pos="186 68" enabled="false"><buttonimage id="minus_stamina" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_stamina" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 87" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.mana)" />
+<vatrameter of="mana" size="82 7" pos="78 88"/>
+<vatratext id="mana" size="18 9" pos="164 87" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="mana_bts" size="22 12" pos="186 85" enabled="false"><buttonimage id="minus_mana" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_mana" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 104" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.adaptability)" />
+<vatrameter of="adaptability" size="82 7" pos="78 105"/>
+<vatratext id="adaptability" size="18 9" pos="164 104" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="adaptability_bts" size="22 12" pos="186 102" enabled="false"><buttonimage id="minus_adaptability" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_adaptability" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 121" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.focus)" />
+<vatrameter of="focus" size="82 7" pos="78 122"/>
+<vatratext id="focus" size="18 9" pos="164 121" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="focus_bts" size="22 12" pos="186 119" enabled="false"><buttonimage id="minus_focus" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_focus" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 138" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.creativity)" />
+<vatrameter of="creativity" size="82 7" pos="78 139"/>
+<vatratext id="creativity" size="18 9" pos="164 138" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="creativity_bts" size="22 12" pos="186 136" enabled="false"><buttonimage id="minus_creativity" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_creativity" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 155" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.knowledge)" />
+<vatrameter of="knowledge" size="82 7" pos="78 156"/>
+<vatratext id="knowledge" size="18 9" pos="164 155" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="knowledge_bts" size="22 12" pos="186 153" enabled="false"><buttonimage id="minus_knowledge" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_knowledge" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="76 9" pos="0 172" color="4530959" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.citizen.skills.intelligence)" />
+<vatrameter of="intelligence" size="82 7" pos="78 173"/>
+<vatratext id="intelligence" size="18 9" pos="164 172" color="8015667" textalign="MIDDLE_RIGHT" />
+<view id="intelligence_bts" size="22 12" pos="186 170" enabled="false"><buttonimage id="minus_intelligence" size="10 11" pos="0 0" board="step" label="-" />
+<buttonimage id="plus_intelligence" size="10 11" pos="11 0" board="step" label="+" />
+</view>
+<vatratext size="208 9" pos="0 196" color="8015667" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.redskills)" />
+</view>
+<view id="part-bag" size="208 212" pos="258 52">
+<vatracarry size="208 170" pos="0 4"/>
+<buttonimage id="inventoryTab" size="120 20" pos="44 190" board="red" label="$(gui.vatracolonies.citybook.openbag)" />
+</view>
+</window>

@@ -1,0 +1,33 @@
+<view id="vatra-seasons" size="208 212" pos="258 52">
+<vatrarow size="208 36" pos="0 2" slot="5 9">
+<itemicon id="vatra-icon-spring" size="16 16" pos="6 10"/>
+<vatratext id="vatra-name-spring" size="90 9" pos="30 8" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="vatra-crop-spring" size="100 9" pos="30 20" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="vatra-rest-spring" size="14 14" pos="190 11" board="x" label="x" />
+<buttonimage id="vatra-seed-spring" size="54 20" pos="132 8" board="wood" label="$(gui.vatracolonies.citybook.pick)" />
+</vatrarow>
+<vatrarow size="208 36" pos="0 39" slot="5 9">
+<itemicon id="vatra-icon-summer" size="16 16" pos="6 10"/>
+<vatratext id="vatra-name-summer" size="90 9" pos="30 8" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="vatra-crop-summer" size="100 9" pos="30 20" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="vatra-rest-summer" size="14 14" pos="190 11" board="x" label="x" />
+<buttonimage id="vatra-seed-summer" size="54 20" pos="132 8" board="wood" label="$(gui.vatracolonies.citybook.pick)" />
+</vatrarow>
+<vatrarow size="208 36" pos="0 76" slot="5 9">
+<itemicon id="vatra-icon-autumn" size="16 16" pos="6 10"/>
+<vatratext id="vatra-name-autumn" size="90 9" pos="30 8" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="vatra-crop-autumn" size="100 9" pos="30 20" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="vatra-rest-autumn" size="14 14" pos="190 11" board="x" label="x" />
+<buttonimage id="vatra-seed-autumn" size="54 20" pos="132 8" board="wood" label="$(gui.vatracolonies.citybook.pick)" />
+</vatrarow>
+<vatrarow size="208 36" pos="0 113" slot="5 9">
+<itemicon id="vatra-icon-winter" size="16 16" pos="6 10"/>
+<vatratext id="vatra-name-winter" size="90 9" pos="30 8" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="vatra-crop-winter" size="100 9" pos="30 20" color="8015667" textalign="MIDDLE_LEFT" />
+<buttonimage id="vatra-rest-winter" size="14 14" pos="190 11" board="x" label="x" />
+<buttonimage id="vatra-seed-winter" size="54 20" pos="132 8" board="wood" label="$(gui.vatracolonies.citybook.pick)" />
+</vatrarow>
+<vatratext size="166 9" pos="6 160" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.pullout)" />
+<vatratext size="166 9" pos="6 171" color="8015667" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.pullout2)" />
+<buttonimage id="vatra-clear" size="28 14" pos="178 163" board="switch" />
+</view>

@@ -1,0 +1,23 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0" left="field" heading="crops"/>
+<view size="208 212" pos="26 52">
+<vatrafield size="116 100" pos="46 44"/>
+<vatratext id="current-farmer" size="208 9" pos="0 2" color="8015667" textalign="MIDDLE_LEFT" />
+<vatratext id="not-in-colony" size="208 9" pos="0 2" color="9639709" textalign="MIDDLE_LEFT" label="$(com.minecolonies.coremod.gui.workerhuts.fields.notincolony)" />
+<buttonimage id="dir-resize-north" size="20 16" pos="94 22" board="step" />
+<buttonimage id="dir-resize-south" size="20 16" pos="94 150" board="step" />
+<buttonimage id="dir-resize-west" size="20 16" pos="20 86" board="step" />
+<buttonimage id="dir-resize-east" size="20 16" pos="168 86" board="step" />
+<itemicon id="dir-center" item="minecolonies:blockhutfield" size="16 16" pos="96 86"/>
+<vatratext size="208 16" pos="0 196" color="8015667" textalign="TOP_LEFT" wrap="true" text="$(gui.vatracolonies.citybook.sides)"/>
+</view>
+<view size="208 212" pos="258 52">
+<view id="vatra-locked" size="208 212" pos="0 0">
+<vatrarow size="208 34" pos="0 2" slot="5 8"/>
+<vatratext size="100 9" pos="30 14" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.allyear)" />
+<vatratext size="208 40" pos="0 52" color="8015667" textalign="TOP_LEFT" wrap="true" text="$(gui.vatracolonies.citybook.fourcrops)"/>
+</view>
+<itemicon id="current-seed" size="16 16" pos="6 11"/>
+<buttonimage id="select-seed" size="54 20" pos="150 9" board="red" label="$(gui.vatracolonies.citybook.pick)" />
+</view>
+</window>

@@ -1,0 +1,6 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatraresearch size="492 294" pos="0 0"/>
+<zoomdragview id="dragView" size="360 224" pos="20 10" visible="false">
+</zoomdragview>
+<buttonimage id="cancel" size="18 17" pos="468 2" board="x" label="x" />
+</window>

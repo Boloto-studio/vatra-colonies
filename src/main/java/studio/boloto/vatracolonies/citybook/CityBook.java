@@ -8,15 +8,23 @@ import com.ldtteam.blockui.controls.Text;
 import com.ldtteam.blockui.util.cursor.Cursor;
 import com.ldtteam.blockui.views.BOWindow;
 import com.ldtteam.blockui.views.View;
+import com.minecolonies.api.colony.ICitizenDataView;
+import com.minecolonies.api.colony.IColonyManager;
+import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.buildings.modules.IBuildingModuleView;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.core.client.gui.AbstractWindowModuleBuilding;
 import com.minecolonies.core.client.gui.WindowHutAllInventory;
+import com.minecolonies.core.client.gui.AbstractWindowSkeleton;
 import com.minecolonies.core.client.gui.WindowHutNameEntry;
+import com.minecolonies.core.client.gui.WindowInteraction;
+import com.minecolonies.core.client.gui.citizen.*;
 import com.minecolonies.core.client.gui.map.WindowColonyMap;
 import com.minecolonies.core.client.gui.townhall.*;
 import com.minecolonies.core.colony.buildings.moduleviews.*;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingTownHall;
+import com.minecolonies.core.Network;
+import com.minecolonies.core.network.messages.server.colony.citizen.RecallSingleCitizenMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
@@ -52,14 +60,17 @@ public final class CityBook extends Pane {
     private static String lastPage = "";
     private static BlockPos lastBuilding;
 
-    private final String heading;
+    private final String heading, left;
     private final List<Line> lines = new ArrayList<>();
     private IBuildingView building;
+    private ICitizenDataView citizen;
+    private int listTop = LIST;
     private String page = "";
 
     public CityBook(PaneParams params) {
         super(params);
         heading = params.getString("heading", "");
+        left = params.getString("left", "");
     }
 
     // ---- what's in the book ----
@@ -86,6 +97,39 @@ public final class CityBook extends Pane {
         else if (window instanceof AbstractWindowModuleBuilding) book.page = "main";
         else if (building.getID().equals(lastBuilding)) book.page = lastPage;
         book.part(book.page);
+    }
+
+    /** The same for a citizen's pages. */
+    public static void fill(BOWindow window, ICitizenDataView citizen) {
+        CityBook book = CityLayouts.book(window);
+        if (book == null) return;
+        book.citizen = citizen;
+        book.listTop = 98;
+        book.add("about", item(Items.EXPERIENCE_BOTTLE), null, () -> new MainWindowCitizen(citizen));
+        book.add("mood", item(Items.POPPY), () -> String.format(Locale.ROOT, "%.1f", citizen.getHappiness()), () -> new HappinessWindowCitizen(citizen));
+        Pane job = window.findPaneByID("jobTab");
+        if (job != null && job.isVisible()) book.add("job", item(Items.IRON_PICKAXE), null, () -> new JobWindowCitizen(citizen));
+        book.add("family", item(Items.RED_BED), null, () -> new FamilyWindowCitizen(citizen));
+        book.add("requests", item(Items.PAPER), null, () -> new RequestWindowCitizen(citizen));
+        book.add("bag", item(Items.BUNDLE), null, () -> new MainWindowCitizen(citizen));
+        book.page = window instanceof HappinessWindowCitizen ? "mood" : window instanceof JobWindowCitizen ? "job" : window instanceof FamilyWindowCitizen ? "family"
+                : window instanceof RequestWindowCitizen ? "requests" : "about";
+        book.part(book.page);
+        if (window.findPaneByID("vatra-face") instanceof CityParts.Face face) face.citizen = citizen;
+        if (window instanceof AbstractWindowSkeleton buttons && !(citizen.getWorkBuilding() == null)) {
+            IBuildingView work = colony(citizen) == null ? null : colony(citizen).getBuilding(citizen.getWorkBuilding());
+            if (work == null) return;
+            buttons.registerButton("vatra-work", () -> work.openGui(false));
+            buttons.registerButton("vatra-call", () -> Network.getNetwork().sendToServer(new RecallSingleCitizenMessage(work, citizen.getId())));
+        }
+    }
+
+    ICitizenDataView citizen() {
+        return citizen;
+    }
+
+    private static IColonyView colony(ICitizenDataView citizen) {
+        return IColonyManager.getInstance().getColonyView(citizen.getColonyId(), Minecraft.getInstance().level.dimension());
     }
 
     private void building() {
@@ -172,8 +216,10 @@ public final class CityBook extends Pane {
     }
 
     private void go(String key, BOWindow window) {
-        lastPage = key;
-        lastBuilding = building.getID();
+        if (building != null) {
+            lastPage = key;
+            lastBuilding = building.getID();
+        }
         CityBook book = CityLayouts.book(window);
         if (book != null) {
             book.page = key;
@@ -220,28 +266,24 @@ public final class CityBook extends Pane {
     // ---- drawing ----
 
     private int step() {
-        return Math.min(22, (LIST_END - LIST) / Math.max(1, lines.size()));
+        return Math.min(22, (LIST_END - listTop) / Math.max(1, lines.size()));
     }
 
     private boolean over(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
-    private String rename() {
-        return words("rename");
+    /** The words at the foot of the left page that can be clicked. */
+    private String footLink() {
+        return building != null ? words("rename") : citizen != null && citizen.hasPendingInteractions() ? words("talk") : "";
     }
 
-    @Override
-    public void drawSelf(BOGuiGraphics g, double mx, double my) {
-        Book.open(g, 0, 0, 492, 294, 246);
-        boolean close = over(mx, my, 468, 2, 20, 18);
-        g.fill(468, 2, 488, 20, 0xFF280902);
-        g.fill(469, 3, 487, 19, close ? 0xFFB22520 : 0xFF93171D);
-        g.fill(469, 3, 487, 4, 0xFFCC443B);
-        Art.text(g, "x", 475.5f, 6, 0xFFFFE9D0, 0);
-        if (building == null) return;
-        var font = Minecraft.getInstance().font;
-        boolean hall = building instanceof BuildingTownHall.View;
+    private String lives() {
+        IBuildingView home = citizen.getHomeBuilding() == null || colony(citizen) == null ? null : colony(citizen).getBuilding(citizen.getHomeBuilding());
+        return home == null ? words("homeless") : I18n.get("gui.vatracolonies.citybook.lives", I18n.get(home.getBuildingDisplayName()));
+    }
+
+    private void headBuilding(BOGuiGraphics g, boolean hall) {
         int level = building.getBuildingLevel(), most = building.getBuildingMaxLevel(), beads = most * 12;
         Book.title(g, hall ? building.getColony().getName() : I18n.get(building.getBuildingDisplayName()), LEFT, TOP, WIDE - beads - 6);
         for (int k = 0; k < most; k++) {
@@ -256,7 +298,41 @@ public final class CityBook extends Pane {
             }
         }
         Book.divider(g, LEFT, TOP + 19, WIDE);
-        int step = step(), at = LIST;
+    }
+
+    private void headCitizen(BOGuiGraphics g) {
+        Book.title(g, citizen.getName(), 76, TOP + 1, 132);
+        String job = citizen.getJob().isEmpty() ? words(citizen.isChild() ? "child" : "nojob") : I18n.get(citizen.getJob());
+        Art.text(g, Art.shorten(job, 132), 76, TOP + 24, 0xFF7A4F33, 0);
+        Book.divider(g, LEFT, 70, WIDE);
+        ResourceLocation icons = new ResourceLocation("textures/gui/icons.png");
+        Art.see();
+        g.blit(icons, LEFT, 82, 16, 0, 9, 9);
+        g.blit(icons, LEFT, 82, 52, 0, 9, 9);
+        g.blit(icons, LEFT + 106, 82, 52, 27, 9, 9);
+        CityParts.meter(g, LEFT + 14, 83, 54, citizen.getHealth() / Math.max(1, citizen.getMaxHealth()), 0xFFB22520);
+        Art.text(g, "" + Math.round(citizen.getHealth()), LEFT + 73, 82, 0xFF7A4F33, 0);
+        CityParts.meter(g, LEFT + 120, 83, 60, citizen.getSaturation() / 20, 0xFFAD8854);
+        Art.text(g, "" + (int) citizen.getSaturation(), LEFT + 185, 82, 0xFF7A4F33, 0);
+    }
+
+    @Override
+    public void drawSelf(BOGuiGraphics g, double mx, double my) {
+        Book.open(g, 0, 0, 492, 294, 246);
+        boolean close = over(mx, my, 468, 2, 20, 18);
+        g.fill(468, 2, 488, 20, 0xFF280902);
+        g.fill(469, 3, 487, 19, close ? 0xFFB22520 : 0xFF93171D);
+        g.fill(469, 3, 487, 4, 0xFFCC443B);
+        Art.text(g, "x", 475.5f, 6, 0xFFFFE9D0, 0);
+        var font = Minecraft.getInstance().font;
+        boolean hall = building instanceof BuildingTownHall.View;
+        if (building != null) headBuilding(g, hall);
+        else if (citizen != null) headCitizen(g);
+        else {
+            Book.title(g, words(left), LEFT, TOP, WIDE);
+            Book.divider(g, LEFT, TOP + 19, WIDE);
+        }
+        int step = step(), at = listTop;
         for (Line line : lines) {
             boolean on = line.key.equals(page), lit = over(mx, my, LEFT - 3, at, WIDE + 6, step);
             if (on) g.fill(LEFT - 3, at, LEFT + WIDE + 3, at + step - 1, 0xFF7D0D19);
@@ -273,13 +349,17 @@ public final class CityBook extends Pane {
             for (int dot = LEFT + 26 + font.width(name); dot < end - 4; dot += 4) g.fill(dot, y + 7, dot + 1, y + 8, on ? 0x88F0C25A : 0x887A4F33);
             at += step;
         }
-        String from = hall ? I18n.get("gui.vatracolonies.citybook.mayor", building.getColony().getPermissions().getOwnerName())
+        boolean link = false;
+        String from = building == null ? citizen == null ? "" : lives() : hall ? I18n.get("gui.vatracolonies.citybook.mayor", building.getColony().getPermissions().getOwnerName())
                 : I18n.get("gui.vatracolonies.citybook.part", building.getColony().getName());
-        int renameAt = LEFT + WIDE - font.width(rename());
-        Art.text(g, Art.shorten(from, renameAt - LEFT - 8), LEFT, FOOT, 0xFF7A4F33, 0);
-        boolean renaming = over(mx, my, renameAt - 2, FOOT - 3, 220, 14) && mx < LEFT + WIDE + 2;
-        Art.text(g, rename(), renameAt, FOOT, renaming ? 0xFF93171D : 0xFF7A4F33, 0);
-        if (renaming || close) g.setCursor(Cursor.HAND);
+        String right = footLink();
+        int linkAt = LEFT + WIDE - font.width(right);
+        Art.text(g, Art.shorten(from, linkAt - LEFT - 8), LEFT, FOOT, 0xFF7A4F33, 0);
+        if (!right.isEmpty()) {
+            link = over(mx, my, linkAt - 2, FOOT - 3, LEFT + WIDE + 4 - linkAt, 14);
+            Art.text(g, right, linkAt, FOOT, link ? 0xFF93171D : 0xFF7A4F33, 0);
+        }
+        if (link || close) g.setCursor(Cursor.HAND);
 
         String title = lines.stream().filter(line -> line.key.equals(page)).map(Line::name).findFirst().orElse(null);
         if (title == null && window.findPaneByID("desc") instanceof Text desc && !desc.getTextAsString().isBlank()) title = desc.getTextAsString();
@@ -295,16 +375,17 @@ public final class CityBook extends Pane {
             window.close();
             return true;
         }
-        if (building == null) return false;
-        int step = step(), row = (int) Math.floor((my - LIST) / step);
+        int step = step(), row = (int) Math.floor((my - listTop) / step);
         if (mx >= LEFT - 3 && mx < LEFT + WIDE + 3 && row >= 0 && row < lines.size()) {
             lines.get(row).open.run();
             return true;
         }
-        int renameAt = LEFT + WIDE - Minecraft.getInstance().font.width(rename());
-        if (over(mx, my, renameAt - 2, FOOT - 3, LEFT + WIDE + 4 - renameAt, 14)) {
+        String right = footLink();
+        int linkAt = LEFT + WIDE - Minecraft.getInstance().font.width(right);
+        if (!right.isEmpty() && over(mx, my, linkAt - 2, FOOT - 3, LEFT + WIDE + 4 - linkAt, 14)) {
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
-            if (building instanceof BuildingTownHall.View hall) new WindowTownHallNameEntry(hall.getColony()).open();
+            if (building == null) new WindowInteraction(citizen).open();
+            else if (building instanceof BuildingTownHall.View hall) new WindowTownHallNameEntry(hall.getColony()).open();
             else new WindowHutNameEntry(building).open();
             return true;
         }

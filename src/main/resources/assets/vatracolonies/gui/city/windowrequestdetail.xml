@@ -1,0 +1,13 @@
+<window size="280 202" pause="false" lightbox="true">
+<vatrasheet size="280 202" pos="0 0" heading="arequest" close="true" />
+<itemicon id="requestStack" size="24 24" pos="24 46"/>
+<image id="deliveryImage" source="minecraft:textures/misc/shadow.png" size="24 24" pos="24 46" visible="false"/>
+<vatratext id="requester" size="200 9" pos="56 46" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="targetLocation" size="200 9" pos="56 57" color="8015667" textalign="MIDDLE_LEFT" />
+<vatratext id="resolver" size="200 9" pos="56 68" color="8015667" textalign="MIDDLE_LEFT" />
+<vatratext id="shortDetail" size="232 60" pos="24 86" color="4530959" textalign="TOP_LEFT" wrap="true"/>
+<itemicon id="detailIcon" size="12 12" pos="240 84"/>
+<buttonimage id="fulfill" size="76 20" pos="24 160" board="red" label="$(com.minecolonies.coremod.gui.citizen.requestsfulfill)" />
+<buttonimage id="cancel" size="76 20" pos="102 160" board="wood" label="$(gui.vatracolonies.citybook.cancelit)" />
+<buttonimage id="back" size="76 20" pos="180 160" board="wood" label="$(com.minecolonies.coremod.gui.back)" />
+</window>

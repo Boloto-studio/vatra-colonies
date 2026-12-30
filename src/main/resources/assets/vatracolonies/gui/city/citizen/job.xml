@@ -1,0 +1,23 @@
+<window>
+<layout source="minecolonies:gui/citizen/nav.xml"/>
+<view id="part-job" size="208 212" pos="258 52">
+<vatratext id="jobLabel" size="208 9" pos="0 4" color="9639709" textalign="MIDDLE_LEFT" />
+<vatratext id="skillexplanation" size="208 20" pos="0 18" color="8015667" textalign="TOP_LEFT" wrap="true"/>
+<vatratext size="200 9" pos="0 46" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.mostimportant)" />
+<image id="primaryimg" size="11 11" pos="0 58"/>
+<vatratext id="primary" size="192 9" pos="16 59" color="4530959" textalign="MIDDLE_LEFT" />
+<image id="comp1img" size="11 11" pos="0 71"/>
+<vatratext id="comp1" size="192 9" pos="16 72" color="4530959" textalign="MIDDLE_LEFT" />
+<image id="adverse1img" size="11 11" pos="0 84"/>
+<vatratext id="adverse1" size="192 9" pos="16 85" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext size="200 9" pos="0 106" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.alsouseful)" />
+<image id="secondaryimg" size="11 11" pos="0 118"/>
+<vatratext id="secondary" size="192 9" pos="16 119" color="4530959" textalign="MIDDLE_LEFT" />
+<image id="comp2img" size="11 11" pos="0 131"/>
+<vatratext id="comp2" size="192 9" pos="16 132" color="4530959" textalign="MIDDLE_LEFT" />
+<image id="adverse2img" size="11 11" pos="0 144"/>
+<vatratext id="adverse2" size="192 9" pos="16 145" color="4530959" textalign="MIDDLE_LEFT" />
+<buttonimage id="vatra-work" size="101 20" pos="0 190" board="wood" label="$(gui.vatracolonies.citybook.gowork)" />
+<buttonimage id="vatra-call" size="101 20" pos="107 190" board="wood" label="$(gui.vatracolonies.citybook.call)" />
+</view>
+</window>

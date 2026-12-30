@@ -1,0 +1,6 @@
+<window size="492 294" pause="false" lightbox="true">
+<vatrabook id="vatra-book" size="492 294" pos="0 0"/>
+<vatraface id="vatra-face" size="38 38" pos="28 27"/>
+<buttonimage id="inventoryTab" size="18 18" pos="214 46" board="bag" tooltip="$(com.minecolonies.coremod.gui.citizen.inventory)"/>
+<view id="unused" size="1 1" pos="0 0" visible="false"><buttonimage id="mainTab" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="mainIcon" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="requestTab" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="requestIcon" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="inventoryIcon" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="happinessTab" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="happinessIcon" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="familyTab" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="familyIcon" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="jobTab" size="9 9" pos="0 0" board="link" visible="false"/><buttonimage id="jobIcon" size="9 9" pos="0 0" board="link" visible="false"/></view>
+</window>

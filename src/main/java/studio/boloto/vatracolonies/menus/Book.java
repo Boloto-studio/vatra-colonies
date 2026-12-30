@@ -30,16 +30,16 @@ public final class Book {
     }
 
     /** The round and spiked frames of quests and skills. @param kind task (24 wide), goal (28) or challenge (32); @param state no, now or done */
-    static void node(GuiGraphics g, String kind, String state, int x, int y) {
+    public static void node(GuiGraphics g, String kind, String state, int x, int y) {
         int size = size(kind);
         Art.picture(g, Art.of("frame_" + kind + "_" + state), x, y, size, size);
     }
 
-    static int size(String kind) {
+    public static int size(String kind) {
         return kind.equals("challenge") ? 32 : kind.equals("goal") ? 28 : 24;
     }
 
-    static void seal(GuiGraphics g, int x, int y) {
+    public static void seal(GuiGraphics g, int x, int y) {
         Art.picture(g, Art.of("seal"), x, y, 10, 10);
     }
 
@@ -89,12 +89,12 @@ public final class Book {
         Art.text(g, text.getString(), x, y, color, 0);
     }
 
-    static void right(GuiGraphics g, String text, int x, int y, int color) {
+    public static void right(GuiGraphics g, String text, int x, int y, int color) {
         Art.text(g, text, x - Minecraft.getInstance().font.width(text), y, color, 0);
     }
 
     /** Several lines of text. @return where the next line would be */
-    static int words(GuiGraphics g, List<FormattedCharSequence> lines, int x, int y, int color) {
+    public static int words(GuiGraphics g, List<FormattedCharSequence> lines, int x, int y, int color) {
         for (FormattedCharSequence line : lines) {
             Art.text(g, line, x, y, color, 0);
             y += 10;
@@ -108,7 +108,7 @@ public final class Book {
         if (done) g.fill(x + 2, y + 2, x + 7, y + 7, 0xFF4C6C52);
     }
 
-    static void frame(GuiGraphics g, int x, int y, int w, int h, int color) {
+    public static void frame(GuiGraphics g, int x, int y, int w, int h, int color) {
         g.fill(x, y, x + w, y + 1, color);
         g.fill(x, y + h - 1, x + w, y + h, color);
         g.fill(x, y + 1, x + 1, y + h - 1, color);

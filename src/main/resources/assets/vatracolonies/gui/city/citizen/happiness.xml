@@ -1,0 +1,7 @@
+<window>
+<layout source="minecolonies:gui/citizen/nav.xml"/>
+<view id="part-mood" size="208 212" pos="258 52">
+<vatrameter of="mood" size="208 9" pos="0 4"/>
+<vatratext id="happinessModifier" size="208 9" pos="0 24" color="9639709" textalign="MIDDLE_LEFT" />
+</view>
+</window>

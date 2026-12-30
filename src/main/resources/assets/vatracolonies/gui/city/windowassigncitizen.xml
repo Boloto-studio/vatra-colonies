@@ -1,0 +1,20 @@
+<window size="444 272" pause="false" lightbox="true">
+<vatrasheet size="444 272" pos="0 0" heading="liveshere" split="221" second="couldlive"/>
+<buttonimage id="cancel" size="18 17" pos="420 2" board="x" label="x" />
+<list id="assigned" size="206 178" pos="16 44">
+<vatrarow size="100% 38" linewidth="0">
+<vatratext id="citizen" size="130 9" pos="6 4" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="job" size="130 20" pos="6 15" color="8015667" textalign="TOP_LEFT" textscale="0.8" wrap="true"/>
+<buttonimage id="fire" size="56 20" pos="138 8" board="wood" label="$(gui.vatracolonies.citybook.moveout)" />
+</vatrarow>
+</list>
+<list id="unassigned" size="206 178" pos="224 44">
+<vatrarow size="100% 38" linewidth="0">
+<vatratext id="citizen" size="130 9" pos="6 4" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="job" size="130 20" pos="6 15" color="8015667" textalign="TOP_LEFT" textscale="0.8" wrap="true"/>
+<buttonimage id="hire" size="56 20" pos="138 8" board="red" label="$(gui.vatracolonies.citybook.movein2)" />
+</vatrarow>
+</list>
+<vatratext id="buildingassignmentmode" size="82 9" pos="20 234" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.newhomes)" />
+<buttonimage id="mode" size="150 16" pos="104 230" board="field" />
+</window>

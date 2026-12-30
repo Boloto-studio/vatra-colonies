@@ -17,7 +17,7 @@ public abstract class ScrollbarMixin {
 
     @Inject(method = "drawSelf", at = @At("HEAD"))
     private void vatra$leather(BOGuiGraphics g, double mx, double my, CallbackInfo ci) {
-        if (CityLayouts.book(((Pane) (Object) this).getWindow()) == null) return;
+        if (!CityLayouts.ours(((Pane) (Object) this).getWindow())) return;
         scrollbarBackground = 0xFFE8CDB4;
         scrollbarColor = 0xFF936946;
         scrollbarColorHighlight = 0xFF45230F;

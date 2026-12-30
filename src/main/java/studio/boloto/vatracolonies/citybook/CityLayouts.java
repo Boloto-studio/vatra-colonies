@@ -30,10 +30,21 @@ public final class CityLayouts {
         Loader.INSTANCE.register("vatrabook", CityBook::new);
         Loader.INSTANCE.register("vatratext", CityText::new);
         Loader.INSTANCE.register("vatrarow", CityRow::new);
+        Loader.INSTANCE.register("vatrasheet", CitySheet::new);
+        Loader.INSTANCE.register("vatraface", CityParts.Face::new);
+        Loader.INSTANCE.register("vatrameter", CityParts.Meter::new);
+        Loader.INSTANCE.register("vatracarry", CityParts.Carry::new);
+        Loader.INSTANCE.register("vatrafield", CityParts.Field::new);
+        Loader.INSTANCE.register("vatraresearch", CityResearch::new);
     }
 
     /** @return the book of a window that has our layout, else null */
     public static CityBook book(BOWindow window) {
         return window != null && !window.getChildren().isEmpty() && window.getChildren().get(0) instanceof CityBook book ? book : null;
+    }
+
+    /** @return whether a window has a layout of ours, so that what its code adds should match */
+    public static boolean ours(BOWindow window) {
+        return window != null && !window.getChildren().isEmpty() && (book(window) != null || window.getChildren().get(0) instanceof CitySheet || window.getChildren().get(0) instanceof CityResearch);
     }
 }

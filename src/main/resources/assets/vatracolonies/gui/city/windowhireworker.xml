@@ -1,0 +1,20 @@
+<window size="444 272" pause="false" lightbox="true">
+<vatrasheet size="444 272" pos="0 0" heading="whoworks" line="false"/>
+<buttonimage id="cancel" size="18 17" pos="420 2" board="x" label="x" />
+<view id="unused" size="1 1" pos="0 0" visible="false"><vatratext id="jobLabel" size="9 9" pos="0 0" visible="false"/></view>
+<list id="unemployed" size="412 164" pos="18 52">
+<vatrarow size="100% 38" linewidth="0">
+<vatratext id="citizen" size="200 9" pos="6 5" color="4530959" textalign="MIDDLE_LEFT" />
+<vatratext id="distance" size="200 9" pos="6 16" color="8015667" textalign="MIDDLE_LEFT" />
+<vatratext id="attributes" size="206 9" pos="6 27" color="8015667" textalign="MIDDLE_LEFT" textscale="0.7"/>
+<buttonimage id="done" size="56 20" pos="340 9" board="red" label="$(com.minecolonies.coremod.gui.hiring.buttonhire)" />
+<buttonimage id="fire" size="56 20" pos="340 9" board="wood" label="$(gui.vatracolonies.citybook.letgo)" />
+<buttonimage id="pause" size="56 20" pos="278 9" board="wood" />
+<buttonimage id="restart" size="56 20" pos="216 9" board="wood" label="$(com.minecolonies.coremod.gui.hiring.restart)" />
+</vatrarow>
+</list>
+<vatratext id="buildingHireMode" size="72 9" pos="20 234" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.newworkers)" />
+<buttonimage id="mode" size="130 16" pos="94 230" board="field" />
+<vatratext id="showEmployedLabel" size="130 9" pos="250 234" color="4530959" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.showemployed)" />
+<buttonimage id="showEmployed" size="28 14" pos="392 231" board="switch" label="$(gui.no)" />
+</window>

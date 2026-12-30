@@ -1,0 +1,10 @@
+<window size="444 190" pause="false" lightbox="false">
+<vatrasheet size="444 190" pos="0 0"/>
+<vatraface id="vatra-face" size="46 46" pos="26 25"/>
+<switch id="head" size="100% 100%" pos="0 0"><view id="interactionView">
+<vatratext id="chat" size="296 74" pos="84 22" color="4530959" textalign="TOP_LEFT" wrap="true"/>
+<itemicon id="requestItem" size="32 32" pos="390 40"/>
+<box id="responseOptions" size="410 74" pos="18 102" linewidth="0"/>
+</view></switch>
+<buttonimage id="cancel" size="18 17" pos="420 2" board="x" label="x" tooltip="$(com.minecolonies.core.exit_interactions)"/>
+</window>

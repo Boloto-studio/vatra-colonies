@@ -5,6 +5,7 @@ import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneBuilders;
 import com.ldtteam.blockui.controls.ButtonImage;
 import com.ldtteam.blockui.controls.ItemIcon;
+import com.ldtteam.blockui.controls.Text;
 import com.ldtteam.blockui.views.View;
 import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.core.client.gui.AbstractWindowSkeleton;
@@ -21,6 +22,7 @@ import studio.boloto.vatracolonies.SeasonPlan;
 import studio.boloto.vatracolonies.SeasonalFarming;
 import studio.boloto.vatracolonies.SeasonalField;
 import studio.boloto.vatracolonies.VatraColonies;
+import studio.boloto.vatracolonies.citybook.CityLayouts;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -40,7 +42,7 @@ public final class SeasonSlots {
 
     public SeasonSlots(AbstractWindowSkeleton window, Consumer<Season> openSeedList) {
         this.window = window;
-        Loader.createFromXMLFile(new ResourceLocation(VatraColonies.MOD_ID, "gui/seasonslots.xml"), window);
+        Loader.createFromXMLFile(new ResourceLocation(VatraColonies.MOD_ID, CityLayouts.book(window) != null ? "gui/city/seasonslots.xml" : "gui/seasonslots.xml"), window);
         panel = window.findPaneOfTypeByID("vatra-seasons", View.class);
         for (Season season : Season.values()) {
             window.registerButton("vatra-seed-" + id(season), () -> openSeedList.accept(season));
@@ -54,6 +56,8 @@ public final class SeasonSlots {
         this.field = field;
         boolean unlocked = colony != null && field != null && farmLevel >= SeasonalFarming.UNLOCK_LEVEL;
         panel.setVisible(unlocked);
+        Pane locked = window.findPaneByID("vatra-locked");
+        if (locked != null) locked.setVisible(colony != null && !unlocked);
         if (colony != null) {
             window.findPaneByID("select-seed").setVisible(!unlocked);
             window.findPaneByID("current-seed").setVisible(!unlocked);
@@ -98,7 +102,17 @@ public final class SeasonSlots {
             Component name = Component.translatable("desc.sereneseasons." + id(season));
 
             ButtonImage button = window.findPaneOfTypeByID("vatra-seed-" + id(season), ButtonImage.class);
-            button.setText(season == now ? Component.literal("> ").append(name) : name);
+            Text title = window.findPaneOfTypeByID("vatra-name-" + id(season), Text.class);
+            if (title != null) {
+                // in the book the season and its crop are written out, and the button only picks
+                title.setText(season == now ? Component.translatable("gui.vatracolonies.citybook.now", name) : name);
+                title.setColors(season == now ? GREEN : BLACK);
+                Text crop = window.findPaneOfTypeByID("vatra-crop-" + id(season), Text.class);
+                crop.setText(seed.isEmpty() ? Component.translatable("gui.vatracolonies.citybook.rests") : grows ? seed.getHoverName()
+                        : Component.translatable("gui.vatracolonies.citybook.slow", seed.getHoverName()));
+                crop.setColors(grows ? 0x7A4F33 : RED);
+                button.setText(Component.translatable("gui.vatracolonies.citybook.pick"));
+            } else button.setText(season == now ? Component.literal("> ").append(name) : name);
             button.setColors(!grows ? RED : season == now ? GREEN : BLACK);
             tooltip(button, seed.isEmpty() ? text("rests", name)
                     : grows ? text("grows", seed.getHoverName(), name) : text("wrong_season", seed.getHoverName(), name));

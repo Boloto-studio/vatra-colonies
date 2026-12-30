@@ -1,0 +1,6 @@
+<window size="280 146" pause="false" lightbox="true">
+<vatrasheet size="280 146" pos="0 0" heading="namecity" close="true" />
+<input id="name" size="228 14" pos="26 56" maxlength="25" color="4530959" backgroundOuter="rgba(147,105,70,1.0)" backgroundInner="rgba(255,240,216,1.0)" shadow="false" />
+<buttonimage id="cancel" size="112 20" pos="24 104" board="wood" label="$(gui.cancel)" />
+<buttonimage id="done" size="112 20" pos="144 104" board="red" label="$(gui.vatracolonies.citybook.save)" />
+</window>
