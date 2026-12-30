@@ -1,5 +1,7 @@
 package studio.boloto.vatracolonies.citybook;
 
+import net.minecraft.world.entity.Pose;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.ldtteam.blockui.BOGuiGraphics;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneParams;
@@ -81,7 +83,16 @@ public final class CityParts {
                 g.flush();
                 int scale = width;
                 scissorsStart(g.pose(), width, height);
-                CityStorage.unnamed(() -> WindowCitizenInventory.renderEntityInInventoryFollowsAngle(g, x + width / 2, y + 5 + Math.round(living.getBbHeight() * scale), scale, .35f, 0, living));
+                // BlockUI changes the view without switching it on. Hats and armour do switch it on, and would land in front of the face.
+                RenderSystem.applyModelViewMatrix();
+                Pose pose = living.getPose();
+                if (pose == Pose.SLEEPING) living.setPose(Pose.STANDING); // or the picture shows them lying down, from above
+                try {
+                    float tall = living.isBaby() ? .95f : 1.8f;
+                    CityStorage.unnamed(() -> WindowCitizenInventory.renderEntityInInventoryFollowsAngle(g, x + width / 2, y + 9 + Math.round(tall * scale), scale, .35f, 0, living));
+                } finally {
+                    if (pose == Pose.SLEEPING) living.setPose(pose);
+                }
                 scissorsEnd(g);
             } else {
                 // too far away: the face alone, or only a shape if they weren't seen yet

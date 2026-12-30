@@ -65,6 +65,10 @@ public final class BuildMenu extends MenuScreen {
     private Future<Blueprint> loading;
     private String shown = "";
     private boolean city;
+    /** The book makes room once there is something to look at: how far it is down, from 0 to 1, and since when the mouse is away from it. */
+    private float down;
+    private long away, moved;
+    private static final int DUCK = 288;
 
     BuildMenu(WindowExtendedBuildTool tool) {
         super(ScreenSwap.Kind.BUILD, say("what", "What to build?"), null);
@@ -407,8 +411,8 @@ public final class BuildMenu extends MenuScreen {
         preview().rotate(by);
     }
 
-    private static boolean covers(double x, double y) {
-        return x >= 5 && x < PANEL && y >= 12 && y < 348 || x >= 270 && x < 636 && y >= 300 && y < 348;
+    private boolean covers(double x, double y) {
+        return x >= 5 && x < PANEL && y >= 12 + DUCK * down && y < Math.max(348, 360 * down) || x >= 270 && x < 636 && y >= 300 && y < 348;
     }
 
     @Override
@@ -416,9 +420,15 @@ public final class BuildMenu extends MenuScreen {
 
     @Override
     protected void below(GuiGraphics g, int mouseX, int mouseY) {
-        float in = coming(0), up = coming(90);
+        duck(mouseX, mouseY);
+        float in = coming(0), up = coming(90), low = DUCK * Motion.settle(down);
+        if (down == 0) low = 0;
         for (var child : children()) if (child instanceof Wood wood) { // the buttons come in with what they are on
-            if (wood.getX() < PANEL) wood.shiftX = -275 * in;
+            if (wood.getX() < PANEL) {
+                wood.shiftX = -275 * in;
+                wood.shiftY = low;
+                wood.visible = down < 1;
+            }
             else wood.shiftY = 64 * up;
         }
         g.pose().pushPose();
@@ -426,9 +436,29 @@ public final class BuildMenu extends MenuScreen {
         Art.panel(g, Book.LEATHER, 270, 300, 366, 48);
         g.pose().popPose();
         g.pose().pushPose();
-        g.pose().translate(Art.snap(-275 * in), 0, 0);
+        g.pose().translate(Art.snap(-275 * in), Art.snap(low), 0);
         paper(g);
         g.pose().popPose();
+    }
+
+    /** Slides the book down while the player looks at the place, and up again when the mouse comes back to it. */
+    private void duck(int mouseX, int mouseY) {
+        long now = Motion.now();
+        boolean keys = minecraft.getLastInputType() == net.minecraft.client.InputType.KEYBOARD_TAB && getFocused() instanceof Wood wood && wood.getX() < PANEL;
+        boolean wanted = page != Page.DESIGN || keys || loading == null && preview().getBlueprint() == null
+                || mouseX < PANEL && (down > .5f ? mouseY >= 12 + DUCK : mouseY >= 0);
+        if (wanted) away = 0;
+        else if (away == 0) away = now;
+        // a moment to look around first, longer when the window has only just opened
+        boolean go = away != 0 && now - away > 350 && now - born > 1600;
+        float step = Motion.still() ? 1 : Math.min(60, now - moved) / 380f;
+        moved = now;
+        down = Math.max(0, Math.min(1, down + (go ? step : wanted ? -step : 0)));
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        return down > .3f && fit.toX(x) < PANEL ? covers(fit.toX(x), fit.toY(y)) : super.mouseClicked(x, y, button);
     }
 
     /** How far away something still is while the window opens: from 1 to 0, once a little past its place and back. */

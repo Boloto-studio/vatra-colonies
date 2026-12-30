@@ -69,6 +69,10 @@ public final class CityBook extends Pane {
     private ICitizenDataView citizen;
     private int listTop = LIST;
     private String page = "";
+    /** How many chapters are scrolled away, and in whose book. */
+    private static int scrolled;
+    private static Object scrolledFor;
+    private boolean settled;
 
     public CityBook(PaneParams params) {
         super(params);
@@ -285,8 +289,40 @@ public final class CityBook extends Pane {
 
     // ---- drawing ----
 
+    /** How tall a chapter is. With many of them the list scrolls. */
     private int step() {
-        return Math.min(22, (LIST_END - listTop) / Math.max(1, lines.size()));
+        return Math.min(26, Math.max(24, (LIST_END - listTop) / Math.max(1, lines.size())));
+    }
+
+    /** How many chapters fit. */
+    private int shown() {
+        return Math.min(lines.size(), (LIST_END - listTop) / step());
+    }
+
+    /** How many chapters the list can be scrolled down. */
+    private int most() {
+        return lines.size() - shown();
+    }
+
+    /** The first time a book shows up, the open chapter is in sight; after that the list stays where the player left it. */
+    private void settle() {
+        Object about = building != null ? building.getID() : citizen;
+        if (!settled) {
+            settled = true;
+            if (about == null || !about.equals(scrolledFor)) scrolled = 0;
+            scrolledFor = about;
+            for (int k = 0; k < lines.size(); k++) {
+                if (lines.get(k).key.equals(page)) scrolled = Math.max(k + 1 - shown(), Math.min(k, scrolled));
+            }
+        }
+        scrolled = Math.max(0, Math.min(most(), scrolled));
+    }
+
+    @Override
+    public boolean scrollInput(double wheel, double mx, double my) {
+        if (most() == 0 || !over(mx, my, LEFT - 6, listTop, WIDE + 12, LIST_END - listTop)) return super.scrollInput(wheel, mx, my);
+        scrolled = (int) Math.max(0, Math.min(most(), scrolled - Math.signum(wheel)));
+        return true;
     }
 
     private boolean over(double mx, double my, int x, int y, int w, int h) {
@@ -354,22 +390,28 @@ public final class CityBook extends Pane {
             Book.title(g, words(left), LEFT, TOP, WIDE);
             Book.divider(g, LEFT, TOP + 19, WIDE);
         }
-        int step = step(), at = listTop;
-        for (Line line : lines) {
-            boolean on = line.key.equals(page), lit = over(mx, my, LEFT - 3, at, WIDE + 6, step);
-            if (on) g.fill(LEFT - 3, at, LEFT + WIDE + 3, at + step - 1, 0xFF7D0D19);
+        settle();
+        int step = step(), at = listTop, room = most() > 0 ? 7 : 0;
+        for (Line line : lines.subList(scrolled, scrolled + shown())) {
+            boolean on = line.key.equals(page), lit = over(mx, my, LEFT - 3, at, WIDE + 6 - room, step);
+            if (on) g.fill(LEFT - 3, at, LEFT + WIDE + 3 - room, at + step - 1, 0xFF7D0D19);
             else if (lit) {
-                g.fill(LEFT - 3, at, LEFT + WIDE + 3, at + step - 1, 0xFFFFF0D8);
+                g.fill(LEFT - 3, at, LEFT + WIDE + 3 - room, at + step - 1, 0xFFFFF0D8);
                 g.setCursor(Cursor.HAND);
             }
             line.icon.draw(g, LEFT + 1, at + (step - 17) / 2);
             String value = line.value == null ? "" : line.value.get();
-            int end = LEFT + WIDE - font.width(value) - 2, color = on ? 0xFFFFDCC1 : lit ? 0xFF93171D : Art.INK, y = at + (step - 9) / 2;
+            int end = LEFT + WIDE - room - font.width(value) - 2, color = on ? 0xFFFFDCC1 : lit ? 0xFF93171D : Art.INK, y = at + (step - 9) / 2;
             String name = Art.shorten(line.name, end - LEFT - 26);
             Art.text(g, name, LEFT + 22, y, color, 0);
             Art.text(g, value, end, y, on ? 0xFFF0C25A : 0xFF7A4F33, 0);
             for (int dot = LEFT + 26 + font.width(name); dot < end - 4; dot += 4) g.fill(dot, y + 7, dot + 1, y + 8, on ? 0x88F0C25A : 0x887A4F33);
             at += step;
+        }
+        if (room > 0) {
+            int tall = shown() * step, bar = tall * shown() / lines.size(), y = listTop + (tall - bar) * scrolled / most();
+            g.fill(LEFT + WIDE - 1, listTop, LEFT + WIDE + 3, listTop + tall, 0xFFCFA186);
+            g.fill(LEFT + WIDE - 1, y, LEFT + WIDE + 3, y + bar, 0xFF845937);
         }
         boolean link = false;
         String from = building == null ? citizen == null ? "" : lives() : hall ? I18n.get("gui.vatracolonies.citybook.mayor", building.getColony().getPermissions().getOwnerName())
@@ -397,8 +439,8 @@ public final class CityBook extends Pane {
             window.close();
             return true;
         }
-        int step = step(), row = (int) Math.floor((my - listTop) / step);
-        if (mx >= LEFT - 3 && mx < LEFT + WIDE + 3 && row >= 0 && row < lines.size()) {
+        int step = step(), row = (int) Math.floor((my - listTop) / step) + scrolled;
+        if (my >= listTop && row < scrolled + shown() && mx >= LEFT - 3 && mx < LEFT + WIDE + 3 && row >= 0 && row < lines.size()) {
             lines.get(row).open.run();
             return true;
         }

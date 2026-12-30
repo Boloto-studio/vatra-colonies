@@ -270,6 +270,17 @@ public final class Parties extends SavedData {
         return player == null ? "?" : player.getScoreboardName();
     }
 
+    /** Members can't hurt each other, whatever they do it with. Their animals can't either. */
+    @SubscribeEvent
+    public static void onAttack(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer hit)) return;
+        net.minecraft.world.entity.Entity by = event.getSource().getEntity();
+        if (by instanceof net.minecraft.world.entity.OwnableEntity owned && !(by instanceof net.minecraft.world.entity.player.Player) && owned.getOwner() != null) by = owned.getOwner();
+        if (!(by instanceof ServerPlayer from) || from == hit) return;
+        Party party = of(hit.server).of(hit.getUUID());
+        if (party != null && party.members.containsKey(from.getUUID())) event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;

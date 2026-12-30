@@ -1,7 +1,9 @@
 <window>
 <layout source="minecolonies:gui/layouthuts/layouthutpageactionsminwoinv.xml"/>
-<view id="part-main" size="208 212" pos="258 52">
+<view id="part-main" size="208 44" pos="258 98">
+<view size="208 90" pos="0 -46">
 <vatratext size="200 9" pos="0 48" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.store)" />
 <buttonimage id="inventory" size="208 20" pos="0 62" board="wood" label="$(gui.vatracolonies.citybook.chest)" />
+</view>
 </view>
 </window>

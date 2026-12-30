@@ -54,6 +54,11 @@ final class HudLook {
         return new ResourceLocation(VatraColonies.MOD_ID, "textures/gui/hud/look/" + name + "_" + piece + ".png");
     }
 
+    /** A picture of another piece of the HUD that comes in every look. */
+    ResourceLocation picture(String folder, String end) {
+        return new ResourceLocation(VatraColonies.MOD_ID, "textures/gui/hud/" + folder + name + end + ".png");
+    }
+
     /** @param c a letter of the drawn fire, from 'e' at the edge to 'W' in the middle */
     int flame(char c) {
         return fire["eEFGHW".indexOf(c)];

@@ -1,11 +1,13 @@
 <window>
 <layout source="minecolonies:gui/layouthuts/layouthutpageactionsmin.xml"/>
-<view id="part-main" size="208 212" pos="258 52">
+<view id="part-main" size="208 122" pos="258 142">
+<view size="208 212" pos="0 -90">
 <vatratext size="200 9" pos="0 92" color="9639709" textalign="MIDDLE_LEFT" label="$(gui.vatracolonies.citybook.pickup)" />
 <vatratext id="prioValue" size="160 9" pos="0 109" color="4530959" textalign="MIDDLE_LEFT" />
 <buttonimage id="deliveryPrioDown" size="15 14" pos="174 106" board="step" label="-" />
 <buttonimage id="deliveryPrioUp" size="15 14" pos="193 106" board="step" label="+" />
 <buttonimage id="forcePickup" size="208 20" pos="0 126" board="wood" label="$(gui.vatracolonies.citybook.fetch)" />
+</view>
 </view>
 <view id="part-workers" size="208 212" pos="258 52">
 <list id="workers" size="216 178" pos="-2 2" emptytext="$(gui.vatracolonies.citybook.none.workers)" emptycolor="8015667" >
