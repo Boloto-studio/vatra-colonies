@@ -4,6 +4,7 @@ import com.ldtteam.structurize.placement.handlers.placement.IPlacementHandler;
 import com.ldtteam.structurize.placement.handlers.placement.PlacementHandlers;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,6 +15,8 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -24,20 +27,25 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Create's windmills and large water wheels in building plans. A windmill starts turning by itself once every sail of the plan is up
  * (the plan's bearing says how many: "VatraSails"). Turning sails are no longer blocks, so builders are told not to put them up again.
  * A large water wheel is nine blocks and one item, so it is placed in one go.
+ * A mechanical arm whose plan says how many stands (depots) it serves ("VatraDepots") carries a cogwheel between them for ever:
+ * every stand is both a place to take from and a place to put down.
  */
 public final class Machines implements IPlacementHandler {
-    private static final String SAILS = "VatraSails";
-    private static final ResourceLocation BEARING = create("windmill_bearing"), WHEEL = create("large_water_wheel"), WHEEL_PART = create("water_wheel_structure");
+    private static final String SAILS = "VatraSails", DEPOTS = "VatraDepots";
+    private static final ResourceLocation BEARING = create("windmill_bearing"), WHEEL = create("large_water_wheel"), WHEEL_PART = create("water_wheel_structure"), ARM = create("mechanical_arm"), DEPOT = create("depot");
 
     private static ResourceLocation create(String name) {
         return new ResourceLocation("create", name);
@@ -52,6 +60,10 @@ public final class Machines implements IPlacementHandler {
         return ForgeRegistries.BLOCKS.getKey(state.getBlock());
     }
 
+    private static boolean encased(ResourceLocation id) {
+        return id.getNamespace().equals("create") && id.getPath().endsWith("_encased_shaft");
+    }
+
     private static boolean isSail(BlockState state) {
         ResourceLocation id = id(state);
         return id.getNamespace().equals("create") && (id.getPath().endsWith("_sail") || id.getPath().equals("sail_frame"));
@@ -60,7 +72,7 @@ public final class Machines implements IPlacementHandler {
     @Override
     public boolean canHandle(Level level, BlockPos pos, BlockState state) {
         ResourceLocation id = id(state);
-        return id.equals(BEARING) || id.equals(WHEEL) || id.equals(WHEEL_PART) || isSail(state);
+        return id.equals(BEARING) || id.equals(WHEEL) || id.equals(WHEEL_PART) || id.equals(ARM) || encased(id) || isSail(state);
     }
 
     @Override
@@ -77,6 +89,8 @@ public final class Machines implements IPlacementHandler {
         if (!level.getBlockState(pos).equals(state)) level.setBlock(pos, state, Block.UPDATE_ALL);
         if (data != null && data.contains(SAILS)) {
             if (level instanceof ServerLevel server) Waiting.of(server).add(pos, data.getInt(SAILS));
+        } else if (data != null && data.contains(DEPOTS)) {
+            if (level instanceof ServerLevel server) Waiting.of(server).addArm(pos, data.getInt(DEPOTS));
         } else if (data != null) PlacementHandlers.handleTileEntityPlacement(data, level, pos);
         return ActionProcessingResult.SUCCESS;
     }
@@ -84,7 +98,13 @@ public final class Machines implements IPlacementHandler {
     @Override
     public List<ItemStack> getRequiredItems(Level level, BlockPos pos, BlockState state, CompoundTag data, boolean complete) {
         List<ItemStack> items = new ArrayList<>();
-        if (!id(state).equals(WHEEL_PART) && !(isSail(state) && turning(level, pos))) items.add(new ItemStack(state.getBlock()));
+        ResourceLocation id = id(state);
+        if (encased(id)) {          // not an item of its own: a shaft in a casing
+            items.add(new ItemStack(ForgeRegistries.ITEMS.getValue(create("shaft"))));
+            items.add(new ItemStack(ForgeRegistries.ITEMS.getValue(create(id.getPath().replace("_encased_shaft", "_casing")))));
+            return items;
+        }
+        if (!id.equals(WHEEL_PART) && !(isSail(state) && turning(level, pos))) items.add(new ItemStack(state.getBlock()));
         return items;
     }
 
@@ -109,6 +129,56 @@ public final class Machines implements IPlacementHandler {
                 waiting.remove(pos);
             }
         }
+        for (Map.Entry<BlockPos, Integer> arm : List.copyOf(waiting.arms.entrySet())) {
+            if (level.isLoaded(arm.getKey()) && teach(level, arm.getKey(), arm.getValue())) waiting.removeArm(arm.getKey());
+        }
+    }
+
+    /** Shows an arm its stands once all of them are there. @return whether it's done with */
+    private static boolean teach(ServerLevel level, BlockPos pos, int count) {
+        if (!(level.getBlockEntity(pos) instanceof ArmBlockEntity arm)) return true;
+        List<BlockPos> stands = new ArrayList<>();
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-3, -4, -3), pos.offset(3, 0, 3))) {
+            if (id(level.getBlockState(near)).equals(DEPOT)) stands.add(near.immutable());
+        }
+        if (stands.size() < count) return false;
+        ListTag points = new ListTag();
+        for (String mode : new String[] {"TAKE", "DEPOSIT"}) for (BlockPos stand : stands) {
+            CompoundTag point = new CompoundTag();
+            point.putString("Type", DEPOT.toString());
+            point.put("Pos", NbtUtils.writeBlockPos(stand.subtract(pos)));
+            point.putString("Mode", mode);
+            points.add(point);
+        }
+        // a fresh arm reads its stands when it wakes up
+        BlockState state = level.getBlockState(pos);
+        CompoundTag data = arm.saveWithFullMetadata();
+        data.put("InteractionPoints", points);
+        level.removeBlockEntity(pos);
+        BlockEntity fresh = BlockEntity.loadStatic(pos, state, data);
+        if (fresh == null) return true;
+        level.setBlockEntity(fresh);
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
+        int parts = 0;
+        for (BlockPos stand : stands) if (!content(level, stand).isEmpty()) parts++;
+        for (BlockPos stand : stands) {
+            if (parts >= count - 1) break;
+            IItemHandler place = handler(level, stand);
+            if (place == null || !content(level, stand).isEmpty()) continue;
+            ItemStack part = new ItemStack(ForgeRegistries.ITEMS.getValue(create(parts == 0 ? "cogwheel" : "large_cogwheel")));
+            if (place.insertItem(0, part, false).isEmpty()) parts++;
+        }
+        return true;
+    }
+
+    private static IItemHandler handler(Level level, BlockPos stand) {
+        BlockEntity entity = level.getBlockEntity(stand);
+        return entity == null ? null : entity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+    }
+
+    private static ItemStack content(Level level, BlockPos stand) {
+        IItemHandler place = handler(level, stand);
+        return place == null ? ItemStack.EMPTY : place.getStackInSlot(0);
     }
 
     /** Sails that hang together in front of the bearing. */
@@ -125,9 +195,9 @@ public final class Machines implements IPlacementHandler {
         return found.size();
     }
 
-    /** Windmills that citizens are still putting sails on. */
+    /** Windmills that citizens are still putting sails on, and arms that don't have all their stands yet. */
     private static final class Waiting extends SavedData {
-        private final Map<BlockPos, Integer> mills = new HashMap<>();
+        private final Map<BlockPos, Integer> mills = new HashMap<>(), arms = new HashMap<>();
 
         static Waiting of(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(Waiting::load, Waiting::new, "vatra_windmills");
@@ -135,7 +205,10 @@ public final class Machines implements IPlacementHandler {
 
         static Waiting load(CompoundTag tag) {
             Waiting waiting = new Waiting();
-            for (String key : tag.getAllKeys()) waiting.mills.put(BlockPos.of(Long.parseLong(key)), tag.getInt(key));
+            for (String key : tag.getAllKeys()) {
+                if (key.startsWith("arm")) waiting.arms.put(BlockPos.of(Long.parseLong(key.substring(3))), tag.getInt(key));
+                else waiting.mills.put(BlockPos.of(Long.parseLong(key)), tag.getInt(key));
+            }
             return waiting;
         }
 
@@ -149,9 +222,20 @@ public final class Machines implements IPlacementHandler {
             setDirty();
         }
 
+        void addArm(BlockPos pos, int stands) {
+            arms.put(pos.immutable(), stands);
+            setDirty();
+        }
+
+        void removeArm(BlockPos pos) {
+            arms.remove(pos);
+            setDirty();
+        }
+
         @Override
         public CompoundTag save(CompoundTag tag) {
             mills.forEach((pos, sails) -> tag.putInt(Long.toString(pos.asLong()), sails));
+            arms.forEach((pos, stands) -> tag.putInt("arm" + pos.asLong(), stands));
             return tag;
         }
     }
