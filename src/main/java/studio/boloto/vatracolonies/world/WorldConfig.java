@@ -6,7 +6,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class WorldConfig {
     public static final ForgeConfigSpec SPEC;
 
-    static final ForgeConfigSpec.BooleanValue FINITE_SPAWNERS, SPAWNERS_IGNORE_LIGHT, NO_ENDLESS_WATER;
+    static final ForgeConfigSpec.BooleanValue FINITE_SPAWNERS, SPAWNERS_IGNORE_LIGHT, NO_ENDLESS_WATER, SOLDIERS_LOAD_NO_LAND;
     static final ForgeConfigSpec.IntValue WAVES_MIN, WAVES_MAX;
     static final ForgeConfigSpec.DoubleValue SPAWNER_HARDNESS;
     static final ForgeConfigSpec.DoubleValue HARDNESS_PER_LOG, HARDNESS_BY_WIDTH, TREE_HARDNESS_MAX;
@@ -30,6 +30,7 @@ public final class WorldConfig {
         TREE_HARDNESS_MAX = builder.comment("The hardest a tree can get. 360 is a minute and a half with an iron axe.").defineInRange("hardestTree", 360.0, 1, 10000);
         builder.pop().push("water");
         NO_ENDLESS_WATER = builder.comment("Two water sources don't make a third. Sets the game rule waterSourceConversion at every start.").define("noEndlessWater", true);
+        SOLDIERS_LOAD_NO_LAND = builder.comment("Soldiers and workers never keep land loaded when no player is near. Sets RecruitsChunkLoading of Villager Recruits to false at every start.").define("soldiersLoadNoLand", true);
         builder.pop().push("villages");
         GUARD_CHESTS = builder.comment("Villagers notice when a player empties their chests.").define("guardChests", true);
         WARN_AT = builder.comment("Things taken before the warning. Up to 4 of the same item count as one thing.").defineInRange("warnAfter", 5, 1, 1000);

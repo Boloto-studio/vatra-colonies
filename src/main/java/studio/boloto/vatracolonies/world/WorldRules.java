@@ -3,6 +3,7 @@ package studio.boloto.vatracolonies.world;
 import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import studio.boloto.vatracolonies.VatraColonies;
 
@@ -15,5 +16,13 @@ public final class WorldRules {
     @SubscribeEvent
     public static void onStart(ServerStartedEvent event) {
         if (WorldConfig.NO_ENDLESS_WATER.get()) event.getServer().getGameRules().getRule(GameRules.RULE_WATER_SOURCE_CONVERSION).set(false, event.getServer());
+        if (WorldConfig.SOLDIERS_LOAD_NO_LAND.get() && ModList.get().isLoaded("recruits")) Soldiers.loadNoLand();
+    }
+
+    private static final class Soldiers {
+        /** Recruits' leaders and workers would keep the nine chunks around them loaded for ever, and workers would work with nobody near. */
+        static void loadNoLand() {
+            com.talhanation.recruits.config.RecruitsServerConfig.RecruitsChunkLoading.set(false);
+        }
     }
 }
