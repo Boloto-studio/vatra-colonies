@@ -48,7 +48,7 @@ public final class CityParts {
 
         public Search(PaneParams params) {
             super(params);
-            hint = params.getString("hint", "");
+            hint = I18n.get(params.getString("hint", "").replaceAll("^\\$\\((.*)\\)$", "$1"));
         }
 
         @Override
