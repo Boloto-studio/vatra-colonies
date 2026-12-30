@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
@@ -69,7 +70,10 @@ final class Journal extends MenuScreen {
     }
 
     private void look() {
-        tales = OtherMods.has("customnpcs") ? StoryQuests.read(net.minecraft.client.Minecraft.getInstance().player) : List.of();
+        Player player = net.minecraft.client.Minecraft.getInstance().player;
+        List<Tale> all = new ArrayList<>(OtherMods.has("customnpcs") ? StoryQuests.read(player) : List.of());
+        if (OtherMods.has("bountiful") && player != null) all.addAll(NoticeBoard.carried(player));
+        tales = all;
         chapters = OtherMods.has("ftbquests") ? FirstSteps.read() : List.of();
         if (page > chapters.size()) page = 0;
     }
@@ -77,7 +81,7 @@ final class Journal extends MenuScreen {
     /** Everything that can change while the book is open. */
     private int state() {
         int hash = tales.size();
-        for (Tale each : tales) for (Objective o : each.objectives) hash = hash * 31 + o.tasks.hashCode() + o.title.hashCode() + (o.done ? 1 : 0);
+        for (Tale each : tales) for (Objective o : each.objectives) hash = (hash * 31 + each.id.hashCode() + each.title.hashCode()) * 31 + o.tasks.hashCode() + o.title.hashCode() + (o.done ? 1 : 0);
         for (Chapter each : chapters) for (Step s : each.steps) hash = hash * 31 + s.state.ordinal() + s.goals.hashCode();
         return hash;
     }

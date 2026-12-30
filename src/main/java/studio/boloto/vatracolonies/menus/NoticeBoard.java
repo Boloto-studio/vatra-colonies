@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -146,6 +147,33 @@ public final class NoticeBoard extends MenuScreen implements MenuAccess<BoardScr
         int slot = open;
         open(-1);
         minecraft.gameMode.handleInventoryMouseClick(menu.containerId, slot, 0, ClickType.QUICK_MOVE, minecraft.player);
+    }
+
+    /** The jobs the player carries, for the journal. */
+    static List<Journal.Tale> carried(Player player) {
+        List<Journal.Tale> found = new ArrayList<>();
+        Inventory bag = player.getInventory();
+        String line = say("line").getString();
+        for (int i = 0; i < bag.items.size(); i++) {
+            if (!(bag.items.get(i).getItem() instanceof BountyItem)) continue;
+            Job job = read(i, bag.items.get(i));
+            if (job.data.getObjectives().isEmpty()) continue;
+            List<Journal.Goal> tasks = new ArrayList<>();
+            List<Journal.Gift> gifts = new ArrayList<>();
+            List<String> titles = new ArrayList<>();
+            for (BountyDataEntry part : job.data.getObjectives()) {
+                String todo = say(kills(part) ? "kill" : "bring", part.getAmount(), name(part)).getString();
+                titles.add(todo);
+                int have = Math.min(have(part), part.getAmount());
+                tasks.add(new Journal.Goal(todo + " (" + have + "/" + part.getAmount() + ")", have >= part.getAmount()));
+            }
+            for (BountyDataEntry part : job.data.getRewards()) gifts.add(new Journal.Gift(icon(part), part.getAmount(), Component.literal(name(part))));
+            String kind = say(hard(job) ? "hard" : job.rarity == BountyRarity.COMMON ? "small" : "job").getString();
+            // ready to hand in, but not over: the note is still in the bag
+            found.add(new Journal.Tale("board:" + i, line, String.join(", ", titles), "",
+                List.of(new Journal.Objective(kind, done(job) ? say("ready") : Component.empty(), false, false, tasks, gifts, "")), false));
+        }
+        return found;
     }
 
     // ---- what a job says

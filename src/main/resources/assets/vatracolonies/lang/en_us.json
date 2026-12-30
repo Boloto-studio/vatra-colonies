@@ -1178,6 +1178,8 @@
   "vatracolonies.menus.board.hard": "Hard job",
   "vatracolonies.menus.board.kill": "Kill %s: %s",
   "vatracolonies.menus.board.bring": "Bring %s: %s",
+  "vatracolonies.menus.board.line": "Notice board jobs",
+  "vatracolonies.menus.board.ready": "All done. Hand it in at any notice board.",
   "vatracolonies.menus.board.pay": "%s x %s",
   "vatracolonies.menus.stats": "Statistics",
   "vatracolonies.menus.stats.tip": "What you did in this world",
