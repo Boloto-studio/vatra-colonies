@@ -181,6 +181,50 @@ public final class ScreenSwap {
                 return before;
             }
         },
+        /** Opened from the pause menu. If it breaks, the button opens Minecraft's own list. */
+        STATS {
+            @Override
+            boolean replaces(Screen screen) {
+                return false;
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.pause;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return usual;
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
+            }
+        },
+        /** In place of the animal mod's book. If it breaks, that one opens again. */
+        ENCYCLOPEDIA {
+            @Override
+            boolean replaces(Screen screen) {
+                return screen.getClass().getName().equals("com.github.alexthe666.alexsmobs.client.gui.GUIAnimalDictionary");
+            }
+
+            @Override
+            ForgeConfigSpec.BooleanValue setting() {
+                return MenusConfig.pause;
+            }
+
+            @Override
+            Screen ours(Screen usual) {
+                return new Encyclopedia(Minecraft.getInstance().screen);
+            }
+
+            @Override
+            Screen usual(@Nullable Screen before) {
+                return before;
+            }
+        },
         SKILLS {
             @Override
             boolean replaces(Screen screen) {

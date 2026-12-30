@@ -19,6 +19,12 @@ public class BattleModeGuiMixin {
     @Shadow
     private int sliding;
 
+    /** Like the rest of the HUD. */
+    @Inject(method = "renderGui", at = @At("HEAD"), cancellable = true, remap = false)
+    private void vatra$notBehindMenus(LocalPlayerPatch player, GuiGraphics g, float partial, CallbackInfo info) {
+        if (net.minecraft.client.Minecraft.getInstance().screen instanceof studio.boloto.vatracolonies.menus.MenuScreen) info.cancel();
+    }
+
     @Inject(method = "drawWeaponInnateIcon", at = @At("HEAD"), cancellable = true, remap = false)
     private void vatra$shield(LocalPlayerPatch player, SkillContainer container, GuiGraphics g, float partial, CallbackInfo info) {
         if (!VatraHud.on()) return;

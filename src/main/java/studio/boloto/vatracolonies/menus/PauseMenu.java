@@ -67,13 +67,13 @@ final class PauseMenu extends MenuScreen {
         boolean host = minecraft.hasSingleplayerServer(), alone = host && !minecraft.getSingleplayerServer().isPublished();
         left(0, 68, new TextButton(26, 68, 160, text("back_to_game"), this::onClose));
         left(1, 97, new TextButton(26, 97, 160, text("settings"), () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
-        left(2, 126, new TextButton(26, 126, 160, text("achievements"), () -> minecraft.setScreen(hasShiftDown() ? new StatsScreen(this, minecraft.player.getStats())
-                : new AdvancementsScreen(minecraft.player.connection.getAdvancements()))).tip(text("achievements.tip")));
-        left(3, 155, alone ? new TextButton(26, 155, 160, text("invite"), () -> minecraft.setScreen(new ShareToLanScreen(this))).tip(text("invite.tip"))
-                : new TextButton(26, 155, 160, text("players"), () -> minecraft.setScreen(new SocialInteractionsScreen())).tip(text("players.tip")));
-        left(4, 184, new TextButton(26, 184, 160, text("report"), () -> minecraft.setScreen(new ReportScreen())));
-        if (OtherMods.has("jei") && MenusConfig.guideOn()) left(5, 213, new TextButton(26, 213, 160, text("guide"), () -> studio.boloto.vatracolonies.guide.GuideScreen.open(this)).tip(text("guide.tip")));
-        left(6, 250, new TextButton(26, 250, 160, text(minecraft.isLocalServer() ? "save_and_quit" : "disconnect"), this::leave).red(true));
+        left(2, 126, new TextButton(26, 126, 160, text("achievements"), () -> minecraft.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements()))));
+        left(3, 155, new TextButton(26, 155, 160, text("stats"), () -> minecraft.setScreen(ScreenSwap.isBroken(ScreenSwap.Kind.STATS) ? new StatsScreen(this, minecraft.player.getStats()) : new StatsBook(this))).tip(text("stats.tip")));
+        left(4, 184, alone ? new TextButton(26, 184, 160, text("invite"), () -> minecraft.setScreen(new ShareToLanScreen(this))).tip(text("invite.tip"))
+                : new TextButton(26, 184, 160, text("players"), () -> minecraft.setScreen(new SocialInteractionsScreen())).tip(text("players.tip")));
+        left(5, 213, new TextButton(26, 213, 160, text("report"), () -> minecraft.setScreen(new ReportScreen())));
+        if (OtherMods.has("jei") && MenusConfig.guideOn()) left(6, 242, new TextButton(26, 242, 160, text("guide"), () -> studio.boloto.vatracolonies.guide.GuideScreen.open(this)).tip(text("guide.tip")));
+        left(7, 279, new TextButton(26, 279, 160, text(minecraft.isLocalServer() ? "save_and_quit" : "disconnect"), this::leave).red(true));
 
         rising.clear();
         rising.add(addRenderableWidget(new TitleLine()));
@@ -102,7 +102,11 @@ final class PauseMenu extends MenuScreen {
         party.active = !alone;
         party.tip(alone ? text("party.alone") : text("party"));
         tile(5, "ring", "jewels", "curios", "key.curios.open.desc", () -> OtherMods.press("key.curios.open.desc"));
-        tile(6, "beast", "bestiary", "alexsmobs", null, OtherMods::bestiary);
+        tile(6, "beast", "encyclopedia", null, null, () -> {
+            if (ScreenSwap.isBroken(ScreenSwap.Kind.ENCYCLOPEDIA)) return OtherMods.bestiary();
+            minecraft.setScreen(new Encyclopedia(this));
+            return true;
+        });
         tile(7, "horse", "mounts", "kindred", "key.kindred.open_roster", () -> OtherMods.press("key.kindred.open_roster"));
         move();
     }

@@ -337,3 +337,13 @@ Cooks now help themselves, and so does anyone who stood there for a minute.
 
 ## Dead bodies (1.46.3)
 Corpse's "Transfer items" puts accessories back on first (`body/Accessories`, Curios): each takes a free slot that accepts it, the rest goes on as before.
+
+## Statistics and the Almanac (1.49.0)
+- `menus/StatsBook`: Minecraft's own statistics in plain words. Minecraft counts them on the server, so the book asks for them when it opens. A mod's own "..._one_cm" distances show up by themselves.
+- `menus/Encyclopedia` (called Almanac in the game): one bookmark per `Part`. Creatures reads the pages of Alex's Mobs' animal dictionary from that mod's jar while the game runs, in the player's language. Fighting reads
+  `assets/vatracolonies/encyclopedia/fighting.json` (weapon > kind > move: keys and Epic Fight animations); `MoveFilm` plays them with the player's own skin. Keys are shown as the player set them.
+- To add a part: a value in `Part`, its list in `build()` and its page in `below()`. After updating Epic Fight, look at a few moves: an animation it renamed is left out.
+
+## Names of furniture, first moves, parties (1.48.0)
+- `mixin/furniture`: Valhelsia's 17 colours of a chair shared one name, and builders sort materials by name, so they asked for the wrong one. Each has its own name now.
+- `fighting/FirstMoves` teaches everybody Epic Fight's roll. `party/Parties.onAttack`: members and their animals can't hurt each other.

@@ -170,4 +170,82 @@ public final class Book {
             look.draw(g, width, height);
         }
     }
+
+    /** A line of a list of contents: picture, name, dots, and what is to say about it at the end. */
+    static final class Chapter extends Wood {
+        private final Picture picture;
+        private final java.util.function.Supplier<String> value;
+        private final boolean on;
+
+        Chapter(int x, int y, int w, int h, Picture picture, Component name, java.util.function.Supplier<String> value, boolean on, Runnable action) {
+            super(x, y, w, h, name, action);
+            this.picture = picture;
+            this.value = value;
+            this.on = on;
+        }
+
+        @Override
+        protected boolean lifts() {
+            return false;
+        }
+
+        @Override
+        protected void draw(GuiGraphics g, int mouseX, int mouseY) {
+            Font font = Minecraft.getInstance().font;
+            if (on) {
+                g.fill(0, 0, width, height, 0xFF600016);
+                g.fill(1, 1, width - 1, height - 1, 0xFF7D0D19);
+            } else if (lit()) g.fill(0, 0, width, height, 0xFFFFF0D8);
+            picture.draw(g, 4, (height - 16) / 2);
+            String end = value.get();
+            int to = width - 5 - font.width(end), y = (height - 8) / 2;
+            String name = Art.shorten(getMessage().getString(), to - 32);
+            Art.text(g, name, 25, y, on ? Art.PALE_GOLD : lit() ? RED : INK, 0);
+            Art.text(g, end, to, y, on ? 0xFFF0C25A : SOFT, 0);
+            for (int dot = 29 + font.width(name); dot < to - 4; dot += 4) g.fill(dot, y + 7, dot + 1, y + 8, on ? 0x88F0C25A : 0x887A4F33);
+        }
+    }
+
+    /** The red corner that closes a book. */
+    static final class Close extends Wood {
+        Close(int x, int y, Runnable action) {
+            super(x, y, 19, 17, net.minecraft.network.chat.CommonComponents.GUI_DONE, action);
+        }
+
+        @Override
+        protected boolean lifts() {
+            return false;
+        }
+
+        @Override
+        protected void draw(GuiGraphics g, int mouseX, int mouseY) {
+            g.fill(0, 0, 19, 17, Art.DARK);
+            g.fill(1, 1, 18, 16, lit() ? 0xFFB22520 : RED);
+            g.fill(1, 1, 18, 2, 0xFFCC443B);
+            g.fill(1, 15, 18, 16, 0xFF7D0D19);
+            for (int k = 0; k < 5; k++) {
+                g.fill(7 + k, 6 + k, 8 + k, 7 + k, 0xFFFFFFFF);
+                g.fill(11 - k, 6 + k, 12 - k, 7 + k, 0xFFFFFFFF);
+            }
+        }
+    }
+
+    /** Where a list of more rows than fit is. */
+    static void scrolled(GuiGraphics g, int x, int y, int tall, int first, int shown, int all) {
+        if (all <= shown) return;
+        int bar = Math.max(10, tall * shown / all), at = (tall - bar) * first / (all - shown);
+        g.fill(x, y, x + 5, y + tall, 0xFFC79A78);
+        g.fill(x + 1, y + 1, x + 4, y + tall - 1, 0xFFE8C5A4);
+        g.fill(x, y + at, x + 5, y + at + bar, Art.DARK);
+        g.fill(x + 1, y + at + 1, x + 4, y + at + bar - 1, 0xFF845937);
+    }
+
+    /** A bar that is filled up to a part. */
+    static void bar(GuiGraphics g, int x, int y, int w, float part, int color) {
+        g.fill(x - 1, y - 1, x + w + 1, y + 8, Art.DARK);
+        g.fill(x, y, x + w, y + 7, INK);
+        int to = x + Math.round(Math.min(1, part) * w);
+        g.fill(x, y, to, y + 7, color);
+        g.fill(x, y, to, y + 2, (color & 0xFEFEFE) / 2 + 0x7F7F7F | 0xFF000000);
+    }
 }

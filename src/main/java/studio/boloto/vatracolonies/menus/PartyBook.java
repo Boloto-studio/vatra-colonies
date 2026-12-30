@@ -290,7 +290,7 @@ public final class PartyBook extends MenuScreen {
     }
 
     /** Words to choose between two pages. */
-    private static final class Choice extends Wood {
+    static final class Choice extends Wood {
         private final boolean on;
 
         Choice(int x, int y, Component text, boolean on, Runnable action) {

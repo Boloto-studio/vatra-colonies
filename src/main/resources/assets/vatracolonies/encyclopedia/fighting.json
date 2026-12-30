@@ -1,0 +1,961 @@
+[
+ {
+  "id": "basics",
+  "item": "minecraft:shield",
+  "hold": "minecraft:iron_sword",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "battle",
+      "name": "vatracolonies.encyclopedia.move.basics.battle",
+      "keys": [
+       "R"
+      ],
+      "play": [
+       "epicfight:biped/living/idle"
+      ]
+     },
+     {
+      "id": "dodge",
+      "name": "vatracolonies.encyclopedia.move.basics.dodge",
+      "keys": [
+       "Left Alt",
+       "+",
+       "direction"
+      ],
+      "play": [
+       "epicfight:biped/skill/roll_forward"
+      ]
+     },
+     {
+      "id": "guard",
+      "name": "vatracolonies.encyclopedia.move.basics.guard",
+      "keys": [
+       "Hold right click"
+      ],
+      "play": [
+       "epicfight:biped/skill/guard_sword",
+       "epicfight:biped/skill/guard_sword_hit"
+      ]
+     },
+     {
+      "id": "parry",
+      "name": "vatracolonies.encyclopedia.move.basics.parry",
+      "keys": [
+       "Right click"
+      ],
+      "play": [
+       "epicfight:biped/skill/guard_sword",
+       "epicfight:biped/skill/guard_sword_hit_active1",
+       "epicfight:biped/skill/guard_sword_hit_active2"
+      ]
+     },
+     {
+      "id": "lock",
+      "name": "vatracolonies.encyclopedia.move.basics.lock",
+      "keys": [
+       "F"
+      ],
+      "play": [
+       "epicfight:biped/living/idle"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sword",
+  "item": "minecraft:iron_sword",
+  "hold": "minecraft:iron_sword",
+  "kinds": [
+   {
+    "id": "one",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.sword.one.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_auto1",
+       "epicfight:biped/combat/sword_auto2",
+       "epicfight:biped/combat/sword_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.sword.one.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.sword.one.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.sword.one.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/sweeping_edge"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "two",
+    "off": "minecraft:iron_sword",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.sword.two.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_dual_auto1",
+       "epicfight:biped/combat/sword_dual_auto2",
+       "epicfight:biped/combat/sword_dual_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.sword.two.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_dual_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.sword.two.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_dual_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.sword.two.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/dancing_edge"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "longsword",
+  "item": "epicfight:iron_longsword",
+  "hold": "epicfight:iron_longsword",
+  "kinds": [
+   {
+    "id": "alone",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.longsword.alone.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/longsword_auto1",
+       "epicfight:biped/combat/longsword_auto2",
+       "epicfight:biped/combat/longsword_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.longsword.alone.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/longsword_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.longsword.alone.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/longsword_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.longsword.alone.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/longsword_liechtenauer_auto1",
+       "epicfight:biped/combat/longsword_liechtenauer_auto2",
+       "epicfight:biped/combat/longsword_liechtenauer_auto3"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "shield",
+    "off": "minecraft:shield",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.longsword.shield.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/longsword_auto1",
+       "epicfight:biped/combat/longsword_auto2",
+       "epicfight:biped/combat/longsword_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.longsword.shield.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/longsword_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.longsword.shield.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/longsword_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.longsword.shield.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/sharp_stab"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "greatsword",
+  "item": "epicfight:iron_greatsword",
+  "hold": "epicfight:iron_greatsword",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.greatsword.combo",
+      "keys": [
+       "Left click",
+       "x2"
+      ],
+      "play": [
+       "epicfight:biped/combat/greatsword_auto1",
+       "epicfight:biped/combat/greatsword_auto2"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.greatsword.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/greatsword_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.greatsword.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/greatsword_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.greatsword.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/steel_whirlwind_charging",
+       "epicfight:biped/skill/steel_whirlwind"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tachi",
+  "item": "epicfight:iron_tachi",
+  "hold": "epicfight:iron_tachi",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.tachi.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/tachi_auto1",
+       "epicfight:biped/combat/tachi_auto2",
+       "epicfight:biped/combat/tachi_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.tachi.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/tachi_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.tachi.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/longsword_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.tachi.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/tachi_auto1",
+       "epicfight:biped/skill/rushing_tempo1",
+       "epicfight:biped/combat/tachi_auto2",
+       "epicfight:biped/skill/rushing_tempo2"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "spear",
+  "item": "epicfight:iron_spear",
+  "hold": "epicfight:iron_spear",
+  "kinds": [
+   {
+    "id": "alone",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.spear.alone.combo",
+      "keys": [
+       "Left click",
+       "x2"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_twohand_auto1",
+       "epicfight:biped/combat/spear_twohand_auto2"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.spear.alone.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.spear.alone.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_twohand_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.spear.alone.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_dash",
+       "epicfight:biped/skill/grasping_spire_second"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "shield",
+    "off": "minecraft:shield",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.spear.shield.combo",
+      "keys": [
+       "Left click",
+       "x1"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_onehand_auto"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.spear.shield.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.spear.shield.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_onehand_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.spear.shield.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/heartpiercer"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "axe",
+  "item": "minecraft:iron_axe",
+  "hold": "minecraft:iron_axe",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.axe.combo",
+      "keys": [
+       "Left click",
+       "x2"
+      ],
+      "play": [
+       "epicfight:biped/combat/axe_auto1",
+       "epicfight:biped/combat/axe_auto2"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.axe.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/axe_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.axe.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/axe_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.axe.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/the_guillotine"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dagger",
+  "item": "epicfight:iron_dagger",
+  "hold": "epicfight:iron_dagger",
+  "kinds": [
+   {
+    "id": "one",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.dagger.one.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/dagger_auto1",
+       "epicfight:biped/combat/dagger_auto2",
+       "epicfight:biped/combat/dagger_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.dagger.one.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/dagger_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.dagger.one.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/dagger_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.dagger.one.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/eviscerate_first",
+       "epicfight:biped/skill/eviscerate_second"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "two",
+    "off": "epicfight:iron_dagger",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.dagger.two.combo",
+      "keys": [
+       "Left click",
+       "x4"
+      ],
+      "play": [
+       "epicfight:biped/combat/dagger_dual_auto1",
+       "epicfight:biped/combat/dagger_dual_auto2",
+       "epicfight:biped/combat/dagger_dual_auto3",
+       "epicfight:biped/combat/dagger_dual_auto4"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.dagger.two.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/dagger_dual_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.dagger.two.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_dual_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.dagger.two.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/blade_rush_combo1",
+       "epicfight:biped/skill/blade_rush_combo2",
+       "epicfight:biped/skill/blade_rush_combo3"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "uchigatana",
+  "item": "epicfight:uchigatana",
+  "hold": "epicfight:uchigatana",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.uchigatana.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/uchigatana_auto1",
+       "epicfight:biped/combat/uchigatana_auto2",
+       "epicfight:biped/combat/uchigatana_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.uchigatana.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/uchigatana_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.uchigatana.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/uchigatana_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.uchigatana.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/battojutsu"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fists",
+  "item": "epicfight:glove",
+  "hold": "epicfight:glove",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.fists.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/fist_auto1",
+       "epicfight:biped/combat/fist_auto2",
+       "epicfight:biped/combat/fist_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.fists.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/fist_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.fists.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/fist_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.fists.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/relentless_combo"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "trident",
+  "item": "minecraft:trident",
+  "hold": "minecraft:trident",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.trident.combo",
+      "keys": [
+       "Left click",
+       "x3"
+      ],
+      "play": [
+       "epicfight:biped/combat/trident_auto1",
+       "epicfight:biped/combat/trident_auto2",
+       "epicfight:biped/combat/trident_auto3"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.trident.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.trident.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/spear_onehand_airslash"
+      ]
+     },
+     {
+      "id": "special",
+      "name": "vatracolonies.encyclopedia.move.trident.special",
+      "keys": [
+       "Hold left click"
+      ],
+      "play": [
+       "epicfight:biped/skill/everlasting_allegiance_call"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tools",
+  "item": "minecraft:iron_pickaxe",
+  "hold": "minecraft:iron_pickaxe",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "combo",
+      "name": "vatracolonies.encyclopedia.move.tools.combo",
+      "keys": [
+       "Left click",
+       "x2"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_auto1",
+       "epicfight:biped/combat/sword_auto4"
+      ]
+     },
+     {
+      "id": "dash",
+      "name": "vatracolonies.encyclopedia.move.tools.dash",
+      "keys": [
+       "Left Ctrl",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/tool_dash"
+      ]
+     },
+     {
+      "id": "jump",
+      "name": "vatracolonies.encyclopedia.move.tools.jump",
+      "keys": [
+       "Space",
+       "+",
+       "Left click"
+      ],
+      "play": [
+       "epicfight:biped/combat/sword_airslash"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ranged",
+  "item": "minecraft:bow",
+  "hold": "minecraft:bow",
+  "kinds": [
+   {
+    "id": "",
+    "off": "",
+    "moves": [
+     {
+      "id": "aim",
+      "name": "vatracolonies.encyclopedia.move.ranged.aim",
+      "keys": [
+       "Hold right click"
+      ],
+      "play": [
+       "epicfight:biped/combat/bow_aim_mid",
+       "epicfight:biped/combat/bow_shot_mid"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]
