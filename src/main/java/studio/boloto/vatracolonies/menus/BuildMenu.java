@@ -513,7 +513,7 @@ public final class BuildMenu extends MenuScreen {
             value(g, 45, name(Catalogue.get().styles().get(plan.style())), "");
             Art.text(g, say("variant", "Variant").getString(), X, Y + 71, Book.RED, 0);
             int count = variants().size();
-            value(g, 82, (variant() + 1) + ". " + (building.many() ? plan.of() : plan.name()), count > 1 ? say("of", "of %s", count).getString() : "");
+            value(g, 82, (variant() + 1) + ". " + (building.many() ? plan.of() : plan.name().replace(", design ", " ")), count > 1 ? say("of", "of %s", count).getString() : "");
         }
         if (page == Page.PIECES && pieces().size() > ROWS) {
             int all = pieces().size(), tall = ROWS * 15, bar = Math.max(12, tall * ROWS / all);
