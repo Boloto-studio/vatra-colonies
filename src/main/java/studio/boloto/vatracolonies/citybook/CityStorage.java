@@ -15,12 +15,13 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import studio.boloto.vatracolonies.VatraColonies;
+import studio.boloto.vatracolonies.body.BodyMenu;
 import studio.boloto.vatracolonies.menus.Art;
 
 import java.util.List;
 
 /**
- * MineColonies' item screens as things: a rack, a trunk, a wardrobe, a grave and a card for new recipes, with the player's satchel below.
+ * MineColonies' item screens as things: a rack, a trunk, a wardrobe, a grave, a workbench and a furnace, with the player's satchel below.
  * The slots stay where MineColonies puts them; the pictures (ui-kit/generated/city_v1) are cut so that every slot has its compartment, however
  * many there are. In the pictures the panel's corner is at 60, 60.
  */
@@ -50,7 +51,13 @@ public final class CityStorage {
         else if (citizen) {
             shelves(g, of("citizen"), 190, x, y, 22, rows, 9, 3, AT + 173);
             g.blit(of("citizen"), x + 173, y - AT, AT + 173, 0, W - AT - 173, 190, W, 190);
-        } else card(g, screen, slots, x, y);
+        } else if (screen instanceof WindowCrafting crafting) bench(g, crafting.isCompleteCrafting() ? "craft" : "craft_small", x, y, bagTop);
+        else if (screen instanceof WindowFurnaceCrafting) {
+            bench(g, "furnace", x, y, bagTop);
+            // on the note beside the furnace, one word below the other
+            String[] words = I18n.get("gui.vatracolonies.citybook.teach.smelt").split(" ", 3);
+            for (int k = 0; k < words.length; k++) Art.centered(g, words[k], x + 169, y + 40 + 10 * k, Art.INK, 0);
+        } else card(g, slots, x, y);
         satchel(g, x - 40, y + bagTop - 128);
         if (citizen) unnamed(() -> WindowCitizenInventory.renderEntityInInventoryFollowsMouse(g, x + 197, y + 88, 30, x + 51 - mouseX, y + 25 - mouseY, ((ContainerCitizenInventory) screen.getMenu()).getEntity()));
     }
@@ -93,6 +100,18 @@ public final class CityStorage {
         g.blit(picture, x - AT + side + 18 * more, y, side, v, end - side, h, W, height);
     }
 
+    /** The workbench or the furnace, cut off behind the satchel so that nothing shows below it. */
+    private static void bench(GuiGraphics g, String picture, int x, int y, int bagTop) {
+        g.blit(of(picture), x - AT, y - AT, 0, 0, W, AT + bagTop + 29, W, 190);
+    }
+
+    /** A dead body's things on the ground, with the player's satchel below. */
+    public static void body(GuiGraphics g, int x, int y) {
+        Art.see();
+        g.blit(of("body"), x - AT, y - AT, 0, 0, 380, 215, 380, 215);
+        satchel(g, x + BodyMenu.BAGS_X - 40, y + 138 - 128);
+    }
+
     private static void satchel(GuiGraphics g, int x, int y) {
         RenderSystem.setShaderColor(0, 0, 0, .3f);
         for (int up = 1; up <= 3; up++) g.blit(of("satchel"), x, y - up, 0, 0, 256, 160, 256, 256);
@@ -100,30 +119,21 @@ public final class CityStorage {
         g.blit(of("satchel"), x, y, 0, 0, 256, 256, 256, 256);
     }
 
-    /** A recipe card pinned to a board. */
-    private static void card(GuiGraphics g, AbstractContainerScreen<?> screen, List<Slot> slots, int x, int y) {
+    /** A card pinned to a board, for what to brew. */
+    private static void card(GuiGraphics g, List<Slot> slots, int x, int y) {
         Art.panel(g, Art.WOOD, x - 14, y - 22, 204, 112);
         Art.panel(g, Art.PAPER, x - 4, y - 13, 184, 92);
-        int result = screen instanceof WindowCrafting ? 0 : screen instanceof WindowFurnaceCrafting ? 1 : -1;
-        for (int k = 0; k < slots.size() - 36; k++) {
-            int sx = x + slots.get(k).x, sy = y + slots.get(k).y;
-            if (k == result) {
-                Art.picture(g, Art.of("slot_result"), sx - 5, sy - 5, 26, 26);
-                int from = result == 0 ? sx - 33 : sx - 34;
-                g.fill(from, sy + 7, from + 18, sy + 9, 0xFF7A4F33);
-                for (int tip = 0; tip < 5; tip++) g.fill(from + 17 + tip, sy + 4 + tip, from + 18 + tip, sy + 12 - tip, 0xFF7A4F33);
-            } else {
-                g.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0xFF7A4F33);
-                g.fill(sx, sy, sx + 16, sy + 16, 0xFFF0CAB0);
-                g.fill(sx, sy, sx + 16, sy + 1, 0xFFCFA186);
-            }
+        for (Slot slot : slots.subList(0, slots.size() - 36)) {
+            int sx = x + slot.x, sy = y + slot.y;
+            g.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0xFF7A4F33);
+            g.fill(sx, sy, sx + 16, sy + 16, 0xFFF0CAB0);
+            g.fill(sx, sy, sx + 16, sy + 1, 0xFFCFA186);
         }
         for (int pin : new int[]{x - 9, x + 179}) {
             g.fill(pin, y - 17, pin + 5, y - 12, 0xFF280902);
             g.fill(pin + 1, y - 16, pin + 4, y - 13, 0xFFE0AC48);
         }
-        String title = I18n.get("gui.vatracolonies.citybook." + (result == 0 ? "teach.craft" : result == 1 ? "teach.smelt" : "teach.brew"));
-        Art.centered(g, title, x + 88, y - 2, 0xFF93171D, 0);
+        Art.centered(g, I18n.get("gui.vatracolonies.citybook.teach.brew"), x + 88, y - 2, 0xFF93171D, 0);
     }
 
     /** The screen's name, on the thing itself. Drawn with the panel's corner as the origin. */
@@ -138,10 +148,5 @@ public final class CityStorage {
         } else if (screen instanceof WindowBuildingInventory) {
             Art.text(g, Art.shorten(screen.getTitle().getString(), 74), 10, -1, PALE, Art.DARK);
         }
-    }
-
-    /** Where the button that saves a recipe goes: on the card, not across the satchel. */
-    public static int[] save(AbstractContainerScreen<?> screen) {
-        return screen instanceof WindowBrewingstandCrafting ? new int[]{122, 24, 54, 20} : new int[]{96, 57, 78, 20};
     }
 }

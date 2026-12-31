@@ -45,6 +45,7 @@ public class VatraColonies {
         SkillAttributes.register(FMLJavaModLoadingContext.get().getModEventBus());
         SkillBooks.register(FMLJavaModLoadingContext.get().getModEventBus());
         MoneyChanger.register(FMLJavaModLoadingContext.get().getModEventBus());
+        studio.boloto.vatracolonies.body.BodyMenu.register(FMLJavaModLoadingContext.get().getModEventBus());
         BannerSymbols.register(FMLJavaModLoadingContext.get().getModEventBus());
         Jewellery.register(FMLJavaModLoadingContext.get().getModEventBus());
         LOOT.register("books", () -> BookLootModifier.CODEC);
