@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.inventory.MerchantMenu;
@@ -54,7 +55,10 @@ public final class CoinTrades {
         if (!(event.getContainer() instanceof MerchantMenu menu)) return;
         if (!coinsExist()) return;
         MerchantOffers offers = menu.getOffers();
-        if (ObfuscationReflectionHelper.getPrivateValue(MerchantMenu.class, menu, "f_40027_") instanceof Villager villager) addSwaps(villager, offers);
+        if (ObfuscationReflectionHelper.getPrivateValue(MerchantMenu.class, menu, "f_40027_") instanceof Villager villager) {
+            addWax(villager, offers);
+            addSwaps(villager, offers);
+        }
         for (int i = 0; i < offers.size(); i++) {
             // Some mods share one offer between traders, so an offer is replaced, never changed
             MerchantOffer inCoins = convert(offers.get(i));
@@ -75,6 +79,12 @@ public final class CoinTrades {
         if (MoneyChanger.isOne(villager) || offers.isEmpty() || offers.stream().anyMatch(o -> isCoin(o.getBaseCostA()) && isCoin(o.getResult()))) return;
         offers.add(swap(Price.COPPER, Price.VILLAGER_ASKS, Price.SILVER, 1, 8, 0));
         offers.add(swap(Price.SILVER, 1, Price.COPPER, Price.VILLAGER_GIVES, 8, 0));
+    }
+
+    /** Every farmer sells honeycomb for candles, long before a player has bees of their own. */
+    private static void addWax(Villager villager, MerchantOffers offers) {
+        if (villager.getVillagerData().getProfession() != VillagerProfession.FARMER || offers.isEmpty() || offers.stream().anyMatch(o -> o.getResult().is(Items.HONEYCOMB))) return;
+        offers.add(new MerchantOffer(new ItemStack(item(Price.COPPER), Price.STEP), new ItemStack(Items.HONEYCOMB, 8), 16, 1, 0.05F));
     }
 
     /** Swapping gives the player no experience, or they could swap back and forth for it. */

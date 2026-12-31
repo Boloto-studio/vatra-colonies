@@ -33,7 +33,15 @@ public final class Places {
         places.put(SongpackEventType.DYING, now < lowUntil);
         if (level.dimension() == Level.OVERWORLD && snowy(level, at)) places.put(SongpackEventType.SNOW, true);
         var biome = level.getBiome(at);
-        groups.replaceAll((group, inside) -> inside || biome.is(TagKey.create(Registries.BIOME, new ResourceLocation("minecraft", group.location().getPath()))));
+        String city = city(level, at);
+        groups.replaceAll((group, inside) -> inside || group.location().getPath().equals(city) || biome.is(TagKey.create(Registries.BIOME, new ResourceLocation("minecraft", group.location().getPath()))));
+    }
+
+    /** BIOMETAG=IS_CITY_MEDIEVAL_OAK is a city whose main building style is Medieval Oak. */
+    private static String city(Level level, BlockPos at) {
+        var city = com.minecolonies.api.colony.IColonyManager.getInstance().getClosestColonyView(level, at);
+        if (city == null || !city.isCoordInColony(level, at) || city.getStructurePack() == null) return "";
+        return "is_city_" + city.getStructurePack().toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
     }
 
     /** Snow or ice lies on most of nine spots around the player, so winter counts too. */
