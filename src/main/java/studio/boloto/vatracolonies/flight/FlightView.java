@@ -9,6 +9,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -60,10 +61,20 @@ public final class FlightView {
         if (wide > .001F && event.usedConfiguredFov()) event.setFOV(Math.min(event.getFOV() * (1 + wide), 150));
     }
 
-    /** Before a creature is turned to where it faces: leans a mount, and with it whoever sits on it, into the turn. */
+    /** Before a creature is turned to where it faces: leans a mount into the turn. */
     public static void lean(LivingEntity drawn, PoseStack pose, float part) {
-        LivingEntity mount = drawn instanceof FlyingBody ? drawn : drawn.getVehicle() instanceof FlyingBody && drawn.getVehicle() instanceof LivingEntity below ? below : null;
-        if (mount == null || drawn != mount && Flights.tipsItself(mount)) return; // a dragon draws its rider itself
+        if (drawn instanceof FlyingBody) lean(drawn, drawn, pose, part);
+    }
+
+    /** Whoever sits on it leans along. x, y, z: where the rider is, seen from the camera. */
+    public static void leanRider(Entity rider, PoseStack pose, double x, double y, double z, float part) {
+        if (!(rider.getVehicle() instanceof FlyingBody) || !(rider.getVehicle() instanceof LivingEntity mount) || Flights.tipsItself(mount)) return; // a dragon draws its rider itself
+        pose.translate(x, y, z);
+        lean(rider, mount, pose, part);
+        pose.translate(-x, -y, -z);
+    }
+
+    private static void lean(Entity drawn, LivingEntity mount, PoseStack pose, float part) {
         FlyingBody.Flight flight = ((FlyingBody) mount).vatra$flight();
         float roll = Mth.lerp(part, flight.rollO, flight.roll);
         float tip = Flights.tipsItself(mount) || !Flights.ours(mount) ? 0 : Mth.lerp(part, mount.xRotO, mount.getXRot()) * .7F;

@@ -127,7 +127,7 @@ public final class Flights {
         flight.lastYaw = mount.getYRot();
         if (!ours(mount)) flight.roll *= .8F;
         else if (flight.flying) flight.roll = (float) flight.model.roll;
-        else flight.roll += (Mth.clamp(turned / (float) (creature(mount).turn() / 20), -1, 1) * 50 - flight.roll) * .18F;
+        else flight.roll += ((float) Math.tanh(turned / (creature(mount).turn() / 20) * 1.9) * 52 - flight.roll) * .18F;
     }
 
     /** Ice and Fire turns the mount to where its rider looks, at once. In the air it turns there in its own time. */

@@ -69,7 +69,7 @@ public final class FlightModel {
             if (!r.forward && !r.up && !r.down && aim > -3) aim = Math.max(aim, GLIDE); // a glide always sinks a little
         } else aim = 0;
         turn(r.yaw, aim, c, hovering ? 0 : speed / dive);
-        double bank = clamp(yawRate / (c.turn / 20), -1, 1) * 50 + r.side * 18;
+        double bank = Math.tanh(yawRate / (c.turn / 20) * 1.9) * 52 + r.side * 18; // a gentle turn already leans visibly
         roll += ((hovering ? bank * 0.3 : bank) - roll) * 0.18;
 
         if (hovering) {

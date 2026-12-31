@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import studio.boloto.vatracolonies.flight.FlightView;
 
-/** setupRotations(LivingEntity, PoseStack, float, float, float): flying mounts and their riders lean, see FlightView. */
+/** setupRotations(LivingEntity, PoseStack, float, float, float): flying mounts lean, see FlightView. */
 @Mixin(value = LivingEntityRenderer.class, remap = false)
 public class LeanMixin {
     @Inject(method = "m_7523_(Lnet/minecraft/world/entity/LivingEntity;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V", at = @At("HEAD"), remap = false)
