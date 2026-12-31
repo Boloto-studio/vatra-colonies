@@ -54,5 +54,6 @@ public abstract class FlyingMountMixin implements FlyingBody {
     @Inject(method = "m_19956_(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity$MoveFunction;)V", at = @At("RETURN"), remap = false)
     private void vatra$neck(Entity rider, Entity.MoveFunction move, CallbackInfo info) {
         Flights.neck((LivingEntity) (Object) this);
+        Flights.seat((LivingEntity) (Object) this, rider);
     }
 }

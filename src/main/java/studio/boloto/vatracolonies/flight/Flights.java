@@ -6,6 +6,7 @@ import com.github.alexthe666.iceandfire.entity.EntityHippogryph;
 import com.github.alexthe666.iceandfire.entity.EntityLightningDragon;
 import com.github.alexthe666.iceandfire.entity.util.IFlyingMount;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -145,6 +146,13 @@ public final class Flights {
     /** It looks where the rider looks, as far as a neck turns. */
     public static void neck(LivingEntity mount) {
         if (ours(mount)) mount.setYHeadRot(mount.getYRot() + Mth.clamp(Mth.wrapDegrees(mount.getYHeadRot() - mount.getYRot()), -60, 60));
+    }
+
+    /** Ice and Fire lifts an amphithere's rider off its back when it looks down, because it only bent the body. Ours leans rider and body together. */
+    public static void seat(LivingEntity mount, Entity rider) {
+        if (!(mount instanceof EntityAmphithere) || !ours(mount) || mount.getXRot() <= 0) return;
+        double off = mount.getXRot() / 45 * .45, angle = Math.toRadians(mount.yBodyRot);
+        rider.setPos(rider.getX() + off * Math.sin(angle), rider.getY() - off - Math.min(.22, mount.getXRot() / 60 * .22), rider.getZ() - off * Math.cos(angle));
     }
 
     /** The dragon's own drawing already tips it up and down. */

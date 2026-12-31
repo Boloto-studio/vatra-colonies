@@ -16,7 +16,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -33,6 +33,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -49,8 +50,10 @@ import studio.boloto.vatracolonies.VatraColonies;
 /** Ribbons of air off the wing tips, wind rushing past in a dive, and what a wing beat stirs up. */
 @Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID, value = Dist.CLIENT)
 public final class Trails {
-    private static final RenderType AIR = RenderType.entityTranslucent(new ResourceLocation(VatraColonies.MOD_ID, "textures/entity/wing_trail.png"));
-    private static final float LIFE = 17; // ticks
+    private static final ResourceLocation PICTURE = new ResourceLocation(VatraColonies.MOD_ID, "textures/entity/wing_trail.png");
+    /** Adds light, with shaders and without. The picture and the colour carry how much, because the game itself ignores how see-through it is. */
+    private static final RenderType AIR = RenderType.eyes(PICTURE);
+    private static final float LIFE = 22; // ticks
     private static final List<Tip> TIPS = new ArrayList<>();
     private static final List<Gust> GUSTS = new ArrayList<>();
     private static ClientLevel where;
@@ -62,7 +65,7 @@ public final class Trails {
     /** One wing tip and where it was. */
     public static final class Tip {
         private final Deque<Spot> spots = new ArrayDeque<>();
-        private final float width;
+        private float width;
         private double fresh;
 
         Tip(float width) {
@@ -123,7 +126,7 @@ public final class Trails {
                 where = (ClientLevel) mount.level();
             }
             if (m.left == null) {
-                float width = Mth.clamp(mount.getBbWidth() * .05F, .07F, .2F);
+                float width = .13F;
                 m.left = new Tip(width);
                 m.right = new Tip(width);
             }
@@ -146,6 +149,7 @@ public final class Trails {
             Vector3f at = pose.last().pose().transformPosition(new Vector3f((end.posX1 + end.posX2) / 32, end.posY2 / 16, (end.posZ1 + end.posZ2) / 32));
             pose.popPose();
             home.transformPosition(at);
+            tip.width = Math.max(tip.width, Mth.clamp(at.length() * .032F, .13F, 1.1F)); // a grown dragon's wings are ten times a hippogryph's
             if (last != null && new Vec3(last.x, last.y, last.z).distanceToSqr(x + at.x, y + at.y, z + at.z) > 100) tip.spots.clear();
             tip.spots.addLast(new Spot(x + at.x, y + at.y, z + at.z, time, strength));
             tip.fresh = time;
@@ -186,10 +190,12 @@ public final class Trails {
                 Spot s = spots.get(i);
                 float age = (float) Mth.clamp((time - s.time) / LIFE, 0, 1);
                 line.add(new Vec3(s.x - eye.x, s.y - eye.y, s.z - eye.z));
-                wide[i] = tip.width * (.35F + 1.5F * age) * Mth.sqrt(1 - age);
-                clear[i] = Math.min(1, s.strength * much) * .75F * (1 - age) * (1 - age);
+                wide[i] = tip.width * (.4F + 1.6F * age) * Mth.sqrt(1 - age);
+                clear[i] = Math.min(1, s.strength * much) * .85F * (1 - age) * (1 - .4F * age);
             }
-            ribbon(out, pose, line, wide, clear, light(eye.add(line.get(n - 1))));
+            float day = day(eye.add(line.get(n - 1)));
+            for (int i = 0; i < n; i++) clear[i] = Math.min(1, clear[i] * day);
+            ribbon(out, pose, line, wide, clear);
         }
         for (Iterator<Gust> it = GUSTS.iterator(); it.hasNext(); ) {
             Gust gust = it.next();
@@ -200,17 +206,20 @@ public final class Trails {
             }
             float show = Mth.sin(age * Mth.PI) * .32F * Math.min(1, much);
             Vec3 a = gust.from.subtract(eye), b = a.add(gust.way);
-            ribbon(out, pose, List.of(a, a.lerp(b, .5), b), new float[]{.004F, .02F, .004F}, new float[]{0, show, 0}, light(gust.from));
+            ribbon(out, pose, List.of(a, a.lerp(b, .5), b), new float[]{.004F, .02F, .004F}, new float[]{0, show * day(gust.from), 0});
         }
         buffers.endBatch(AIR);
     }
 
-    private static int light(Vec3 at) {
-        return where.hasChunkAt(BlockPos.containing(at)) ? LevelRenderer.getLightColor(where, BlockPos.containing(at)) : 0xF000F0;
+    /** Air is as bright as the sky: at night the ribbons only just show. */
+    private static float day(Vec3 at) {
+        BlockPos pos = BlockPos.containing(at);
+        int sky = where.hasChunkAt(pos) ? where.getBrightness(LightLayer.SKY, pos) : 15, lamp = where.hasChunkAt(pos) ? where.getBrightness(LightLayer.BLOCK, pos) : 0;
+        return Math.max(.16F + .84F * where.getSkyDarken(1) * sky / 15F, lamp / 15F * .7F);
     }
 
     /** Always shows its wide side to the camera. */
-    private static void ribbon(VertexConsumer out, PoseStack.Pose pose, List<Vec3> line, float[] wide, float[] clear, int light) {
+    private static void ribbon(VertexConsumer out, PoseStack.Pose pose, List<Vec3> line, float[] wide, float[] clear) {
         Vec3 a0 = null, b0 = null;
         for (int i = 0; i < line.size(); i++) {
             Vec3 at = line.get(i), along = line.get(Math.min(i + 1, line.size() - 1)).subtract(line.get(Math.max(i - 1, 0)));
@@ -218,18 +227,18 @@ public final class Trails {
             side = side.lengthSqr() < 1e-8 ? new Vec3(0, 1, 0) : side.normalize();
             Vec3 a = at.add(side.scale(wide[i])), b = at.subtract(side.scale(wide[i]));
             if (a0 != null && (clear[i] > .01F || clear[i - 1] > .01F)) {
-                corner(out, pose, a0, 0, clear[i - 1], light);
-                corner(out, pose, b0, 1, clear[i - 1], light);
-                corner(out, pose, b, 1, clear[i], light);
-                corner(out, pose, a, 0, clear[i], light);
+                corner(out, pose, a0, 0, clear[i - 1]);
+                corner(out, pose, b0, 1, clear[i - 1]);
+                corner(out, pose, b, 1, clear[i]);
+                corner(out, pose, a, 0, clear[i]);
             }
             a0 = a;
             b0 = b;
         }
     }
 
-    private static void corner(VertexConsumer out, PoseStack.Pose pose, Vec3 at, float v, float clear, int light) {
-        out.vertex(pose.pose(), (float) at.x, (float) at.y, (float) at.z).color(1F, 1F, 1F, clear).uv(.5F, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+    private static void corner(VertexConsumer out, PoseStack.Pose pose, Vec3 at, float v, float clear) {
+        out.vertex(pose.pose(), (float) at.x, (float) at.y, (float) at.z).color(clear, clear, Math.min(1, clear * 1.05F), Math.min(1, clear * 1.6F)).uv(.5F, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
                 .normal(pose.normal(), 0, 1, 0).endVertex();
     }
 

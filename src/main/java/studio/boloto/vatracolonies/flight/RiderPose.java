@@ -13,7 +13,7 @@ import yesman.epicfight.api.utils.math.OpenMatrix4f;
 /** Whoever rides a flying creature leans over its neck and holds on, flat in a dive, into the turn in a turn. Epic Fight draws the player, so it bends its joints. */
 public final class RiderPose {
     /** Degrees, easy to try out in a running game: back, chest, how much of it the head takes back, arms forward, arms in, elbows, knees out, knees up. */
-    public static final float[] HOLD = {22, 16, .8F, 40, 14, 20, 8, 12};
+    public static final float[] HOLD = {30, 16, .8F, 40, 14, 20, 8, 12};
     private static final String[] SIDES = {"_R", "_L"};
 
     private RiderPose() {}
@@ -24,7 +24,7 @@ public final class RiderPose {
         float air = m.air.at(part), tuck = m.tuck.at(part), flare = m.flare.at(part), effort = m.effort.at(part);
         float grip = .45F + .55F * air, roll = Mth.lerp(part, body.vatra$flight().rollO, body.vatra$flight().roll);
         float beat = air * effort * Motion.stroke(m.beatsAt(part), .16), shake = tuck * Mth.sin((Minecraft.getInstance().level.getGameTime() % 24000 + part) * 2.1F) * 1.1F;
-        float back = HOLD[0] * grip + 26 * tuck - 13 * flare + 4 * beat + shake, chest = HOLD[1] * grip + 12 * tuck - 6 * flare + 3 * beat;
+        float back = HOLD[0] * grip + 30 * tuck - 13 * flare + 4 * beat + shake, chest = HOLD[1] * grip + 12 * tuck - 6 * flare + 3 * beat;
         float side = Mth.clamp(roll, -50, 50) * .22F;
         bend(pose, "Torso", back, side);
         bend(pose, "Chest", chest, side * .6F);

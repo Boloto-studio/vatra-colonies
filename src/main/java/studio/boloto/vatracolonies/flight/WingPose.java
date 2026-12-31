@@ -73,7 +73,12 @@ public final class WingPose {
             float s = box.boxName.startsWith("fingerL") ? 1 : -1, bend = -s * (box.boxName.endsWith("2") ? 15 * g.tip : 17 * g.hand) - s * m.bend(part) * .35F, r = Mth.RAD_TO_DEG;
             turn(box, w, mix(a.rotateAngleX, b.rotateAngleX, fold) * r, mix(a.rotateAngleY, b.rotateAngleY, fold) * r, mix(a.rotateAngleZ, b.rotateAngleZ, fold) * r + bend);
         }
-        if (Flights.ours(dragon)) model.getCube("BodyUpper").rotateAngleZ *= 1 - w; // the whole dragon leans already
+        if (Flights.ours(dragon)) {
+            AdvancedModelBox body = model.getCube("BodyUpper");
+            body.rotateAngleZ *= 1 - w; // the whole dragon leans already
+            float tip = Mth.lerp(part, dragon.xRotO, dragon.getXRot()) * (1 - g.flare) * .72F - 9 * g.flare;
+            body.rotateAngleX += ((5 + tip) * Mth.DEG_TO_RAD - body.rotateAngleX) * w;
+        }
         double b = m.beatsAt(part);
         for (int i = 1; i <= 5; i++) add(model.getCube("Tail" + i), w * (3.2F * g.effort * Motion.stroke(b, .12 + i * .08) + m.tailPitch.at(part) * .1F - 4 * g.flare), w * m.tailYaw.at(part) * .12F);
         for (int i = 1; i <= 3; i++) add(model.getCube("Neck" + i), w * (-2.4F * g.effort * Motion.stroke(b, i * .06) + 4 * g.tuck * (2 - i) - 5 * g.flare * (2 - i)), 0);

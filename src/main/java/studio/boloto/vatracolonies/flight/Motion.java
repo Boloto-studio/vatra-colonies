@@ -76,7 +76,7 @@ public final class Motion {
         float slow = Mth.clamp(1.25F - (float) (speed / (creature.hover() / 20)) * .5F, 0, 1);
         pace.to(fast, .3F);
         float down = (float) Mth.clamp(-vy / Math.max(speed, .05), 0, 1); // 1 is straight down
-        tuck.to(!flying ? 0 : Mth.clamp((down - .28F) / .35F, 0, 1) * Mth.clamp((fast - .55F) / .45F, 0, 1), .13F);
+        tuck.to(!flying ? 0 : Mth.clamp((down - .28F) / .35F, 0, 1) * Mth.clamp((fast - .3F) / .3F, 0, 1), .16F);
         flare.to(!flying ? 0 : Mth.clamp(Math.max(-gain * 1.1F - .15F, slow * .35F), 0, 1) * (1 - tuck.now), .16F);
         load.to(flying ? Mth.clamp((float) ((vy - lastVy) / cruise) * 14 + Math.abs(turned) * fast * .14F, -.6F, 1.4F) : 0, .2F);
 
@@ -128,8 +128,8 @@ public final class Motion {
     /** How visible the air is that comes off the wing tips. */
     float vapour() {
         if (air.now < .5F) return 0;
-        float fast = Mth.clamp((pace.now - .8F) / .7F, 0, 1);
-        return Mth.clamp(fast * (.45F + .55F * tuck.now) + Mth.clamp(load.now - .25F, 0, 1) * Mth.clamp(pace.now, 0, 1) * .9F, 0, 1);
+        float fast = Mth.clamp((pace.now - .4F) / .45F, 0, 1);
+        return Mth.clamp(fast * (.5F + .5F * tuck.now) + Mth.clamp(load.now - .25F, 0, 1) * Mth.clamp(pace.now, 0, 1) * .9F, 0, 1);
     }
 
     /** Extra lift of the wings while they carry more, in degrees. */
