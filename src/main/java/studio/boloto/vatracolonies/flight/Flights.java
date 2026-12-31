@@ -26,7 +26,7 @@ public final class Flights {
         return mount instanceof EntityLightningDragon ? creature.faster(FlightConfig.lightning()) : creature;
     }
 
-    private static boolean inAir(LivingEntity mount) {
+    static boolean inAir(LivingEntity mount) {
         return mount instanceof IFlyingMount flyer && (flyer.isFlying() || flyer.isHovering());
     }
 
@@ -78,7 +78,10 @@ public final class Flights {
     /** At the end of a tick, after Ice and Fire decided whether it flies or hovers by whether W is held. In a glide it isn't. */
     public static void after(LivingEntity mount) {
         FlyingBody.Flight flight = ((FlyingBody) mount).vatra$flight();
-        if (mount.level().isClientSide) lean(mount, flight);
+        if (mount.level().isClientSide) {
+            lean(mount, flight);
+            flight.motion.tick(mount, inAir(mount) && mount.isAlive(), creature(mount));
+        }
         else land(mount, flight);
         if (ours(mount)) mount.yBodyRot = mount.getYRot();
     }

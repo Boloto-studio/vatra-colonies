@@ -63,7 +63,9 @@ public final class FlightView {
 
     /** Before a creature is turned to where it faces: leans a mount into the turn. */
     public static void lean(LivingEntity drawn, PoseStack pose, float part) {
-        if (drawn instanceof FlyingBody) lean(drawn, drawn, pose, part);
+        if (!(drawn instanceof FlyingBody body)) return;
+        body.vatra$flight().motion.origin.set(pose.last().pose()); // where its feet are, for the wing tips
+        lean(drawn, drawn, pose, part);
     }
 
     /** Whoever sits on it leans along. x, y, z: where the rider is, seen from the camera. */
@@ -78,10 +80,11 @@ public final class FlightView {
         FlyingBody.Flight flight = ((FlyingBody) mount).vatra$flight();
         float roll = Mth.lerp(part, flight.rollO, flight.roll);
         float tip = Flights.tipsItself(mount) || !Flights.ours(mount) ? 0 : Mth.lerp(part, mount.xRotO, mount.getXRot()) * .7F;
-        if (Math.abs(roll) < .1F && Math.abs(tip) < .1F) return;
+        float heave = flight.motion.heave(part);
+        if (Math.abs(roll) < .1F && Math.abs(tip) < .1F && heave == 0) return;
         float turn = 180 - Mth.rotLerp(part, mount.yBodyRotO, mount.yBodyRot);
         double middle = mount.getBbHeight() * .5 + Mth.lerp(part, mount.yOld, mount.getY()) - Mth.lerp(part, drawn.yOld, drawn.getY());
-        pose.translate(0, middle, 0);
+        pose.translate(0, middle + heave, 0);
         pose.mulPose(Axis.YP.rotationDegrees(turn));
         pose.mulPose(Axis.ZP.rotationDegrees(-roll));
         pose.mulPose(Axis.XP.rotationDegrees(-tip));

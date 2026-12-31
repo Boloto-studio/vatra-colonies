@@ -9,6 +9,8 @@ public final class FlightConfig {
     static final Numbers YOUNG_DRAGON, OLD_DRAGON, HIPPOGRYPH, AMPHITHERE;
     private static final ForgeConfigSpec.DoubleValue LIGHTNING;
     private static final ForgeConfigSpec.IntValue TILT, FOV, SOUND;
+    private static final ForgeConfigSpec.IntValue TRAILS;
+    private static final ForgeConfigSpec.BooleanValue BODIES;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -26,6 +28,8 @@ public final class FlightConfig {
                 .defineInRange("cameraTilt", 30, 0, 100);
         FOV = b.comment("How much wider the view gets in a full dive, in percent. 0 = off.").defineInRange("speedView", 18, 0, 50);
         SOUND = b.comment("How loud the wind is in a full dive, in percent. 0 = off.").defineInRange("windSound", 70, 0, 100);
+        TRAILS = b.comment("How strong the ribbons of air behind the wing tips are, in percent. 0 = off.").defineInRange("wingTrails", 100, 0, 200);
+        BODIES = b.comment("Flying creatures beat, glide, fold and flare their wings by what they really do. false = Ice and Fire's own wing beat.").define("flyingAnimations", true);
         VIEW = b.build();
     }
 
@@ -49,6 +53,14 @@ public final class FlightConfig {
 
     static float sound() {
         return VIEW.isLoaded() ? SOUND.get() / 100F : 0;
+    }
+
+    static float trails() {
+        return VIEW.isLoaded() ? TRAILS.get() / 100F : 0;
+    }
+
+    static boolean bodies() {
+        return on() && VIEW.isLoaded() && BODIES.get();
     }
 
     /** One creature's numbers, see FlightModel.Creature. */

@@ -12,6 +12,6 @@
     "flight.FlyingMountMixin", "flight.DragonPitchMixin", "flight.SmallMountMixin"],
   "client": ["epicfight.AimingCameraMixin", "epicfight.BattleModeGuiMixin",
     "epicfight.RevelationSkillAccessor",
-    "epicfight.MobPatchReloadListenerMixin", "epicfight.RecruitBodyMixin", "LivingEntityRendererMixin", "xaero.MinimapRendererMixin"],
+    "epicfight.MobPatchReloadListenerMixin", "epicfight.RecruitBodyMixin", "epicfight.RiderPoseMixin", "LivingEntityRendererMixin", "xaero.MinimapRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

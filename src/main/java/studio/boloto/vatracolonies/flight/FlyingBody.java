@@ -13,5 +13,7 @@ public interface FlyingBody {
         double lastX, lastZ, flatSpeed; // blocks per tick, for the server
         float lastYaw;
         public float roll, rollO;
+        /** How the body moves, only on the client. */
+        public final Motion motion = new Motion();
     }
 }

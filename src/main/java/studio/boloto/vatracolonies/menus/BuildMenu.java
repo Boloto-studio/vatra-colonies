@@ -119,9 +119,11 @@ public final class BuildMenu extends MenuScreen {
     private void open(Building b) {
         Plan last = plan;
         building = b;
-        String city = StructurePacks.selectedPack == null ? "" : StructurePacks.selectedPack.getName(); // what was picked for the city, until something is built
+        String picked = StructurePacks.selectedPack == null ? "" : StructurePacks.selectedPack.getName(); // what was picked for the city, or the last building's
+        Woods.Choice painted = Woods.split(picked);
+        String city = painted == null ? picked : painted.style();
         // the same style as before where there is one. The Medieval packs share most designs: those are listed once, in oak, and painted
-        String medieval = medieval(last == null ? city : last.pack(), last != null && picked ? wood : null);
+        String medieval = medieval(last == null ? city : last.pack(), last != null ? this.picked ? wood : null : painted == null ? null : painted.wood());
         Plan start = b.plans().stream().filter(p -> p.pack().equals(medieval)).findFirst()
                 .or(() -> b.plans().stream().filter(p -> last != null && p.pack().equals(last.pack())).findFirst())
                 .or(() -> b.plans().stream().filter(p -> !medieval.isEmpty() && p.pack().equals("Medieval Oak")).findFirst())
@@ -129,6 +131,7 @@ public final class BuildMenu extends MenuScreen {
                 .or(() -> b.plans().stream().filter(p -> last == null && p.pack().equals(city)).findFirst()).orElse(b.plans().get(0));
         choose(start, last != null && last.pack().equals(start.pack()));
         if (start.pack().equals("Medieval Oak") && !medieval.isEmpty()) paintOnly(medieval.substring(9).toLowerCase(Locale.ROOT).replace(' ', '_'));
+        else if (last == null && painted != null && start.pack().equals(city) && !start.wood().isEmpty()) paintOnly(painted.wood());
         scroll = 0;
         page = b.many() ? Page.PIECES : Page.DESIGN;
     }
