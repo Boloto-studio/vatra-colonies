@@ -50,7 +50,11 @@ final class Paint {
     }
 
     void icon(HudIcons.Icon icon, int x, int y) {
-        for (int i = 0; i < icon.runs.length; i += 4) rect(x + icon.runs[i], y + icon.runs[i + 1], icon.runs[i + 2], 1, icon.runs[i + 3]);
+        icon(icon, x, y, HudIcons.PLAIN);
+    }
+
+    void icon(HudIcons.Icon icon, int x, int y, int coat) {
+        for (int i = 0; i < icon.runs.length; i += 4) rect(x + icon.runs[i], y + icon.runs[i + 1], icon.runs[i + 2], 1, HudIcons.colour(icon.runs[i + 3], coat));
     }
 
     private static int shade(int height, int line, int[] colours) {
