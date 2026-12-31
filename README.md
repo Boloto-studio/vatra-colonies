@@ -208,6 +208,12 @@ with its songs in `music/`. `SongLoaderMixin` takes any song missing from that f
 Names that start with `minecraft/` are Minecraft's own songs (1.46.2): `minecraft/game/calm1` is `minecraft:sounds/music/game/calm1.ogg`. `SoundtrackPlayer` reads
 them from the player's own game files, so no Mojang music is in the pack, and evens out how loud they are.
 
+**Battle music (1.55.0).** `music/BattleWatch` (server) looks once a second whether a player is in a battle: 5 enemies after them or their people, one with 80 health, a boss, a raid or siege,
+citizens being hurt, another player, ship cannons (3 shots), 2 of their own soldiers fighting, or 15 seconds of blows. The numbers are in the world's `serverconfig/vatracolonies-server.toml`,
+`[battleMusic]`. It sends the kind of battle to that player's game, where `music/BattleMusic` fades the calm song out in 1.5 seconds and plays from
+`resourcepacks/VatraMusic/battle.json` (kinds `battle`, `siege`, `duel`, `sea`, `boss`, and `bosses` by creature id; an empty kind uses `battle`). 8 seconds after the fight it fades out over 5 seconds,
+then 10-30 seconds of silence before Reactive Music goes on. `ReactiveMusic` itself can't be compiled against (Fabric class), so `ReactiveMusicMixin` hands over its player.
+
 ## Battle mode and stamina (1.26.0)
 - `client/AutoBattle`: battle mode follows the held item. Only a change of slot or item decides, so the key's choice stays until then. Food and
   drinks change nothing. Axes that chop never turn it on; war axes are weapons because Epic Fight's `battle_autoswitch_items` names them.

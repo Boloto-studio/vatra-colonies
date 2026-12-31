@@ -29,6 +29,8 @@ import studio.boloto.vatracolonies.tavern.TavernSongs;
 import java.util.List;
 import java.util.Optional;
 import studio.boloto.vatracolonies.guide.GridFill;
+import studio.boloto.vatracolonies.music.BattleNews;
+import studio.boloto.vatracolonies.music.BattleWatch;
 import studio.boloto.vatracolonies.party.ClientParty;
 import studio.boloto.vatracolonies.party.Parties;
 import studio.boloto.vatracolonies.party.PartyNews;
@@ -41,7 +43,7 @@ import java.util.function.Supplier;
 
 /** Messages between client and server, from the field menu, skill books and the pause menu. The server checks everything again. */
 public final class Network {
-    private static final String VERSION = "8";
+    private static final String VERSION = "9";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VatraColonies.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -148,6 +150,7 @@ public final class Network {
         toClient(12, PartyNews.Call.class, PartyNews::write, PartyNews::call, m -> ClientParty.received(m));
         toClient(13, PartyNews.Spoiler.class, PartyNews::write, PartyNews::spoiler, m -> ClientParty.received(m));
         toClient(15, Evenings.Song.class, (m, buf) -> buf.writeBlockPos(m.from()).writeLong(m.order()), buf -> new Evenings.Song(buf.readBlockPos(), buf.readLong()), m -> TavernSongs.received(m));
+        toClient(17, BattleWatch.News.class, (m, buf) -> buf.writeEnum(m.kind()).writeUtf(m.boss()), buf -> new BattleWatch.News(buf.readEnum(BattleWatch.Kind.class), buf.readUtf()), m -> BattleNews.received(m));
         CHANNEL.registerMessage(16, BoardServer.HandIn.class, (m, buf) -> buf.writeVarInt(m.slot()), buf -> new BoardServer.HandIn(buf.readVarInt()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> {
                 if (ctx.get().getSender() != null && ModList.get().isLoaded("bountiful")) BoardServer.handIn(ctx.get().getSender(), m.slot());

@@ -13,6 +13,8 @@ public final class WorldConfig {
     static final ForgeConfigSpec.BooleanValue GUARD_CHESTS;
     /** Of a city's adults, how many go to the tavern in the evening. */
     public static final ForgeConfigSpec.DoubleValue TAVERN_SHARE;
+    public static final ForgeConfigSpec.BooleanValue BATTLE_MUSIC;
+    public static final ForgeConfigSpec.IntValue BATTLE_ENEMIES, BATTLE_RANGE, BATTLE_STRONG_HEALTH, BATTLE_BOSS_HEALTH, BATTLE_SOLDIERS, BATTLE_LONG_SECONDS, BATTLE_CALM_SECONDS;
     static final ForgeConfigSpec.IntValue WARN_AT, ANGRY_AT, FORGET_MINUTES, EXTRA_GUARDS;
 
     static {
@@ -42,6 +44,15 @@ public final class WorldConfig {
                 .defineInRange("guardsWhenAngry", 4, 0, 12);
         builder.pop().push("cities");
         TAVERN_SHARE = builder.comment("The share of a city's adults who spend the evening in the tavern, never more than it has seats. 0 = off.").defineInRange("tavernEvenings", 0.33, 0, 1);
+        builder.pop().push("battleMusic");
+        BATTLE_MUSIC = builder.comment("Battle music starts in big or long fights, boss fights, raids, sieges, duels and sea battles.").define("on", true);
+        BATTLE_ENEMIES = builder.comment("This many enemies going after you, your people or your animals start it.").defineInRange("enemies", 5, 1, 100);
+        BATTLE_RANGE = builder.comment("How near they have to be, in blocks.").defineInRange("range", 24, 4, 48);
+        BATTLE_STRONG_HEALTH = builder.comment("One enemy with this much health is enough. A zombie has 20.").defineInRange("strongEnemyHealth", 80, 20, 10000);
+        BATTLE_BOSS_HEALTH = builder.comment("An enemy with this much health counts as a boss. Creatures that mods mark as bosses always do.").defineInRange("bossHealth", 200, 20, 10000);
+        BATTLE_SOLDIERS = builder.comment("This many of your soldiers fighting near you start it.").defineInRange("soldiers", 2, 1, 100);
+        BATTLE_LONG_SECONDS = builder.comment("A fight with fewer enemies starts it after this many seconds.").defineInRange("longFightSeconds", 15, 1, 600);
+        BATTLE_CALM_SECONDS = builder.comment("Seconds after a battle until the music fades out.").defineInRange("calmSeconds", 8, 1, 120);
         builder.pop();
         SPEC = builder.build();
     }
