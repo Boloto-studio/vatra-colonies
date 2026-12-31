@@ -214,6 +214,9 @@ citizens being hurt, another player, ship cannons (3 shots), 2 of their own sold
 `resourcepacks/VatraMusic/battle.json` (kinds `battle`, `siege`, `duel`, `sea`, `boss`, and `bosses` by creature id; an empty kind uses `battle`). 8 seconds after the fight it fades out over 5 seconds,
 then 10-30 seconds of silence before Reactive Music goes on. `ReactiveMusic` itself can't be compiled against (Fabric class), so `ReactiveMusicMixin` hands over its player.
 
+**Places (1.56.0).** Reactive Music never switches its `SNOW` and `DESERT` on. `music/Places` does: snow on most of nine spots around the player (so winter counts), desert and badlands biomes. River biomes count as `BOAT`.
+The first entry in the list whose events are all true wins, and a song always plays to its end.
+
 ## Battle mode and stamina (1.26.0)
 - `client/AutoBattle`: battle mode follows the held item. Only a change of slot or item decides, so the key's choice stays until then. Food and
   drinks change nothing. Axes that chop never turn it on; war axes are weapons because Epic Fight's `battle_autoswitch_items` names them.
