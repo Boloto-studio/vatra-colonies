@@ -14,17 +14,16 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import studio.boloto.vatracolonies.party.ClientParty;
 import studio.boloto.vatracolonies.party.PartyNews;
 
 /** Under the player: the same piece in small, for a mount and the party's members. */
 final class SmallPanels {
-    private static final int X = 20, Y = 84, STEP = 22, HEIGHT = 20, WIDTH = 92;
+    private static final int X = 20, Y = 84, STEP = 22, HEIGHT = 20, WIDTH = 92, LONGEST = 148;
 
     /** @param skin  a player skin for the portrait, or null to show the icon
      *  @param mana  from 0 to 1, or negative for one taller health bar */
-    record Member(String id, String name, ResourceLocation skin, HudIcons.Icon icon, float health, float mana) {}
+    record Member(String id, String name, ResourceLocation skin, MountIcons.Picture icon, float health, float mana) {}
 
     private static final Map<String, Double> SINCE = new HashMap<>();
 
@@ -33,14 +32,14 @@ final class SmallPanels {
     static List<Member> all(LocalPlayer player) {
         List<Member> all = new ArrayList<>();
         if (player.getVehicle() instanceof LivingEntity mount && mount.showVehicleHealth()) {
-            all.add(new Member("mount" + mount.getId(), mount.getDisplayName().getString(), null, mount instanceof AbstractHorse ? HudIcons.HORSE : HudIcons.PAW,
+            all.add(new Member("mount" + mount.getId(), mount.getDisplayName().getString(), null, MountIcons.of(mount),
                     Mth.clamp(mount.getHealth() / mount.getMaxHealth(), 0, 1), -1));
         }
         for (PartyNews.Member member : ClientParty.state().members()) {
             PartyNews.Health health = ClientParty.health(member.id());
             PlayerInfo info = Minecraft.getInstance().getConnection() == null ? null : Minecraft.getInstance().getConnection().getPlayerInfo(member.id());
             if (member.id().equals(player.getUUID()) || !member.online() || health == null || info == null) continue;
-            all.add(new Member("party" + member.id(), member.name(), info.getSkinLocation(), HudIcons.PAW, health.health(), health.mana()));
+            all.add(new Member("party" + member.id(), member.name(), info.getSkinLocation(), null, health.health(), health.mana()));
         }
         return all;
     }
@@ -67,7 +66,8 @@ final class SmallPanels {
     }
 
     private static void piece(Paint p, Member m, double now) {
-        IntUnaryOperator edge = y -> WIDTH - y, end = y -> WIDTH - 4 - y;
+        int width = m.skin != null ? WIDTH : Mth.clamp(Paint.width(m.name) + 40, WIDTH, LONGEST); // a mount's name fits
+        IntUnaryOperator edge = y -> width - y, end = y -> width - 4 - y;
         int[] z = Paint.Z;
         for (int y = 0; y < HEIGHT; y++) {
             int e = edge.applyAsInt(y);
@@ -94,7 +94,7 @@ final class SmallPanels {
             }
         }
         if (m.health < .3F && !HudConfig.calm() && Math.sin(now * 7) > 0) p.glow(20, 12, height, end, 0xFF6A4A, .2F);
-        if (m.skin == null) p.icon(m.icon, 2, 2);
+        if (m.skin == null) p.icon(m.icon.icon(), 2, 2, m.icon.colour());
         p.text(Minecraft.getInstance().font.plainSubstrByWidth(m.name, edge.applyAsInt(10) - 5 - 23), 23, 3, Paint.TEXT, 1);
     }
 }

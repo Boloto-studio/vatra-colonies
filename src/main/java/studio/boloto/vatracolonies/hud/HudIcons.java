@@ -14,6 +14,10 @@ final class HudIcons {
             Map.entry('o', 0x9A5626), Map.entry('q', 0x4E3422), Map.entry('r', 0x7E1C1E), Map.entry('s', 0x8C9498),
             Map.entry('t', 0x555D62), Map.entry('w', 0xD8C8A8));
 
+    /** For icon(...) in Paint: the colours as they are, without a coat. */
+    static final int PLAIN = -1;
+    private static final int COAT = 0x1000000, EDGE = 0x2000000, DEEP = 0x3000000; // M, m and q of a mount take its coat's colour
+
     static final Icon HEART = icon(".RR...Rr.", "RHHR.RRRr", "RHRRRRRRr", "RRRRRRRrr", ".RRRRRrr.", "..RRRrr..", "...Rrr...", "....r....");
     static final Icon BOLT = icon("...NNN.", "..NNn..", ".NNn...", "NNNNNn.", "..NNn..", ".NNn...", ".Nn....", ".n.....");
     static final Icon GEM = icon("...B...", "..BWb..", ".BWBbb.", "BWBBbbe", ".BBbbe.", "..bbe..", "...e...");
@@ -42,14 +46,29 @@ final class HudIcons {
         }
     }
 
-    private static Icon icon(String... rows) {
+    static int shade(int rgb, float by) {
+        int r = Math.min(255, Math.round((rgb >> 16 & 255) * by)), g = Math.min(255, Math.round((rgb >> 8 & 255) * by)), b = Math.min(255, Math.round((rgb & 255) * by));
+        return r << 16 | g << 8 | b;
+    }
+
+    /** The colour of a run, on a mount with this coat. */
+    static int colour(int run, int coat) {
+        return switch (run & 0xF000000) {
+            case COAT -> coat == PLAIN ? run & 0xFFFFFF : coat;
+            case EDGE -> coat == PLAIN ? run & 0xFFFFFF : shade(coat, .66F);
+            case DEEP -> coat == PLAIN ? run & 0xFFFFFF : shade(coat, .42F);
+            default -> run;
+        };
+    }
+
+    static Icon icon(String... rows) {
         List<Integer> runs = new ArrayList<>();
         for (int y = 0; y < rows.length; y++) {
             for (int x = 0; x < rows[y].length(); ) {
                 char c = rows[y].charAt(x);
                 int end = x;
                 while (end < rows[y].length() && rows[y].charAt(end) == c) end++;
-                if (COLOURS.containsKey(c)) runs.addAll(List.of(x, y, end - x, COLOURS.get(c)));
+                if (COLOURS.containsKey(c)) runs.addAll(List.of(x, y, end - x, COLOURS.get(c) | (c == 'M' ? COAT : c == 'm' ? EDGE : c == 'q' ? DEEP : 0)));
                 x = end;
             }
         }
