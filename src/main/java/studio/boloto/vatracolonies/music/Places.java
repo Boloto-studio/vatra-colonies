@@ -16,6 +16,10 @@ import java.util.Map;
 /** Places Reactive Music doesn't notice by itself. SNOW is only falling snow there; here lying snow counts too. Its BIOMETAG only looks at Forge's
  *  groups of biomes, but forests, beaches, rivers and badlands are Minecraft's own groups. */
 public final class Places {
+    /** Low health counts for this long after the last moment of it, so the music doesn't jump back and forth while a player heals and gets hurt. */
+    private static final int LOW_HEALTH = 1200;
+    private static long lowUntil;
+
     private Places() {}
 
     public static void add(Map<SongpackEventType, Boolean> places, Map<TagKey<Biome>, Boolean> groups) {
@@ -23,6 +27,10 @@ public final class Places {
         if (game.player == null || game.level == null) return;
         Level level = game.level;
         BlockPos at = game.player.blockPosition();
+        long now = net.minecraft.Util.getMillis() / 50;
+        if (!game.player.isAlive()) lowUntil = 0;
+        else if (places.getOrDefault(SongpackEventType.DYING, false)) lowUntil = now + LOW_HEALTH;
+        places.put(SongpackEventType.DYING, now < lowUntil);
         if (level.dimension() == Level.OVERWORLD && snowy(level, at)) places.put(SongpackEventType.SNOW, true);
         var biome = level.getBiome(at);
         groups.replaceAll((group, inside) -> inside || biome.is(TagKey.create(Registries.BIOME, new ResourceLocation("minecraft", group.location().getPath()))));

@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#forge:bosses",
+      "required": false
+    },
+    "minecraft:warden",
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    {
+      "id": "irons_spellbooks:dead_king",
+      "required": false
+    },
+    {
+      "id": "cataclysm:old_netherite_monstrosity",
+      "required": false
+    },
+    {
+      "id": "cataclysm:ancient_ancient_remnant",
+      "required": false
+    }
+  ]
+}

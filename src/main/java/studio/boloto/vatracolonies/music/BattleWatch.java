@@ -52,7 +52,7 @@ public final class BattleWatch {
         static final News PEACE = new News(Kind.NONE, "");
     }
 
-    private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", "bosses"));
+    private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(VatraColonies.MOD_ID, "boss_music"));
     /** A fight breaks off after this many ticks without a blow. */
     private static final int BLOWS_APART = 120, DUEL = 300, CITY = 300, SEA = 400;
     private static final double BOSS_RANGE = 48, SEA_RANGE = 96, SIEGE_CHUNKS = 4;
@@ -106,11 +106,11 @@ public final class BattleWatch {
                 continue;
             }
             if (!onOurSide(target, player)) continue;
-            if (target instanceof Player && (mob.getType().is(BOSSES) || mob instanceof Enemy && mob.getMaxHealth() >= WorldConfig.BATTLE_BOSS_HEALTH.get()))
+            if (target instanceof Player && mob.getType().is(BOSSES))
                 boss = String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(mob.getType()));
-            if (!close) continue;
-            after++;
+            // big creatures count from farther away: a dragon circles high above
             strong |= mob.getMaxHealth() >= WorldConfig.BATTLE_STRONG_HEALTH.get();
+            if (close) after++;
         }
         if (boss != null) return new News(Kind.BOSS, boss);
         if (siege(player, level, now, recruits)) return new News(Kind.SIEGE, "");

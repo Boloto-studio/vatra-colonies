@@ -214,6 +214,8 @@ citizens being hurt, another player, ship cannons (3 shots), 2 of their own sold
 `resourcepacks/VatraMusic/battle.json` (kinds `battle`, `siege`, `duel`, `sea`, `boss`, and `bosses` by creature id; an empty kind uses `battle`). 8 seconds after the fight it fades out over 5 seconds,
 then 10-30 seconds of silence before Reactive Music goes on. `ReactiveMusicMixin` hands over its player (Reactive Music 1.3.5 for Forge since 1.57.0).
 
+**Bosses and big creatures (1.58.0).** Boss songs are only for the entity type tag `vatracolonies:boss_music` (everything in `forge:bosses`, the warden, the dead king). One creature with `strongEnemyHealth` (80) or more that attacks starts the big-fight songs, from up to 48 blocks away: dragons, cyclopes, gorgons, hydras. Low health (`DYING`) counts for a minute after the last moment of it, so music doesn't flip while healing.
+
 **Places (1.56.0, changed in 1.57.0).** Reactive Music 1.3.5 only calls falling snow `SNOW` and only looks at Forge's groups of biomes. `music/Places` adds lying snow on most of nine spots around the player (so winter counts) and Minecraft's own groups for `BIOMETAG` (forest, beach, river, badlands...).
 The first entry in the list whose events are all true wins, and a song always plays to its end.
 
