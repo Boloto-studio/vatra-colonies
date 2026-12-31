@@ -212,9 +212,9 @@ them from the player's own game files, so no Mojang music is in the pack, and ev
 citizens being hurt, another player, ship cannons (3 shots), 2 of their own soldiers fighting, or 15 seconds of blows. The numbers are in the world's `serverconfig/vatracolonies-server.toml`,
 `[battleMusic]`. It sends the kind of battle to that player's game, where `music/BattleMusic` fades the calm song out in 1.5 seconds and plays from
 `resourcepacks/VatraMusic/battle.json` (kinds `battle`, `siege`, `duel`, `sea`, `boss`, and `bosses` by creature id; an empty kind uses `battle`). 8 seconds after the fight it fades out over 5 seconds,
-then 10-30 seconds of silence before Reactive Music goes on. `ReactiveMusic` itself can't be compiled against (Fabric class), so `ReactiveMusicMixin` hands over its player.
+then 10-30 seconds of silence before Reactive Music goes on. `ReactiveMusicMixin` hands over its player (Reactive Music 1.3.5 for Forge since 1.57.0).
 
-**Places (1.56.0).** Reactive Music never switches its `SNOW` and `DESERT` on. `music/Places` does: snow on most of nine spots around the player (so winter counts), desert and badlands biomes. River biomes count as `BOAT`.
+**Places (1.56.0, changed in 1.57.0).** Reactive Music 1.3.5 only calls falling snow `SNOW` and only looks at Forge's groups of biomes. `music/Places` adds lying snow on most of nine spots around the player (so winter counts) and Minecraft's own groups for `BIOMETAG` (forest, beach, river, badlands...).
 The first entry in the list whose events are all true wins, and a song always plays to its end.
 
 ## Builders that don't get stuck (1.56.1)
