@@ -1,8 +1,8 @@
 package studio.boloto.vatracolonies.mixin.client;
 
 import java.io.InputStream;
-import javazoom.jl.decoder.JavaLayerException;
-import javazoom.jl.player.advanced.AdvancedPlayer;
+import rm_javazoom.jl.decoder.JavaLayerException;
+import rm_javazoom.jl.player.advanced.AdvancedPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +13,7 @@ import studio.boloto.vatracolonies.music.SoundtrackPlayer;
 @Pseudo
 @Mixin(targets = "circuitlord.reactivemusic.PlayerThread", remap = false)
 public class MusicPlayerThreadMixin {
-    @Redirect(method = "run", at = @At(value = "NEW", target = "(Ljava/io/InputStream;)Ljavazoom/jl/player/advanced/AdvancedPlayer;", remap = false), remap = false, require = 0)
+    @Redirect(method = "run", at = @At(value = "NEW", target = "(Ljava/io/InputStream;)Lrm_javazoom/jl/player/advanced/AdvancedPlayer;", remap = false), remap = false, require = 0)
     private AdvancedPlayer vatra$player(InputStream file) throws JavaLayerException {
         return SoundtrackPlayer.player(file);
     }

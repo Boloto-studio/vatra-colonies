@@ -10,9 +10,9 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Map;
 import javax.sound.sampled.AudioFormat;
-import javazoom.jl.decoder.JavaLayerException;
-import javazoom.jl.player.JavaSoundAudioDevice;
-import javazoom.jl.player.advanced.AdvancedPlayer;
+import rm_javazoom.jl.decoder.JavaLayerException;
+import rm_javazoom.jl.player.JavaSoundAudioDevice;
+import rm_javazoom.jl.player.advanced.AdvancedPlayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -84,8 +84,8 @@ public final class SoundtrackPlayer extends AdvancedPlayer {
     public static final class Song extends FilterInputStream {
         final String name;
 
-        Song(String name, InputStream file) {
-            super(file);
+        Song(String name) {
+            super(silence());
             this.name = name;
         }
     }
@@ -105,25 +105,23 @@ public final class SoundtrackPlayer extends AdvancedPlayer {
         this.louder = (float) Math.pow(10, LOUDER.getOrDefault(name, 0f) / 20);
     }
 
-    /** Never null: a song that can't be found is an empty one, because Reactive Music would keep asking for it without a pause. */
+    /** The file itself is only opened when the song starts: Reactive Music asks for every song once while the game loads. */
     public static InputStream open(String song) {
-        String name = song.substring(PREFIX.length());
-        try {
-            return new Song(name, Minecraft.getInstance().getResourceManager().open(new ResourceLocation("minecraft", "sounds/music/" + name + ".ogg")));
-        } catch (IOException | RuntimeException e) {
-            LOGGER.warn("Minecraft's song {} can't be played: {}", name, e.toString());
-            return silence();
-        }
+        return new Song(song.substring(PREFIX.length()));
     }
 
     public static AdvancedPlayer player(InputStream file) throws JavaLayerException {
         if (!(file instanceof Song song)) return new AdvancedPlayer(file);
         try {
-            return new SoundtrackPlayer(new OggAudioStream(song), song.name);
+            return new SoundtrackPlayer(new OggAudioStream(file(song.name)), song.name);
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Minecraft's song {} can't be read: {}", song.name, e.toString());
             return new AdvancedPlayer(silence());
         }
+    }
+
+    private static InputStream file(String name) throws IOException {
+        return Minecraft.getInstance().getResourceManager().open(new ResourceLocation("minecraft", "sounds/music/" + name + ".ogg"));
     }
 
     private static InputStream silence() {

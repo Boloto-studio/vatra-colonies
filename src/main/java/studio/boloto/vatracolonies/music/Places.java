@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
@@ -14,22 +13,19 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.Map;
 
-/** Places Reactive Music has names for but never notices: snow on the ground, deserts and rivers. Rivers count as BOAT, like sailing does. */
+/** Places Reactive Music doesn't notice by itself. SNOW is only falling snow there; here lying snow counts too. Its BIOMETAG only looks at Forge's
+ *  groups of biomes, but forests, beaches, rivers and badlands are Minecraft's own groups. */
 public final class Places {
-    private static final TagKey<Biome> DESERT = TagKey.create(Registries.BIOME, new ResourceLocation("forge", "is_desert"));
-
     private Places() {}
 
-    public static void add(Map<SongpackEventType, Boolean> places) {
+    public static void add(Map<SongpackEventType, Boolean> places, Map<TagKey<Biome>, Boolean> groups) {
         Minecraft game = Minecraft.getInstance();
         if (game.player == null || game.level == null) return;
         Level level = game.level;
         BlockPos at = game.player.blockPosition();
+        if (level.dimension() == Level.OVERWORLD && snowy(level, at)) places.put(SongpackEventType.SNOW, true);
         var biome = level.getBiome(at);
-        boolean overworld = level.dimension() == Level.OVERWORLD;
-        places.put(SongpackEventType.SNOW, overworld && snowy(level, at));
-        places.put(SongpackEventType.DESERT, overworld && (biome.is(DESERT) || biome.is(BiomeTags.IS_BADLANDS)));
-        if (overworld && biome.is(BiomeTags.IS_RIVER)) places.put(SongpackEventType.BOAT, true);
+        groups.replaceAll((group, inside) -> inside || biome.is(TagKey.create(Registries.BIOME, new ResourceLocation("minecraft", group.location().getPath()))));
     }
 
     /** Snow or ice lies on most of nine spots around the player, so winter counts too. */
