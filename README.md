@@ -265,10 +265,10 @@ screen with its FancyMenu layout. If one of ours fails, that is logged once and 
 ## Graphics choices and the speed test (1.37.0)
 
 - **Choices:** Potato, Light, Balanced and Beautiful (`SettingsPages.CHOICES`) set view distance, how far the world is awake, creatures' distance, the horizon's length, detail and processor
-  threads, and a whole quality level of Complementary's shaders (none on Potato, without shadows on Light).
+  threads, and a whole quality level of Complementary's shaders (none on Potato, without shadows on Light). On a Steam Deck "Steam Deck" stands in Light's place (1.54.0): our edited Mellow shaders (`tools/mellow` in the pack), because Complementary is too slow there.
 - **First start:** `FirstGraphics` picks one from the graphics card's name and the processor, once. `vatra_graphics.txt` in the game folder remembers it; delete it to let it pick again. It never picks Beautiful.
 - **Speed test:** `SpeedTest` only runs when the game folder has a `vatra-speed-test.txt` and the world's folder starts with `dev-`. Each line is a round: `name: choice=light view=6 shader=LOW settle=20`
-  (all keys are in the class). A round turns around, flies 160 blocks and looks at 60 creatures, then `vatra-speed-test.tsv` has the frames per second, the slowest 1 %, the longest wait, processor and memory.
+  (all keys are in the class; `pack=File.zip,OPTION=1,!OTHER` tries other shaders. The shader mod drops queued options if it's also told to reset, so check `Profile:` in the log). A round turns around, flies 160 blocks and looks at 60 creatures, then `vatra-speed-test.tsv` has the frames per second, the slowest 1 %, the longest wait, processor and memory.
   The game closes by itself afterwards. It changes the graphics settings and doesn't put them back.
 - **The horizon's effects** (1.40.2): on Intel graphics (HP with a UHD 630, 1080p) Distant Horizons cost four fifths of the frame rate, but not for its distance: corner shadows, smoothing, blending, fog
   and textures are done for the whole screen. `OtherMods.horizonEffects` switches them off on Potato and Light. Potato keeps Minecraft's *fancy* graphics: with *fast* ones Better Foliage's leaf tufts become solid green panes. In the speed test `far=Group/setting/value,...` changes any of the horizon's graphics settings.

@@ -440,6 +440,44 @@ public final class OtherMods {
         });
     }
 
+    /** Our edited copy of the Mellow shaders (tools/mellow in the pack): much faster than Complementary, with nicer water and evenings than its makers gave it. */
+    static final String MELLOW = "Mellow-Vatra.zip";
+    private static final String USUAL = "ComplementaryUnbound_r5.4.zip";
+
+    static void mellow() {
+        shaderTry(MELLOW + ",!BLOOM,CLOUD_STYLE=1,WATER_NORMALS,WATER_TEXTURE_MODE=2,REFLECTIONS=2,TAA_MODE=0,!SMAA,!GODRAYS,!SSAO,!USE_LQ_DEPTH,!IMAGE_SHARPENING");
+    }
+
+    /** Back to the usual shaders, but only from Mellow: a pack the player picked stays. */
+    static void leaveMellow() {
+        if (has("oculus")) attempt("the usual shader pack", () -> {
+            Object config = Class.forName(SHADERS + "Iris").getMethod("getIrisConfig").invoke(null);
+            if (!config.getClass().getMethod("getShaderPackName").invoke(config).equals(Optional.of(MELLOW))) return;
+            config.getClass().getMethod("setShaderPackName", String.class).invoke(config, USUAL);
+            config.getClass().getMethod("save").invoke(config);
+        });
+    }
+
+    /** Another shader pack with some of its options, such as {@code Mellow.zip,CLOUD_STYLE=0,!BLOOM}. Asking for a reset as well would throw these away. */
+    @SuppressWarnings("unchecked")
+    static void shaderTry(String words) {
+        if (has("oculus")) attempt("another shader pack", () -> {
+            String[] parts = words.split(",");
+            Class<?> iris = Class.forName(SHADERS + "Iris");
+            Object config = iris.getMethod("getIrisConfig").invoke(null);
+            config.getClass().getMethod("setShaderPackName", String.class).invoke(config, parts[0]);
+            Map<String, String> next = (Map<String, String>) iris.getMethod("getShaderPackOptionQueue").invoke(null);
+            next.clear();
+            for (int k = 1; k < parts.length; k++) {
+                int at = parts[k].indexOf('=');
+                if (at > 0) next.put(parts[k].substring(0, at), parts[k].substring(at + 1));
+                else next.put(parts[k].replace("!", ""), String.valueOf(!parts[k].startsWith("!")));
+            }
+            shaders(true);
+            LogUtils.getLogger().info("Shaders now: {}, problem: {}", iris.getMethod("getCurrentPackName").invoke(null), iris.getMethod("getStoredError").invoke(null));
+        });
+    }
+
     private static void open(Screen screen) {
         Minecraft.getInstance().setScreen(screen);
     }

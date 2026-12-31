@@ -58,7 +58,7 @@ final class SettingsPages {
 
     /**
      * One of the quick choices; the numbers come from {@link SpeedTest}. {@code land} is how far the world is awake around a player in single-player, {@code detail} and
-     * {@code threads} are for the horizon, {@code shader} is a quality level of the pack's shaders or null for none.
+     * {@code threads} are for the horizon, {@code shader} is a quality level of the pack's shaders, {@link OtherMods#MELLOW} for the other ones, or null for none.
      */
     private record Choice(String name, int view, int land, int horizon, String detail, int threads, double busy, @Nullable String shader, int shadows, int frames, boolean plain, double creatures) {
         boolean chosen(Options options) {
@@ -78,11 +78,15 @@ final class SettingsPages {
             options.save();
             OtherMods.horizon(horizon);
             OtherMods.horizonDetail(detail);
-            OtherMods.horizonEffects(!name.equals("potato") && !name.equals("light"));
+            OtherMods.horizonEffects(name.equals("balanced") || name.equals("beautiful"));
             // never more than half of what the processor has
             OtherMods.horizonThreads(Math.max(1, Math.min(threads, Runtime.getRuntime().availableProcessors() / 2)), busy);
-            if (shader != null) OtherMods.shaderProfile(shader, OtherMods.shaders()); // otherwise read when the shaders load, which the next line makes them do
-            OtherMods.shaders(shader != null);
+            if (OtherMods.MELLOW.equals(shader)) OtherMods.mellow(); // loads them too
+            else {
+                OtherMods.leaveMellow();
+                if (shader != null) OtherMods.shaderProfile(shader, OtherMods.shaders()); // otherwise read when the shaders load, which the next line makes them do
+                OtherMods.shaders(shader != null);
+            }
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.level != null) minecraft.levelRenderer.allChanged();
         }
@@ -95,8 +99,12 @@ final class SettingsPages {
             new Choice("beautiful", 12, 10, 384, "MEDIUM", 6, 1, "HIGH", 3, 120, false, 1),
     };
 
+    /** Stands in Light's place on a Steam Deck, with a faster shader. */
+    private static final Choice DECK = new Choice("deck", 8, 6, 192, "MEDIUM", 2, .75, OtherMods.MELLOW, 0, 60, false, .75);
+
     /** Takes one of the quick choices by its name. */
     static void take(String name, Options options) {
+        if (DECK.name.equals(name)) DECK.take(options);
         for (Choice each : CHOICES) if (each.name.equals(name)) each.take(options);
     }
 
@@ -126,7 +134,8 @@ final class SettingsPages {
 
     private void graphics() {
         List<Wood> cards = new ArrayList<>();
-        for (int k = 0; k < CHOICES.length; k++) cards.add(new Card(PAGE_X + 3 + k * 95, CHOICES[k]));
+        boolean deck = FirstGraphics.deck(com.mojang.blaze3d.platform.GlUtil.getRenderer());
+        for (int k = 0; k < CHOICES.length; k++) cards.add(new Card(PAGE_X + 3 + k * 95, deck && CHOICES[k].name.equals("light") ? DECK : CHOICES[k]));
         lines.add(new Line(88, null, null, cards));
 
         int most = farthestView(options);
@@ -412,7 +421,7 @@ final class SettingsPages {
             g.fill(0, 0, WIDTH, 62, chosen ? Art.PALE_GOLD : lit() ? Art.GOLD : 0xFF845937);
             g.fill(2, 2, WIDTH - 2, 60, chosen ? 0xFF93171D : lit() ? 0xFF683F23 : 0xFF45230F);
             Art.see();
-            g.blit(Art.of("choice_" + choice.name), 3, 3, WIDTH - 6, 38, 45, 0, (WIDTH - 6) * 3, 114, 342, 114); // the middle of the picture
+            g.blit(Art.of("choice_" + (choice == DECK ? "light" : choice.name)), 3, 3, WIDTH - 6, 38, 45, 0, (WIDTH - 6) * 3, 114, 342, 114); // the middle of the picture
             Art.centered(g, getMessage().getString(), WIDTH / 2f, 47, 0xFFFFFFFF, 0);
         }
     }

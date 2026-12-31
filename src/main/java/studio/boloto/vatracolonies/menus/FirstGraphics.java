@@ -62,12 +62,18 @@ final class FirstGraphics {
         String name = " " + card.toLowerCase(Locale.ROOT).replaceAll("\\((r|tm)\\)", "").replaceAll("[^a-z0-9]+", " ") + " ";
         if (has(name, "llvmpipe", "softpipe", "swiftshader", "microsoft basic", "gdi generic")) return "potato";
         if (has(name, " intel ") && !has(name, " arc ")) return "potato";
-        // the Steam Deck, and the stronger graphics built into newer AMD processors
-        if (has(name, "vangogh", "van gogh", "gpu 0405", "gpu 0932", " 680m", " 780m", " 880m", " 890m")) return "light";
+        if (deck(card)) return "deck";
+        // the stronger graphics built into newer AMD processors
+        if (has(name, " 680m", " 780m", " 880m", " 890m")) return "light";
         if (has(name, " amd ", " radeon ", " ati ") && !has(name, " rx ", " pro ", " vii ", " vega 56 ", " vega 64 ", " r9 ")) return "potato";
         if (name.matches(".* (gt|mx|geforce) ?\\d{3}m?x? .*")) return "potato";
         if (name.matches(".* gtx (\\d{3}|1050|1050 ti|1630|1650) .*") || has(name, " rx 4", " rx 5 ", " rx 550", " rx 560", " r9 ", " mx") || threads <= 4) return "light";
         return "balanced";
+    }
+
+    /** Whether this is a Steam Deck. It gets faster shaders than Light's. */
+    static boolean deck(String card) {
+        return has(card.toLowerCase(Locale.ROOT), "vangogh", "van gogh", "gpu 0405", "gpu 0932");
     }
 
     private static boolean has(String name, String... words) {
