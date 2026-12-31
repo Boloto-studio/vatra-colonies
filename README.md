@@ -305,6 +305,7 @@ Settings: `serverconfig/vatracolonies-server.toml` in each world (put one in the
   anger after 10, one forgotten every 10 minutes. Anger is the villagers' opinion of the player set to -175, so prices rise and guards attack for one to two game days.
 - **Guards really defend villages** (`DefendVillageMixin`). Recruits' own check is the wrong way round and never found a villager. Hired soldiers stay out of it.
   `guardsWhenAngry` (4, 0 = off) calls more guards when a village has too few. Soldiers nobody hired can't hurt villagers: one stray hit used to turn them on the whole village.
+- **Flight:** Ice and Fire's dragons, hippogryphs and amphitheres fly with weight while their owner rides them (`flight/`). `FlightModel` has the maths, without Minecraft; `tools/FlightSim.java` checks it. Numbers per creature in `serverconfig/vatracolonies-flight.toml`, camera and sound in `config/vatracolonies-flight-view.toml`.
 
 ## Camera (1.24.0)
 Package `camera`: in third person the mouse turns only the camera, also with Epic Fight (`FreeCamera`, `FightInput`). Attacks turn the body to the camera, lock-on keeps its own

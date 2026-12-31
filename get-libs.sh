@@ -71,3 +71,5 @@ from_pack xaerominimap-26.6.0.jar 9b39cd06094d7631c8614d172d0ba8399c71c981530af4
 from_pack xaeroworldmap-1.47.0.jar 88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b 'xaeroworldmap-forge-'
 from_pack reactivemusic-0.3.0.jar 6c6d8d8cc721c136fb48a195064d8214a0dcb8319778b0c71dae2da0bc36f12d 'reactivemusic-'
 from_pack corpse-1.0.20.jar 552237475b031dea2294ab1b5a8300b718eb1e4b0cb2e5b1731618a768cdd7df 'corpse-forge-'
+from_pack iceandfire-2.1.13.jar 2b80245fc9b7d6fdc61d71f9892f4c6114eb7f303f65634845aaab25f84d1e82 'iceandfire-2.1.13'
+from_pack citadel-2.6.1.jar 8ceb5eb471c6feb899c02a9d560917dcc460cd0cb0d6b77d3237889cffb7e1d9 'citadel-2.6.1'
