@@ -25,6 +25,7 @@ import studio.boloto.vatracolonies.skills.SkillAttributes;
 import studio.boloto.vatracolonies.tavern.Shynkar;
 import studio.boloto.vatracolonies.warehouse.WarehouseManager;
 import studio.boloto.vatracolonies.world.BannerSymbols;
+import studio.boloto.vatracolonies.flight.FlightConfig;
 import studio.boloto.vatracolonies.world.WorldConfig;
 
 @Mod(VatraColonies.MOD_ID)
@@ -61,5 +62,9 @@ public class VatraColonies {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, HintConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, FightConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, WorldConfig.SPEC);
+        if (ModList.get().isLoaded("iceandfire")) {
+            ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, FlightConfig.SPEC, "vatracolonies-flight.toml");
+            ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, FlightConfig.VIEW, "vatracolonies-flight-view.toml");
+        }
     }
 }
