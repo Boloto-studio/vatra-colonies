@@ -120,11 +120,15 @@ public final class BuildMenu extends MenuScreen {
         Plan last = plan;
         building = b;
         String city = StructurePacks.selectedPack == null ? "" : StructurePacks.selectedPack.getName(); // what was picked for the city, until something is built
-        // the same style as before where there is one
-        Plan start = b.plans().stream().filter(p -> last != null && p.pack().equals(last.pack())).findFirst()
+        // the same style as before where there is one. The Medieval packs share most designs: those are listed once, in oak, and painted
+        String medieval = medieval(last == null ? city : last.pack(), last != null && picked ? wood : null);
+        Plan start = b.plans().stream().filter(p -> p.pack().equals(medieval)).findFirst()
+                .or(() -> b.plans().stream().filter(p -> last != null && p.pack().equals(last.pack())).findFirst())
+                .or(() -> b.plans().stream().filter(p -> !medieval.isEmpty() && p.pack().equals("Medieval Oak")).findFirst())
                 .or(() -> b.plans().stream().filter(p -> last != null && p.style() == last.style()).findFirst())
                 .or(() -> b.plans().stream().filter(p -> last == null && p.pack().equals(city)).findFirst()).orElse(b.plans().get(0));
         choose(start, last != null && last.pack().equals(start.pack()));
+        if (start.pack().equals("Medieval Oak") && !medieval.isEmpty()) paintOnly(medieval.substring(9).toLowerCase(Locale.ROOT).replace(' ', '_'));
         scroll = 0;
         page = b.many() ? Page.PIECES : Page.DESIGN;
     }
@@ -140,10 +144,25 @@ public final class BuildMenu extends MenuScreen {
     }
 
     private void paint(String to) {
+        paintOnly(to);
+        rebuildWidgets();
+    }
+
+    private void paintOnly(String to) {
         wood = to;
         picked = plan != null && !to.equals(plan.wood());
         load();
-        rebuildWidgets();
+    }
+
+    /** "Medieval Dark Oak" for a Medieval style that isn't the oak one, by its name or by the wood picked for the oak one. Otherwise empty. */
+    private static String medieval(String pack, @Nullable String wood) {
+        if (pack.equals("Medieval Oak") && wood != null) pack = switch (wood) {
+            case "dark_oak" -> "Medieval Dark Oak";
+            case "spruce" -> "Medieval Spruce";
+            case "birch" -> "Medieval Birch";
+            default -> "";
+        };
+        return pack.startsWith("Medieval ") && !pack.equals("Medieval Oak") && !pack.contains("(") ? pack : "";
     }
 
     /** The style's name with the wood in it, which every building keeps. */
