@@ -217,6 +217,9 @@ then 10-30 seconds of silence before Reactive Music goes on. `ReactiveMusic` its
 **Places (1.56.0).** Reactive Music never switches its `SNOW` and `DESERT` on. `music/Places` does: snow on most of nine spots around the player (so winter counts), desert and badlands biomes. River biomes count as `BOAT`.
 The first entry in the list whose events are all true wins, and a song always plays to its end.
 
+## Builders that don't get stuck (1.56.1)
+MineColonies' builder picks a place to stand for each block and never gave up on it. Once down from a wall he couldn't climb again, he walked in circles. `EntityAIStructureBuilderMixin`: after 20 seconds on one block he picks another place, after three tries he places the block from where he is. Tested with the Original sawmill 5: stuck before, finished in 24 minutes after.
+
 ## Battle mode and stamina (1.26.0)
 - `client/AutoBattle`: battle mode follows the held item. Only a change of slot or item decides, so the key's choice stays until then. Food and
   drinks change nothing. Axes that chop never turn it on; war axes are weapons because Epic Fight's `battle_autoswitch_items` names them.
