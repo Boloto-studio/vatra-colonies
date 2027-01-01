@@ -1,5 +1,6 @@
 package studio.boloto.vatracolonies;
 
+import com.ldtteam.domumornamentum.entity.block.MateriallyTexturedBlockEntity;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.core.blocks.MinecoloniesCropBlock;
@@ -110,6 +111,16 @@ public final class SeasonalFarming {
         // Same greenhouse rule as Serene Seasons.
         for (int i = 1; i <= 16; i++) {
             if (level.getBlockState(pos.above(i)).is(ModTags.Blocks.GREENHOUSE_GLASS)) return true;
+        }
+        return slopedGlassAbove(level, pos);
+    }
+
+    /** Roof pieces from the Architect's Cutter count as greenhouse glass when one of their materials is glass. */
+    public static boolean slopedGlassAbove(Level level, BlockPos pos) {
+        for (int i = 1; i <= 16; i++) {
+            if (level.getBlockEntity(pos.above(i)) instanceof MateriallyTexturedBlockEntity roof
+                    && roof.getTextureData().getTexturedComponents().values().stream()
+                            .anyMatch(block -> block.defaultBlockState().is(ModTags.Blocks.GREENHOUSE_GLASS))) return true;
         }
         return false;
     }

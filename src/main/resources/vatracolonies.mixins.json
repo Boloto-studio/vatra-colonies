@@ -6,7 +6,7 @@
   "mixins": ["AbstractFurnaceBlockEntityMixin", "AddRemoveRecipeMessageMixin",
     "ArchitectsCutterRecipeMixin",
     "BlueprintMixin",
-    "BuilderDoorMixin", "StructurePacksMixin", "FurnaceResultSlotMixin", "ResultContainerMixin", "create.AllRecipeTypesMixin", "BranchBlockMixin", "CitizenAIMixin",
+    "BuilderDoorMixin", "GreenhouseGlassMixin", "StructurePacksMixin", "FurnaceResultSlotMixin", "ResultContainerMixin", "create.AllRecipeTypesMixin", "BranchBlockMixin", "CitizenAIMixin",
     "HearthLeftoversMixin", "TrunkMixin", "EntityAIEatTaskMixin", "BuildingCombatAcademyMixin", "BuildingSchoolMixin", "EntityAICombatTrainingMixin",
     "EntityAIWorkFarmerMixin", "EntityAIStructureBuilderMixin", "CitizenFoodHandlerMixin", "FoodUtilsMixin", "EventManagerMixin", "FarmFieldMixin", "FarmerFieldsModuleMixin", "ItemStackMixin", "EntityMixin", "FamilyMixin", "DistantStructuresMixin", "DynamicLeavesBlockMixin", "OreVeinReloadMixin", "PowderSnowBlockMixin", "RaiderMeleeAIMixin", "SuppliesHandlerMixin", "TargetGoalMixin", "epicfight.AttackPhaseMixin", "epicfight.CustomHumanoidMobPatchMixin", "epicfight.DeathHarvestOrbMixin", "epicfight.EntityEventsMixin", "epicfight.HurtableEntityPatchMixin", "epicfight.PlayerPatchMixin", "spells.AbstractSpellMixin", "spells.CastingItemMixin", "spells.MagicManagerMixin", "BaseSpawnerMixin", "recruits.DefendVillageMixin", "corpse.GuisMixin", "npcs.CompletionAccess", "npcs.CompletionCheckMixin", "npcs.PlayerQuestControllerMixin", "npcs.QuestItemMixin", "npcs.QuestItemObjectiveMixin", "furniture.FurnitureNameMixin",
     "flight.FlyingMountMixin", "flight.DragonPitchMixin", "flight.SmallMountMixin"],
