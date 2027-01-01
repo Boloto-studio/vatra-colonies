@@ -290,6 +290,34 @@ public final class OtherMods {
         return ask(FAR + "interfaces.config.client.IDhApiGraphicsConfig", graphics, "chunkRenderDistance");
     }
 
+    /** Whether Distant Horizons has started. Before that its settings can't be read. */
+    static boolean horizonReady() {
+        boolean[] ready = {false};
+        if (has("distanthorizons")) attempt("the horizon's start", () -> ready[0] = Class.forName(FAR + "DhApi$Delayed").getField("configs").get(null) != null);
+        return ready[0];
+    }
+
+    /** Whether the player has the horizon on. */
+    static boolean horizonOn() {
+        boolean[] on = {false};
+        attempt("whether the horizon is on", () -> {
+            Object graphics = ask(FAR + "interfaces.config.IDhApiConfig", Class.forName(FAR + "DhApi$Delayed").getField("configs").get(null), "graphics");
+            on[0] = (boolean) ask(FAR + "interfaces.config.IDhApiConfigValue", ask(FAR + "interfaces.config.client.IDhApiGraphicsConfig", graphics, "renderingEnabled"), "getValue");
+        });
+        return on[0];
+    }
+
+    /** Whether the shaders would be told about the horizon if they were read now. */
+    static boolean shadersSeeHorizon() {
+        boolean[] see = {true}; // if it can't be asked, don't wait for it
+        attempt("the shaders' horizon", () -> see[0] = (boolean) Class.forName("net.irisshaders.iris.compat.dh.DHCompat").getMethod("hasRenderingEnabled").invoke(null));
+        return see[0];
+    }
+
+    static void readShadersAgain() {
+        attempt("the shaders", () -> Class.forName("net.irisshaders.iris.Iris").getMethod("reload").invoke(null));
+    }
+
     /** How far the horizon is, in chunks, or 0 if there is none. */
     static int horizon() {
         int[] far = {0};

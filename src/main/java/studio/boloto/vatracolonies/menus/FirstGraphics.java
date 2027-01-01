@@ -63,6 +63,8 @@ final class FirstGraphics {
         if (has(name, "llvmpipe", "softpipe", "swiftshader", "microsoft basic", "gdi generic")) return "potato";
         if (has(name, " intel ") && !has(name, " arc ")) return "potato";
         if (deck(card)) return "deck";
+        // Macs: their screens are very fine, so the plain chips start lighter than a Pro, Max or Ultra
+        if (has(name, " apple ") && !has(name, " pro ", " max ", " ultra ")) return "light";
         // the stronger graphics built into newer AMD processors
         if (has(name, " 680m", " 780m", " 880m", " 890m")) return "light";
         if (has(name, " amd ", " radeon ", " ati ") && !has(name, " rx ", " pro ", " vii ", " vega 56 ", " vega 64 ", " r9 ")) return "potato";
