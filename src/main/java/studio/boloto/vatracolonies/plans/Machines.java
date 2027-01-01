@@ -87,6 +87,7 @@ public final class Machines implements IPlacementHandler {
             }
         }
         if (!level.getBlockState(pos).equals(state)) level.setBlock(pos, state, Block.UPDATE_ALL);
+        if (isSail(state) && level instanceof ServerLevel server) grow(server, pos, state);
         if (data != null && data.contains(SAILS)) {
             if (level instanceof ServerLevel server) Waiting.of(server).add(pos, data.getInt(SAILS));
         } else if (data != null && data.contains(DEPOTS)) {
@@ -122,12 +123,26 @@ public final class Machines implements IPlacementHandler {
         for (Map.Entry<BlockPos, Integer> mill : List.copyOf(waiting.mills.entrySet())) {
             BlockPos pos = mill.getKey();
             if (!level.isLoaded(pos)) continue;
-            if (!(level.getBlockEntity(pos) instanceof WindmillBearingBlockEntity bearing) || bearing.isRunning()) {
+            if (!(level.getBlockEntity(pos) instanceof WindmillBearingBlockEntity bearing)) {
                 waiting.remove(pos);
-            } else if (sails(level, pos, mill.getValue()) >= mill.getValue()) {
+            } else if (bearing.isRunning()) {
+                waiting.remove(pos);
+            } else if (sails(level, pos, mill.getValue(), Set.of()) >= mill.getValue()) {
                 bearing.assemble();
                 waiting.remove(pos);
             }
+        }
+        // An upgrade adds sails around a mill that's already turning. Once no new one went up for a while, it stops, and starts again with all of them.
+        for (Map.Entry<BlockPos, Long> mill : List.copyOf(waiting.growing.entrySet())) {
+            BlockPos pos = mill.getKey();
+            if (level.getGameTime() < mill.getValue() || !level.isLoaded(pos)) continue;
+            waiting.grown(pos);
+            if (!(level.getBlockEntity(pos) instanceof WindmillBearingBlockEntity bearing) || !bearing.isRunning()) continue;
+            Set<BlockPos> turning = turningSails(bearing);
+            int all = sails(level, pos, 1024, turning);
+            if (all <= turning.size()) continue;
+            bearing.disassemble();
+            waiting.add(pos, all);
         }
         for (Map.Entry<BlockPos, Integer> arm : List.copyOf(waiting.arms.entrySet())) {
             if (level.isLoaded(arm.getKey()) && teach(level, arm.getKey(), arm.getValue())) waiting.removeArm(arm.getKey());
@@ -181,14 +196,37 @@ public final class Machines implements IPlacementHandler {
         return place == null ? ItemStack.EMPTY : place.getStackInSlot(0);
     }
 
-    /** Sails that hang together in front of the bearing. */
-    private static int sails(Level level, BlockPos bearing, int enough) {
+    /** A new sail next to a turning mill: remember that the mill has to take it on. The builder doesn't look at the mill's hub again, so the sails have to tell. */
+    private static void grow(ServerLevel level, BlockPos sail, BlockState state) {
+        if (!state.hasProperty(BlockStateProperties.FACING)) return;
+        Direction out = state.getValue(BlockStateProperties.FACING);
+        for (Direction way : new Direction[] {out, out.getOpposite()}) for (AbstractContraptionEntity mill : level.getEntitiesOfClass(AbstractContraptionEntity.class, new AABB(sail).inflate(12))) {
+            if (mill.getContraption() == null) continue;
+            BlockPos hub = mill.getContraption().anchor.relative(way.getOpposite());
+            if (hub.relative(way).get(way.getAxis()) == sail.get(way.getAxis()) && level.getBlockEntity(hub) instanceof WindmillBearingBlockEntity
+                && level.getBlockState(hub).getValue(BlockStateProperties.FACING) == way) Waiting.of(level).grow(hub, level.getGameTime() + 300);
+        }
+    }
+
+    /** Where the sails of a turning mill are when it stands still. */
+    private static Set<BlockPos> turningSails(WindmillBearingBlockEntity bearing) {
+        Set<BlockPos> found = new HashSet<>();
+        if (bearing.getMovedContraption() == null || bearing.getMovedContraption().getContraption() == null) return found;
+        var mill = bearing.getMovedContraption().getContraption();
+        mill.getBlocks().forEach((pos, block) -> {
+            if (isSail(block.state())) found.add(pos.offset(mill.anchor));
+        });
+        return found;
+    }
+
+    /** Sails that hang together in front of the bearing, with those already turning. */
+    private static int sails(Level level, BlockPos bearing, int enough, Set<BlockPos> turning) {
         Direction out = level.getBlockState(bearing).getValue(BlockStateProperties.FACING);
         Set<BlockPos> found = new HashSet<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(bearing.relative(out)));
         while (!next.isEmpty() && found.size() < enough) {
             BlockPos pos = next.poll();
-            if (found.contains(pos) || !isSail(level.getBlockState(pos))) continue;
+            if (found.contains(pos) || !turning.contains(pos) && !isSail(level.getBlockState(pos))) continue;
             found.add(pos);
             for (Direction side : Direction.values()) if (side.getAxis() != out.getAxis()) next.add(pos.relative(side));
         }
@@ -198,6 +236,7 @@ public final class Machines implements IPlacementHandler {
     /** Windmills that citizens are still putting sails on, and arms that don't have all their stands yet. */
     private static final class Waiting extends SavedData {
         private final Map<BlockPos, Integer> mills = new HashMap<>(), arms = new HashMap<>();
+        private final Map<BlockPos, Long> growing = new HashMap<>();
 
         static Waiting of(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(Waiting::load, Waiting::new, "vatra_windmills");
@@ -207,6 +246,7 @@ public final class Machines implements IPlacementHandler {
             Waiting waiting = new Waiting();
             for (String key : tag.getAllKeys()) {
                 if (key.startsWith("arm")) waiting.arms.put(BlockPos.of(Long.parseLong(key.substring(3))), tag.getInt(key));
+                else if (key.startsWith("grow")) waiting.growing.put(BlockPos.of(Long.parseLong(key.substring(4))), tag.getLong(key));
                 else waiting.mills.put(BlockPos.of(Long.parseLong(key)), tag.getInt(key));
             }
             return waiting;
@@ -219,6 +259,16 @@ public final class Machines implements IPlacementHandler {
 
         void remove(BlockPos pos) {
             mills.remove(pos);
+            setDirty();
+        }
+
+        void grow(BlockPos hub, long when) {
+            growing.put(hub.immutable(), when);
+            setDirty();
+        }
+
+        void grown(BlockPos hub) {
+            growing.remove(hub);
             setDirty();
         }
 
@@ -235,6 +285,7 @@ public final class Machines implements IPlacementHandler {
         @Override
         public CompoundTag save(CompoundTag tag) {
             mills.forEach((pos, sails) -> tag.putInt(Long.toString(pos.asLong()), sails));
+            growing.forEach((pos, when) -> tag.putLong("grow" + pos.asLong(), when));
             arms.forEach((pos, stands) -> tag.putInt("arm" + pos.asLong(), stands));
             return tag;
         }
