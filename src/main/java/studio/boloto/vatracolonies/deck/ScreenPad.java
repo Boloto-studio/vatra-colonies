@@ -85,7 +85,7 @@ final class ScreenPad {
         Object start = MenuPad.start(now);
         if (start != null) for (Target each : targets) if (each.of() == start) return each;
         // not a tab: those have their own buttons
-        for (Target each : targets) if (!MenuPad.isTab(each.of())) return each;
+        for (Target each : targets) if (!MenuPad.isTab(each.of()) && !MenuPad.isClose(each.of()) && !(each.of() instanceof EditBox)) return each;
         return targets.get(0);
     }
 

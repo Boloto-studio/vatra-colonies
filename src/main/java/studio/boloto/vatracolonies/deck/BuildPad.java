@@ -170,7 +170,7 @@ final class BuildPad {
     static PadButton button(String action) {
         Screen screen = Minecraft.getInstance().screen;
         if (!city(screen) && !MenuPad.building(screen)) return null;
-        for (var each : MOVES.entrySet()) if (each.getValue().equals(action)) return each.getKey();
+        for (var each : MOVES.entrySet()) if (each.getValue().equals(action) && (world(screen) || each.getKey().ordinal() >= PadButton.L1.ordinal() && each.getKey().ordinal() <= PadButton.R2.ordinal())) return each.getKey();
         return null;
     }
 

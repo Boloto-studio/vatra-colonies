@@ -2547,7 +2547,7 @@
   "vatracolonies.deck.swap.vatracolonies.encyclopedia.key.hold_left": "Hold \uf6d7",
   "vatracolonies.deck.swap.vatracolonies.encyclopedia.key.hold_right": "Hold \uf6d6",
   "vatracolonies.deck.swap.vatracolonies.menus.party.remove.sure": "\uf6d0 again to remove %s",
-  "vatracolonies.deck.swap.vatracolonies.build.up": "Move up. \uf6e8 moves it sideways.",
-  "vatracolonies.deck.swap.vatracolonies.build.down": "Move down. \uf6e8 moves it sideways.",
+  "vatracolonies.deck.swap.vatracolonies.build.up": "Move up. In the city view \uf6e8 moves it sideways.",
+  "vatracolonies.deck.swap.vatracolonies.build.down": "Move down. In the city view \uf6e8 moves it sideways.",
   "vatracolonies.deck.swap.vatracolonies.build.city_tip": "See the site from above. Hold \uf6d0 to carry the building."
 }

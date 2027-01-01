@@ -72,6 +72,10 @@ public final class MenuPad {
         return of instanceof Wood wood && wood.tab() != null;
     }
 
+    public static boolean isClose(Object of) {
+        return of instanceof Book.Close;
+    }
+
     public static boolean hasTabs(Screen screen) {
         int count = 0;
         for (GuiEventListener child : screen.children()) if (child instanceof Wood wood && wood.visible && wood.tab() != null) count++;
