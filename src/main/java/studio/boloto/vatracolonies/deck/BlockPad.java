@@ -89,6 +89,20 @@ final class BlockPad {
     }
 
     /** The bumpers: a book's chapters, or the buttons for the next and the last page. */
+    /** Whether there are pages to turn. */
+    static boolean pages(Screen screen) {
+        return pages(((BOScreen) screen).getWindow());
+    }
+
+    private static boolean pages(View view) {
+        for (Pane pane : view.getChildren()) {
+            if (!pane.isVisible()) continue;
+            String id = pane.getID() == null ? "" : pane.getID().toLowerCase(java.util.Locale.ROOT);
+            if (pane instanceof PadSpots || pane instanceof Button button && button.isEnabled() && (id.startsWith("nextpage") || id.startsWith("prevpage")) || pane instanceof View inside && pages(inside)) return true;
+        }
+        return false;
+    }
+
     static boolean turn(Screen screen, int by) {
         return turn(((BOScreen) screen).getWindow(), by);
     }

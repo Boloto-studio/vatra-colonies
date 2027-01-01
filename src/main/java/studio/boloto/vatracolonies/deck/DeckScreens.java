@@ -99,7 +99,7 @@ final class DeckScreens {
         int width = Minecraft.getInstance().getWindow().getGuiScaledWidth(), height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
         float small = Math.min(1, (width - 8F) / (wide + 4));
         g.pose().pushPose();
-        g.pose().translate((width - wide * small) / 2, height - 16 * small, 0);
+        g.pose().translate((width - wide * small) / 2, DeckKeyboard.top() ? DeckKeyboard.end() : height - 16 * small, 0);
         g.pose().scale(small, small, 1);
         g.fill(-6, -1, wide - 2, 15, 0xC8140A05);
         int x = 0;

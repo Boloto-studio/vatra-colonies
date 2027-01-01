@@ -91,7 +91,8 @@ final class BuildPad {
             buttons = !buttons;
             keys(null);
             VirtualMouse.release();
-            return !buttons;
+            ScreenPad.walk(screen);
+            return true;
         }
         if (buttons) return false;
         keys(left);

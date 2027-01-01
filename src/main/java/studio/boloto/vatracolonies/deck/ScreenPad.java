@@ -90,6 +90,12 @@ final class ScreenPad {
         at = null;
     }
 
+    /** From the free pointer back to the buttons. */
+    static void walk(Screen now) {
+        targets = Targets.of(now);
+        if (!targets.isEmpty()) go(first(now));
+    }
+
     static void frame(Screen now, PadReader.State pad, float[] left, float[] right, long down, long up, long all, float passed, long time) {
         if (now != screen) opened(now);
         if (DeckKeyboard.open()) {
@@ -382,11 +388,14 @@ final class ScreenPad {
                 if (!something) all.add(new Object[]{PadButton.L4, "drop"});
             } else all.add(new Object[]{PadButton.A, "choose"});
         } else {
+            if (targets.isEmpty()) all.add(new Object[]{PadButton.LSTICK, "point"});
             all.add(new Object[]{PadButton.A, "choose"});
             if (now instanceof PadSpots && at != null && at.of() instanceof Targets.Spot && now.getClass().getSimpleName().equals("SkillBook")) all.add(new Object[]{PadButton.X, "learn"});
         }
-        if (MenuPad.hasTabs(now)) all.add(new Object[]{PadButton.L1, null});
-        if (MenuPad.hasTabs(now)) all.add(new Object[]{PadButton.R1, "pages"});
+        if (MenuPad.hasTabs(now) || now instanceof CreativeModeInventoryScreen || Targets.blocks(now) && BlockPad.pages(now)) {
+            all.add(new Object[]{PadButton.L1, null});
+            all.add(new Object[]{PadButton.R1, "pages"});
+        }
         all.add(new Object[]{PadButton.B, "back"});
         return all;
     }

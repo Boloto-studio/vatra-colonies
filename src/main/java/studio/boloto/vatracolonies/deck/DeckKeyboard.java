@@ -42,6 +42,15 @@ final class DeckKeyboard {
         return open;
     }
 
+    /** Whether it is at the top, because what is being written is at the bottom. */
+    static boolean top() {
+        return open && top;
+    }
+
+    static int end() {
+        return up + tall + 3;
+    }
+
     static void close() {
         open = false;
         chosen = null;

@@ -58,7 +58,7 @@ final class QuickMenu {
         }
         if (all.isEmpty()) return;
         pages = all;
-        page = Math.min(page, all.size() - 1);
+        page = 0; // always the same way to the same thing
         chosen = -1;
         opener = with;
         since = System.nanoTime();
