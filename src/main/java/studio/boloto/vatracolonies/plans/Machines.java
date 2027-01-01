@@ -5,6 +5,8 @@ import com.ldtteam.structurize.placement.handlers.placement.PlacementHandlers;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
+import com.simibubi.create.content.trains.station.StationBlockEntity;
+import com.simibubi.create.content.trains.track.ITrackBlock;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -42,10 +45,11 @@ import net.minecraftforge.registries.ForgeRegistries;
  * A large water wheel is nine blocks and one item, so it is placed in one go.
  * A mechanical arm whose plan says how many stands (depots) it serves ("VatraDepots") carries a cogwheel between them for ever:
  * every stand is both a place to take from and a place to put down.
+ * A train station remembers its track as "so far that way", which is wrong once a plan is turned: it gets the track that lies there after the turn.
  */
 public final class Machines implements IPlacementHandler {
     private static final String SAILS = "VatraSails", DEPOTS = "VatraDepots";
-    private static final ResourceLocation BEARING = create("windmill_bearing"), WHEEL = create("large_water_wheel"), WHEEL_PART = create("water_wheel_structure"), ARM = create("mechanical_arm"), DEPOT = create("depot");
+    private static final ResourceLocation BEARING = create("windmill_bearing"), WHEEL = create("large_water_wheel"), WHEEL_PART = create("water_wheel_structure"), ARM = create("mechanical_arm"), DEPOT = create("depot"), STATION = create("track_station");
 
     private static ResourceLocation create(String name) {
         return new ResourceLocation("create", name);
@@ -72,7 +76,7 @@ public final class Machines implements IPlacementHandler {
     @Override
     public boolean canHandle(Level level, BlockPos pos, BlockState state) {
         ResourceLocation id = id(state);
-        return id.equals(BEARING) || id.equals(WHEEL) || id.equals(WHEEL_PART) || id.equals(ARM) || encased(id) || isSail(state);
+        return id.equals(BEARING) || id.equals(WHEEL) || id.equals(WHEEL_PART) || id.equals(ARM) || id.equals(STATION) || encased(id) || isSail(state);
     }
 
     @Override
@@ -93,6 +97,7 @@ public final class Machines implements IPlacementHandler {
         } else if (data != null && data.contains(DEPOTS)) {
             if (level instanceof ServerLevel server) Waiting.of(server).addArm(pos, data.getInt(DEPOTS));
         } else if (data != null) PlacementHandlers.handleTileEntityPlacement(data, level, pos);
+        if (id.equals(STATION) && data != null && data.contains("TargetTrack") && level instanceof ServerLevel server) Waiting.of(server).addStation(pos);
         return ActionProcessingResult.SUCCESS;
     }
 
@@ -147,6 +152,31 @@ public final class Machines implements IPlacementHandler {
         for (Map.Entry<BlockPos, Integer> arm : List.copyOf(waiting.arms.entrySet())) {
             if (level.isLoaded(arm.getKey()) && teach(level, arm.getKey(), arm.getValue())) waiting.removeArm(arm.getKey());
         }
+        for (BlockPos station : List.copyOf(waiting.stations)) {
+            if (level.isLoaded(station) && aim(level, station)) waiting.removeStation(station);
+        }
+    }
+
+    /** Points a station at the track its plan meant, whichever way the plan was turned. @return whether it's done with */
+    private static boolean aim(ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof StationBlockEntity station)) return true;
+        CompoundTag data = station.saveWithFullMetadata();
+        BlockPos planned = NbtUtils.readBlockPos(data.getCompound("TargetTrack"));
+        for (Rotation turn : Rotation.values()) {
+            BlockPos track = planned.rotate(turn);
+            if (!(level.getBlockState(pos.offset(track)).getBlock() instanceof ITrackBlock)) continue;
+            if (turn == Rotation.NONE) return true;
+            data.put("TargetTrack", NbtUtils.writeBlockPos(track));
+            if (turn != Rotation.CLOCKWISE_90) data.putBoolean("TargetDirection", !data.getBoolean("TargetDirection"));
+            BlockState state = level.getBlockState(pos);
+            level.removeBlockEntity(pos);
+            BlockEntity fresh = BlockEntity.loadStatic(pos, state, data);
+            if (fresh == null) return true;
+            level.setBlockEntity(fresh);
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
+            return true;
+        }
+        return false;          // the track isn't there yet
     }
 
     /** Shows an arm its stands once all of them are there. @return whether it's done with */
@@ -237,6 +267,7 @@ public final class Machines implements IPlacementHandler {
     private static final class Waiting extends SavedData {
         private final Map<BlockPos, Integer> mills = new HashMap<>(), arms = new HashMap<>();
         private final Map<BlockPos, Long> growing = new HashMap<>();
+        private final Set<BlockPos> stations = new HashSet<>();
 
         static Waiting of(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(Waiting::load, Waiting::new, "vatra_windmills");
@@ -246,6 +277,7 @@ public final class Machines implements IPlacementHandler {
             Waiting waiting = new Waiting();
             for (String key : tag.getAllKeys()) {
                 if (key.startsWith("arm")) waiting.arms.put(BlockPos.of(Long.parseLong(key.substring(3))), tag.getInt(key));
+                else if (key.startsWith("station")) waiting.stations.add(BlockPos.of(Long.parseLong(key.substring(7))));
                 else if (key.startsWith("grow")) waiting.growing.put(BlockPos.of(Long.parseLong(key.substring(4))), tag.getLong(key));
                 else waiting.mills.put(BlockPos.of(Long.parseLong(key)), tag.getInt(key));
             }
@@ -282,11 +314,22 @@ public final class Machines implements IPlacementHandler {
             setDirty();
         }
 
+        void addStation(BlockPos pos) {
+            stations.add(pos.immutable());
+            setDirty();
+        }
+
+        void removeStation(BlockPos pos) {
+            stations.remove(pos);
+            setDirty();
+        }
+
         @Override
         public CompoundTag save(CompoundTag tag) {
             mills.forEach((pos, sails) -> tag.putInt(Long.toString(pos.asLong()), sails));
             growing.forEach((pos, when) -> tag.putLong("grow" + pos.asLong(), when));
             arms.forEach((pos, stands) -> tag.putInt("arm" + pos.asLong(), stands));
+            for (BlockPos pos : stations) tag.putBoolean("station" + pos.asLong(), true);
             return tag;
         }
     }
