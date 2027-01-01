@@ -19,7 +19,7 @@ public final class Motion {
     public final Soft flare = new Soft();
     /** Stopping hard: reared up, beating the wings against the way it flies. */
     public final Soft brace = new Soft();
-    /** A burst: a few huge beats. */
+    /** A burst: one huge beat. */
     public final Soft surge = new Soft();
     /** What the wings carry, more than 0 in tight turns and when it pulls up. They bend upwards. */
     public final Soft load = new Soft();
@@ -47,8 +47,8 @@ public final class Motion {
     private boolean known;
     private int burst, since; // ticks left of a burst, and since it began
 
-    /** Ticks it gathers itself before the first big beat, and from one beat to the next. */
-    private static final int GATHER = 5, BEAT = 12;
+    /** Ticks it gathers itself with the wings up, the one hard stroke down, and the wings coming back up into a glide. */
+    private static final int GATHER = 6, STRIKE = 5, RECOVER = 14;
 
     /** Everyone's game gets told when one begins. */
     public void burst(int ticks) {
@@ -60,11 +60,10 @@ public final class Motion {
         return burst > 0;
     }
 
-    /** How hard the wings push in this moment of a burst, 0 to about 1.6. */
+    /** How hard the wings push in this moment of a burst: all at once in the one stroke, then just enough to keep the speed. */
     double thrust() {
         if (since < GATHER) return 0;
-        double p = (since - GATHER) % BEAT / (double) BEAT;
-        return p < .5 ? .5 + 1.1 * Math.sin(Math.PI * p / .5) : .35;
+        return since < GATHER + STRIKE + 1 ? 2.3 : .3;
     }
 
     public static final class Soft {
@@ -83,7 +82,7 @@ public final class Motion {
 
     void tick(LivingEntity mount, boolean flying, FlightModel.Creature creature, boolean braking, boolean mine) {
         wavesO = waves;
-        waves += .11 + .09 * Mth.clamp(pace.now, 0, 2); // 2 to 6 a second
+        waves += .08 + .06 * Mth.clamp(pace.now, 0, 2); // 2 to 4 a second
         air.to(flying ? 1 : 0, flying ? .14F : .2F);
         beatsO = beats;
         double dx = mount.getX() - mount.xo, dy = mount.getY() - mount.yo, dz = mount.getZ() - mount.zo;
@@ -118,10 +117,11 @@ public final class Motion {
             burst--;
             since++;
         }
-        surge.to(burst > 0 ? 1 : 0, burst > 0 ? .35F : .1F);
+        boolean striking = burst > 0 && since <= GATHER + STRIKE + 2;
+        surge.to(striking ? 1 : 0, striking ? .4F : .11F);
         // On other players' screens only the speed says that it is being held back. Coming out of a dive or a burst isn't.
         float held = mine ? braking ? Mth.clamp(fast * 2.2F - .25F, 0, 1) : 0 : Mth.clamp((-gain - .5F) * 2, 0, 1) * Mth.clamp((1.25F - fast) * 4, 0, 1) * Mth.clamp(fast * 2.2F - .25F, 0, 1);
-        brace.to(flying ? held * (1 - surge.now) : 0, held > brace.now ? .24F : .12F);
+        brace.to(flying ? held * (1 - surge.now) : 0, held > brace.now ? .34F : .12F);
         flare.to(!flying ? 0 : Mth.clamp(Math.max((-gain * 1.1F - .15F) * Mth.clamp((1.3F - fast) * 3, 0, 1), slow * .35F), 0, 1) * (1 - tuck.now) * (1 - surge.now), .16F);
         load.to(flying ? Mth.clamp((float) ((vy - lastVy) / cruise) * 14 + Math.abs(turned) * fast * .14F, -.6F, 1.4F) : 0, .2F);
 
@@ -132,13 +132,11 @@ public final class Motion {
         float wanted = Math.max(Math.max(slow, Mth.clamp((climb - .06F) * 2.6F, 0, 1)), Math.max(Mth.clamp(gain * .9F, 0, 1), level));
         wanted = Math.max(wanted, Math.max(brace.now * 1.1F, surge.now));
         effort.to(flying ? wanted * (1 - tuck.now) : 0, wanted > effort.now ? .16F + .3F * surge.now : .09F);
-        if (burst > 0) { // wings up first, then down with the push
-            beats = since <= GATHER ? beats + (Math.ceil(beats + .02) - beats) * (since / (double) GATHER) : beats + 1.0 / BEAT;
-            if ((since - GATHER) % BEAT == 1) {
-                Trails.blast(mount, size, since < BEAT);
-                FlightView.kick(mount, since < BEAT ? 1 : .6F, 0);
-            }
-        } else if (effort.now > .02F) beats += (.8F + .35F * effort.now) / period() * (1 + .9F * brace.now);
+        if (burst > 0 && since <= GATHER + STRIKE + RECOVER) { // wings up first, then down with all it has, then slowly back
+            beats = since <= GATHER ? beats + (Math.ceil(beats - 1e-6) - beats) * (since / (double) GATHER) : beats + (since <= GATHER + STRIKE ? .42 / STRIKE : .58 / RECOVER);
+            if (since == GATHER + 1) Trails.blast(mount, size);
+            if (since == GATHER + 2) FlightView.kick(mount, 1, 0);
+        } else if (effort.now > .02F) beats += (.8F + .35F * effort.now) / period() * (1 + 1.9F * brace.now);
         else beats = Math.rint(beats * 4) / 4;
         if (flying && !wasBursting && Math.floor(beats + .12) != Math.floor(beatsO + .12) && effort.now > .2F) Trails.beat(mount, effort.now, size);
 
@@ -179,6 +177,11 @@ public final class Motion {
     float heave(float part) {
         float strength = effort.at(part) * air.at(part);
         return strength < .01F ? 0 : -stroke(beatsAt(part), .1) * strength * size * (.09F + .1F * surge.at(part));
+    }
+
+    /** The body tips with every beat, nose up as the wings push down, in degrees. The rider goes along. */
+    float rock(float part) {
+        return stroke(beatsAt(part), .16) * effort.at(part) * air.at(part) * (3.2F + 5 * surge.at(part));
     }
 
     /** How visible the air is that comes off the wing tips. */

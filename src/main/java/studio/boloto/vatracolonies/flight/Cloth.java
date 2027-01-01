@@ -24,13 +24,14 @@ public final class Cloth {
         void vatra$cloth(Cloth cloth);
     }
 
-    /** SKIN hangs between two fingers and is loose at their tips. SAIL is held along its front and loose along its back. */
-    enum Kind { SKIN, SAIL }
+    /** SKIN hangs between two fingers and is loose at their tips. SAIL is held along its front and loose along its back. BACK is a whole body that bends. */
+    enum Kind { SKIN, SAIL, BACK }
 
     private final Kind kind;
     private final float lag;
     private final List<Corner[]> quads = new ArrayList<>();
     private float amount, high, far;
+    private float middle, half, round, aside, breath; // of a BACK
     private double time;
 
     /** x y z: where in the board, in model pixels. across, back: the same from 0 to 1. side: which way the face looks, 0 for the narrow edges. */
@@ -53,6 +54,34 @@ public final class Cloth {
         }
         cloth.amount = amount;
         cloth.time = time;
+    }
+
+    /** Bends a body around the spot where its rider sits. middle, half: that spot and how far the ends are from it. round, aside: how far the ends go down and sideways, in model pixels. */
+    static void bend(AdvancedModelBox box, float middle, float half, float round, float aside, float breath) {
+        Part part = (Part) (Object) box;
+        Cloth cloth = part.vatra$cloth();
+        if (cloth == null) {
+            part.vatra$cloth(cloth = new Cloth(Kind.BACK, 0));
+            cloth.cut(box);
+        }
+        cloth.middle = middle;
+        cloth.half = half;
+        cloth.round = round;
+        cloth.aside = aside;
+        cloth.breath = breath;
+    }
+
+    private void drawBack(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, float red, float green, float blue, float alpha) {
+        Matrix4f place = pose.pose();
+        Matrix3f turn = pose.normal();
+        Vector3f at = new Vector3f(), normal = new Vector3f();
+        for (Corner[] quad : quads) for (Corner c : quad) {
+            float t = (c.z - middle) / half, down = 2 * round * t / half, over = 2 * aside * t / half, wide = 1 + breath * Math.max(0, 1 - t * t);
+            normal.set(c.normal.x, c.normal.y, c.normal.z - c.normal.y * down - c.normal.x * over).normalize();
+            turn.transform(normal);
+            place.transformPosition(at.set((c.x * wide + aside * t * t) / 16, (c.y + round * t * t) / 16, c.z / 16));
+            out.vertex(at.x, at.y, at.z, red, green, blue, alpha, c.u, c.v, overlay, light, normal.x, normal.y, normal.z);
+        }
     }
 
     /** Citadel keeps these classes to itself, so this reads them once by name. */
@@ -118,11 +147,15 @@ public final class Cloth {
             run = back * .7F + across * .9F;
         }
         float p = (float) ((run - time + lag) % 64) * Mth.TWO_PI;
-        return amount * loose * (Mth.sin(p) + .38F * Mth.sin(p * 2.3F + lag * 9));
+        return amount * loose * (Mth.sin(p) + .24F * Mth.sin(p * 2.3F + lag * 9));
     }
 
     /** False: draw the board itself. */
     public boolean draw(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, float red, float green, float blue, float alpha) {
+        if (kind == Kind.BACK && !quads.isEmpty() && (round != 0 || aside != 0 || breath != 0)) {
+            drawBack(pose, out, light, overlay, red, green, blue, alpha);
+            return true;
+        }
         if (amount < .02F || quads.isEmpty()) return false;
         Matrix4f place = pose.pose();
         Matrix3f turn = pose.normal();

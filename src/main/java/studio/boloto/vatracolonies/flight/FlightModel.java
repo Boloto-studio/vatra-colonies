@@ -109,7 +109,7 @@ public final class FlightModel {
         else if (rise > 0 && push > 0) weight *= 0.35 + 0.65 * Math.min(1, speed / cruise); // beating wings carry it up a slope, slowly
         speed += push - weight - slip * speed * speed;
         if (burst > 0) speed += Math.max(0, burst - speed) * 0.13 * thrust;
-        else if (r.brake) speed -= 0.25 * g + speed * 0.022; // wings beat against the air
+        else if (r.brake) speed -= 0.25 * g + speed * 0.03; // wings beat against the air
         speed = Math.max(0, speed - Math.abs(yawRate) / 90 * speed * 0.05);
 
         side += (r.side * 0.22 * cruise - side) * 0.12;

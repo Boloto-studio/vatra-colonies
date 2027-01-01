@@ -23,8 +23,8 @@ import studio.boloto.vatracolonies.VatraColonies;
 public final class FlightView {
     private static float rush, rushO; // 0 at cruising speed, 1 in a full dive
     private static Wind wind;
-    private static float kick, kickO, hurry, hurryO; // the jolt of a big wing beat, and how much a burst pulls the view wide
-    private static int gallop;
+    private static float kick, hurry, hurryO; // how hard the last jolt was, and how much a burst pulls the view wide
+    private static int gallop, sinceKick = 99;
 
     private FlightView() {}
 
@@ -42,7 +42,8 @@ public final class FlightView {
     public static void kick(LivingEntity mount, float strength, int ticks) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player.getVehicle() != mount) return;
-        kick = Math.max(kick, strength);
+        kick = strength;
+        sinceKick = 0;
         gallop = Math.max(gallop, ticks);
     }
 
@@ -50,8 +51,7 @@ public final class FlightView {
     public static void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || Minecraft.getInstance().isPaused()) return;
         rushO = rush;
-        kickO = kick;
-        kick = kick < .01F ? 0 : kick * .8F;
+        if (sinceKick < 99) sinceKick++;
         hurryO = hurry;
         if (gallop > 0) gallop--;
         if (Minecraft.getInstance().player == null || Minecraft.getInstance().player.getVehicle() == null) gallop = 0;
@@ -72,12 +72,11 @@ public final class FlightView {
 
     @SubscribeEvent
     public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
-        float part = (float) event.getPartialTick(), jolt = Mth.lerp(part, kickO, kick) * FlightConfig.shake();
-        if (jolt > .01F && Minecraft.getInstance().player != null) {
-            float t = (Minecraft.getInstance().player.tickCount + part) * 2.3F;
-            event.setPitch(event.getPitch() + jolt * 1.5F * Mth.sin(t * 1.7F));
-            event.setYaw(event.getYaw() + jolt * .9F * Mth.sin(t * 1.3F + 2));
-            event.setRoll(event.getRoll() + jolt * 1.6F * Mth.sin(t));
+        float part = (float) event.getPartialTick(), age = sinceKick + part;
+        if (age < 12) { // one thump: down, a little past the middle, still
+            float jolt = kick * FlightConfig.shake() * (float) Math.exp(-age / 2.6) * Mth.sin(age * Mth.PI / 3.6F);
+            event.setPitch(event.getPitch() + jolt * 4);
+            event.setRoll(event.getRoll() + jolt * .8F);
         }
         LivingEntity mount = mount();
         if (mount == null || FlightConfig.tilt() == 0) return;
@@ -109,7 +108,7 @@ public final class FlightView {
     private static void lean(Entity drawn, LivingEntity mount, PoseStack pose, float part) {
         FlyingBody.Flight flight = ((FlyingBody) mount).vatra$flight();
         float roll = Mth.lerp(part, flight.rollO, flight.roll);
-        float tip = Flights.tipsItself(mount) || !Flights.ours(mount) ? 0 : Mth.lerp(part, mount.xRotO, mount.getXRot()) * .7F * (1 - .7F * flight.motion.brace.at(part)) - 40 * flight.motion.brace.at(part);
+        float tip = Flights.tipsItself(mount) || !Flights.ours(mount) ? 0 : Mth.lerp(part, mount.xRotO, mount.getXRot()) * .7F * (1 - .8F * flight.motion.brace.at(part)) - WingPose.REAR * flight.motion.brace.at(part) + flight.motion.rock(part);
         float heave = flight.motion.heave(part);
         if (Math.abs(roll) < .1F && Math.abs(tip) < .1F && heave == 0) return;
         float turn = 180 - Mth.rotLerp(part, mount.yBodyRotO, mount.yBodyRot);

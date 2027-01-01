@@ -300,30 +300,11 @@ public final class Trails {
         }
     }
 
-    /** One of a burst's huge beats: a clap of air, a ring of cloud that stays behind, and wind past the rider. */
-    static void blast(LivingEntity mount, float size, boolean first) {
+    /** A burst's one huge beat: a deep clap of the wings. What it does to the air shows at the wing tips and near the ground. */
+    static void blast(LivingEntity mount, float size) {
         if (!(mount.level() instanceof ClientLevel level)) return;
-        if (where != level) {
-            TIPS.clear();
-            GUSTS.clear();
-            where = level;
-        }
-        RandomSource random = mount.getRandom();
-        boolean dragon = mount instanceof EntityDragonBase;
         double x = mount.getX(), y = mount.getY() + mount.getBbHeight() * .5, z = mount.getZ();
-        level.playLocalSound(x, y, z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.NEUTRAL, 2 + size * .5F, (first ? .62F : .78F) - size * .04F, false);
-        if (dragon) level.playLocalSound(x, y, z, IafSoundRegistry.DRAGON_FLIGHT, SoundSource.NEUTRAL, 2, .7F, false);
-        if (first) level.playLocalSound(x, y, z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL, 1.4F, .5F, false);
-        Vec3 way = Vec3.directionFromRotation(mount.getXRot(), mount.getYRot()), side = way.cross(new Vec3(0, 1, 0));
-        side = side.lengthSqr() < .01 ? new Vec3(1, 0, 0) : side.normalize();
-        Vec3 over = side.cross(way);
-        int many = (int) ((first ? 26 : 14) + size * 8);
-        for (int i = 0; i < many; i++) {
-            double turn = Math.PI * 2 * (i + random.nextFloat() * .6) / many, ring = mount.getBbWidth() * .5 + .6;
-            Vec3 out = side.scale(Math.cos(turn)).add(over.scale(Math.sin(turn)));
-            double push = (first ? .32 : .2) * (1 + size * .14);
-            level.addParticle(ParticleTypes.CLOUD, x + out.x * ring, y + out.y * ring, z + out.z * ring, out.x * push - way.x * .12, out.y * push - way.y * .12, out.z * push - way.z * .12);
-        }
+        level.playLocalSound(x, y, z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.NEUTRAL, 2 + size * .5F, .62F - size * .04F, false);
         beat(mount, 1, size);
     }
 

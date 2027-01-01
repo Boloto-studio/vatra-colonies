@@ -49,7 +49,7 @@ public final class MountView {
             float air = motion.air.now, reach = Math.max(motion.reach, mount.getBbWidth());
             wide = Mth.lerp(air, reach * .55F, reach);
             along = Math.max(along, reach * .8F);
-            high = Mth.lerp(air, Math.max(high, reach * .34F), reach * (.43F + .17F * motion.brace.now + .05F * Math.min(1, motion.effort.now)));
+            high = Mth.lerp(air, Math.max(high, reach * .34F), reach * (.43F + .24F * motion.brace.now + .05F * Math.min(1, motion.effort.now)));
             middle = Mth.lerp(air, mount.getBbHeight() * .5F + .5F, mount.getBbHeight() * .55F);
             tail = reach * motion.tail;
             back = 1 + .12F * motion.surge.now;
