@@ -32,6 +32,8 @@ final class ScreenPad {
     private static Target at;
     /** Whether the pointer is free instead of sitting on something. */
     private static boolean free, freeWanted, empty;
+    /** Whether the stick was used since the window opened. */
+    private static boolean walked;
     private static boolean carried, padWas;
     private static int wayX, wayY;
     private static long nextStep;
@@ -53,7 +55,7 @@ final class ScreenPad {
     private static void opened(Screen now) {
         screen = now;
         at = null;
-        freeWanted = false;
+        freeWanted = walked = false;
         wayX = wayY = 0;
         rolled = 0;
         movedAt = 0;
@@ -80,6 +82,8 @@ final class ScreenPad {
             for (Target each : targets) if (each.y() + each.x() * .5 < best.y() + best.x() * .5) best = each;
             return best;
         }
+        Object start = MenuPad.start(now);
+        if (start != null) for (Target each : targets) if (each.of() == start) return each;
         // not a tab: those have their own buttons
         for (Target each : targets) if (!MenuPad.isTab(each.of())) return each;
         return targets.get(0);
@@ -234,6 +238,7 @@ final class ScreenPad {
     }
 
     private static void step(Screen now, int dx, int dy) {
+        walked = true;
         if (targets.isEmpty()) {
             // windows that answer to the arrow keys
             if (dx != 0 || dy != 0) VirtualKeys.key(dx < 0 ? GLFW.GLFW_KEY_LEFT : dx > 0 ? GLFW.GLFW_KEY_RIGHT : dy < 0 ? GLFW.GLFW_KEY_UP : GLFW.GLFW_KEY_DOWN);
@@ -319,6 +324,10 @@ final class ScreenPad {
                 least = far;
                 near = each;
             }
+        }
+        if (same == null && !walked) { // it was still filling up
+            go(first(screen));
+            return;
         }
         Object chosen = same == null ? MenuPad.chosen(screen) : null;
         if (chosen != null) for (Target each : targets) if (each.of() == chosen) near = each;

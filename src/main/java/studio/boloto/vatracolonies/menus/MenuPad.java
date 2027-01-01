@@ -61,6 +61,13 @@ public final class MenuPad {
         return screen instanceof DeckButtons list ? list.chosen() : null;
     }
 
+    /** What most people want when a window opens, or null for the first thing in it. */
+    @Nullable
+    public static Object start(Screen screen) {
+        if (screen instanceof WorldsMenu) for (GuiEventListener child : screen.children()) if (child instanceof TextButton button && button.active && button.getMessage().equals(PauseMenu.text("worlds.play"))) return button;
+        return null;
+    }
+
     public static boolean isTab(Object of) {
         return of instanceof Wood wood && wood.tab() != null;
     }
