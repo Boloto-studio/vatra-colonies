@@ -107,7 +107,8 @@ public final class Trails {
             if (!(mount instanceof FlyingBody body) || FlightConfig.trails() == 0 || !FlightConfig.on()) return;
             Motion m = body.vatra$flight().motion;
             float strength = m.vapour();
-            if (m.left == null && strength == 0) return;
+            boolean mine = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() == mount;
+            if (m.left == null && strength == 0 && !mine) return;
             AdvancedModelBox left, right;
             if (getParentModel() instanceof TabulaModel model) {
                 left = model.getCube("fingerL1.2");
@@ -120,6 +121,8 @@ public final class Trails {
                 left = model.FingerL1;
                 right = model.FingerR1;
             } else return;
+            if (mine) m.reached(reach(left, pose, new Matrix4f(m.origin).invert()));
+            if (m.left == null && strength == 0) return;
             if (where != mount.level()) {
                 TIPS.clear();
                 GUSTS.clear();
@@ -136,11 +139,13 @@ public final class Trails {
             follow(m.right, right, pose, home, x, y, z, part, strength);
         }
 
-        private static void follow(Tip tip, AdvancedModelBox box, PoseStack pose, Matrix4f home, double x, double y, double z, float part, float strength) {
-            if (box == null || box.cubeList.isEmpty()) return;
-            double time = now(part);
-            Spot last = tip.spots.peekLast();
-            if (last != null && time - last.time < .34) return;
+        /** From the mount's feet to the tip of its wing, in blocks. The camera stands back by it. */
+        private static float reach(AdvancedModelBox box, PoseStack pose, Matrix4f home) {
+            if (box == null || box.cubeList.isEmpty()) return 0;
+            return home.transformPosition(tip(box, pose)).length();
+        }
+
+        private static Vector3f tip(AdvancedModelBox box, PoseStack pose) {
             List<AdvancedModelBox> chain = new ArrayList<>();
             for (AdvancedModelBox b = box; b != null; b = b.getParent()) chain.add(b);
             pose.pushPose();
@@ -148,6 +153,15 @@ public final class Trails {
             var end = box.cubeList.get(0);
             Vector3f at = pose.last().pose().transformPosition(new Vector3f((end.posX1 + end.posX2) / 32, end.posY2 / 16, (end.posZ1 + end.posZ2) / 32));
             pose.popPose();
+            return at;
+        }
+
+        private static void follow(Tip tip, AdvancedModelBox box, PoseStack pose, Matrix4f home, double x, double y, double z, float part, float strength) {
+            if (box == null || box.cubeList.isEmpty()) return;
+            double time = now(part);
+            Spot last = tip.spots.peekLast();
+            if (last != null && time - last.time < .34) return;
+            Vector3f at = tip(box, pose);
             home.transformPosition(at);
             tip.width = Math.max(tip.width, Mth.clamp(at.length() * .032F, .13F, 1.1F)); // a grown dragon's wings are ten times a hippogryph's
             if (last != null && new Vec3(last.x, last.y, last.z).distanceToSqr(x + at.x, y + at.y, z + at.z) > 100) tip.spots.clear();
@@ -193,6 +207,25 @@ public final class Trails {
                 wide[i] = tip.width * (.4F + 1.6F * age) * Mth.sqrt(1 - age);
                 clear[i] = Math.min(1, s.strength * much) * .85F * (1 - age) * (1 - .4F * age);
             }
+            for (int turn = 0; turn < 2 && line.size() < 200; turn++) { // round the corners
+                List<Vec3> round = new ArrayList<>(line.size() * 2);
+                float[] wider = new float[line.size() * 2], clearer = new float[line.size() * 2];
+                round.add(line.get(0));
+                wider[0] = wide[0];
+                clearer[0] = clear[0];
+                for (int i = 0; i + 1 < line.size(); i++) for (float at = .25F; at < 1; at += .5F) {
+                    wider[round.size()] = Mth.lerp(at, wide[i], wide[i + 1]);
+                    clearer[round.size()] = Mth.lerp(at, clear[i], clear[i + 1]);
+                    round.add(line.get(i).lerp(line.get(i + 1), at));
+                }
+                wider[round.size()] = wide[line.size() - 1];
+                clearer[round.size()] = clear[line.size() - 1];
+                round.add(line.get(line.size() - 1));
+                line = round;
+                wide = wider;
+                clear = clearer;
+            }
+            n = line.size();
             float day = day(eye.add(line.get(n - 1)));
             for (int i = 0; i < n; i++) clear[i] = Math.min(1, clear[i] * day);
             ribbon(out, pose, line, wide, clear);
@@ -250,7 +283,7 @@ public final class Trails {
         if (event.phase != TickEvent.Phase.END || mc.isPaused() || mc.player == null || FlightConfig.trails() == 0) return;
         if (!(mc.player.getVehicle() instanceof FlyingBody body) || !(mc.player.getVehicle() instanceof LivingEntity mount) || !Flights.ours(mount)) return;
         Motion m = body.vatra$flight().motion;
-        float rush = Mth.clamp((m.pace.now - 1.15F) / .7F, 0, 1);
+        float rush = Math.max(Mth.clamp((m.pace.now - 1.15F) / .7F, 0, 1), m.surge.now);
         if (rush == 0) return;
         if (where != mount.level()) {
             TIPS.clear();
@@ -265,6 +298,33 @@ public final class Trails {
             Vec3 off = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).cross(way.normalize()).normalize().scale(3 + random.nextFloat() * 6);
             GUSTS.add(new Gust(eye.add(off).add(way.scale(4 + random.nextFloat() * 8)), way.scale(1.2 + random.nextFloat()), now(0)));
         }
+    }
+
+    /** One of a burst's huge beats: a clap of air, a ring of cloud that stays behind, and wind past the rider. */
+    static void blast(LivingEntity mount, float size, boolean first) {
+        if (!(mount.level() instanceof ClientLevel level)) return;
+        if (where != level) {
+            TIPS.clear();
+            GUSTS.clear();
+            where = level;
+        }
+        RandomSource random = mount.getRandom();
+        boolean dragon = mount instanceof EntityDragonBase;
+        double x = mount.getX(), y = mount.getY() + mount.getBbHeight() * .5, z = mount.getZ();
+        level.playLocalSound(x, y, z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.NEUTRAL, 2 + size * .5F, (first ? .62F : .78F) - size * .04F, false);
+        if (dragon) level.playLocalSound(x, y, z, IafSoundRegistry.DRAGON_FLIGHT, SoundSource.NEUTRAL, 2, .7F, false);
+        if (first) level.playLocalSound(x, y, z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL, 1.4F, .5F, false);
+        Vec3 way = Vec3.directionFromRotation(mount.getXRot(), mount.getYRot()), side = way.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < .01 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 over = side.cross(way);
+        int many = (int) ((first ? 26 : 14) + size * 8);
+        for (int i = 0; i < many; i++) {
+            double turn = Math.PI * 2 * (i + random.nextFloat() * .6) / many, ring = mount.getBbWidth() * .5 + .6;
+            Vec3 out = side.scale(Math.cos(turn)).add(over.scale(Math.sin(turn)));
+            double push = (first ? .32 : .2) * (1 + size * .14);
+            level.addParticle(ParticleTypes.CLOUD, x + out.x * ring, y + out.y * ring, z + out.z * ring, out.x * push - way.x * .12, out.y * push - way.y * .12, out.z * push - way.z * .12);
+        }
+        beat(mount, 1, size);
     }
 
     /** A wing beat starts: the sound, and near the ground dust or spray. */

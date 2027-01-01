@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import studio.boloto.vatracolonies.mounts.MountBoost;
 
 /**
  * Ice and Fire's mounts fly by FlightModel while their owner rides them. The rider's own game moves them, like a horse, and tells the server; the
@@ -40,7 +41,7 @@ public final class Flights {
     public static boolean travel(LivingEntity mount) {
         FlyingBody.Flight flight = ((FlyingBody) mount).vatra$flight();
         if (!ours(mount)) {
-            flight.flying = false;
+            flight.flying = flight.braking = false;
             return false;
         }
         if (!mount.isControlledByLocalInstance()) {
@@ -56,6 +57,10 @@ public final class Flights {
         }
         Player rider = (Player) mount.getControllingPassenger();
         IFlyingMount keys = (IFlyingMount) mount;
+        Motion motion = flight.motion;
+        model.burst = motion.bursting() ? creature.dive() / 20 * FlightConfig.surge() * MountBoost.power(mount) : 0;
+        model.thrust = motion.thrust();
+        flight.braking = rider.zza < 0 && !motion.bursting();
         model.step(new FlightModel.Rider(rider.getYRot(), rider.getXRot(), rider.zza > 0, rider.zza < 0, rider.xxa > 0 ? -1 : rider.xxa < 0 ? 1 : 0, keys.isGoingUp(), keys.isGoingDown()), creature);
 
         Vec3 before = mount.position();
@@ -81,7 +86,7 @@ public final class Flights {
         FlyingBody.Flight flight = ((FlyingBody) mount).vatra$flight();
         if (mount.level().isClientSide) {
             lean(mount, flight);
-            flight.motion.tick(mount, inAir(mount) && mount.isAlive(), creature(mount));
+            flight.motion.tick(mount, inAir(mount) && mount.isAlive(), creature(mount), flight.flying && flight.braking, flight.flying);
         }
         else land(mount, flight);
         if (ours(mount)) mount.yBodyRot = mount.getYRot();

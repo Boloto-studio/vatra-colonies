@@ -43,7 +43,7 @@ import java.util.function.Supplier;
 
 /** Messages between client and server, from the field menu, skill books and the pause menu. The server checks everything again. */
 public final class Network {
-    private static final String VERSION = "9";
+    private static final String VERSION = "10";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VatraColonies.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -74,9 +74,28 @@ public final class Network {
     /** To the client: how the world's story quests belong together, as in its storylines.json, or nothing. */
     public record StoryOrder(String json) {}
 
+    /** The rider wants a burst from the mount. */
+    public record AskBoost() {}
+
+    /** To the client: a mount's stamina, and how many ticks the burst lasts that begins now, or 0. */
+    public record MountBreath(int mount, float left, float most, int burst) {}
+
     private Network() {}
 
     static void register() {
+        CHANNEL.registerMessage(20, AskBoost.class, (m, buf) -> {}, buf -> new AskBoost(), (m, ctx) -> {
+            ServerPlayer player = ctx.get().getSender();
+            ctx.get().enqueueWork(() -> {
+                if (player != null) studio.boloto.vatracolonies.mounts.MountBoost.asked(player);
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        toClient(21, MountBreath.class, (m, buf) -> {
+            buf.writeVarInt(m.mount());
+            buf.writeFloat(m.left());
+            buf.writeFloat(m.most());
+            buf.writeVarInt(m.burst());
+        }, buf -> new MountBreath(buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readVarInt()), m -> studio.boloto.vatracolonies.mounts.MountKeys.received(m));
         CHANNEL.registerMessage(0, SetSeasonSeed.class, Network::writeSeed,
                 buf -> new SetSeasonSeed(buf.readVarInt(), buf.readBlockPos(), buf.readEnum(Season.class), buf.readItem()),
                 (m, ctx) -> onServer(ctx, m.colony(), m.field(), plan -> {
@@ -174,6 +193,11 @@ public final class Network {
 
     public static void sendTo(ServerPlayer player, Object message) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
+    }
+
+    /** To everyone who sees it, and to a player on it. */
+    public static void sendAround(net.minecraft.world.entity.Entity entity, Object message) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), message);
     }
 
     public static void sendToServer(Object message) {

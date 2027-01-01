@@ -9,6 +9,8 @@ public interface FlyingBody {
         public final FlightModel model = new FlightModel();
         /** The rider's own game is flying it with the model right now. */
         public boolean flying;
+        /** Its rider, in this game, holds it back. */
+        public boolean braking;
         boolean wasAirborne, known;
         double lastX, lastZ, flatSpeed; // blocks per tick, for the server
         float lastYaw;

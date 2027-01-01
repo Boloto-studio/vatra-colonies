@@ -17,6 +17,10 @@ public final class Motion {
     public final Soft tuck = new Soft();
     /** Wings and legs forward, against the air. */
     public final Soft flare = new Soft();
+    /** Stopping hard: reared up, beating the wings against the way it flies. */
+    public final Soft brace = new Soft();
+    /** A burst: a few huge beats. */
+    public final Soft surge = new Soft();
     /** What the wings carry, more than 0 in tight turns and when it pulls up. They bend upwards. */
     public final Soft load = new Soft();
     /** How far the tail is behind the turn, in degrees. */
@@ -28,11 +32,40 @@ public final class Motion {
     /** The drawing of its feet, for the wing tips. */
     public final Matrix4f origin = new Matrix4f();
     public Trails.Tip left, right;
+    /** From its feet to a wing tip, in blocks, at the widest of the last moments. */
+    public float reach;
+    /** How far its tail goes back, as a share of that. */
+    public float tail = .6F;
 
-    private double vx, vy, vz, speed;
+    void reached(float now) {
+        reach = now > reach ? reach + (now - reach) * .2F : reach + (now - reach) * .01F;
+    }
+
+    private double vx, vy, vz, speed, waves, wavesO;
     private float lastYaw, lastPitch, size = 1;
     private int sail; // ticks: above 0 it sails, below it beats
     private boolean known;
+    private int burst, since; // ticks left of a burst, and since it began
+
+    /** Ticks it gathers itself before the first big beat, and from one beat to the next. */
+    private static final int GATHER = 5, BEAT = 12;
+
+    /** Everyone's game gets told when one begins. */
+    public void burst(int ticks) {
+        burst = ticks;
+        since = 0;
+    }
+
+    public boolean bursting() {
+        return burst > 0;
+    }
+
+    /** How hard the wings push in this moment of a burst, 0 to about 1.6. */
+    double thrust() {
+        if (since < GATHER) return 0;
+        double p = (since - GATHER) % BEAT / (double) BEAT;
+        return p < .5 ? .5 + 1.1 * Math.sin(Math.PI * p / .5) : .35;
+    }
 
     public static final class Soft {
         public float now, old;
@@ -48,7 +81,9 @@ public final class Motion {
         }
     }
 
-    void tick(LivingEntity mount, boolean flying, FlightModel.Creature creature) {
+    void tick(LivingEntity mount, boolean flying, FlightModel.Creature creature, boolean braking, boolean mine) {
+        wavesO = waves;
+        waves += .11 + .09 * Mth.clamp(pace.now, 0, 2); // 2 to 6 a second
         air.to(flying ? 1 : 0, flying ? .14F : .2F);
         beatsO = beats;
         double dx = mount.getX() - mount.xo, dy = mount.getY() - mount.yo, dz = mount.getZ() - mount.zo;
@@ -76,8 +111,18 @@ public final class Motion {
         float slow = Mth.clamp(1.25F - (float) (speed / (creature.hover() / 20)) * .5F, 0, 1);
         pace.to(fast, .3F);
         float down = (float) Mth.clamp(-vy / Math.max(speed, .05), 0, 1); // 1 is straight down
-        tuck.to(!flying ? 0 : Mth.clamp((down - .28F) / .35F, 0, 1) * Mth.clamp((fast - .3F) / .3F, 0, 1), .16F);
-        flare.to(!flying ? 0 : Mth.clamp(Math.max(-gain * 1.1F - .15F, slow * .35F), 0, 1) * (1 - tuck.now), .16F);
+        tuck.to(!flying || burst > 0 ? 0 : Mth.clamp((down - .28F) / .35F, 0, 1) * Mth.clamp((fast - .3F) / .3F, 0, 1), .16F);
+        boolean wasBursting = burst > 0;
+        if (!flying) burst = 0;
+        if (burst > 0) {
+            burst--;
+            since++;
+        }
+        surge.to(burst > 0 ? 1 : 0, burst > 0 ? .35F : .1F);
+        // On other players' screens only the speed says that it is being held back. Coming out of a dive or a burst isn't.
+        float held = mine ? braking ? Mth.clamp(fast * 2.2F - .25F, 0, 1) : 0 : Mth.clamp((-gain - .5F) * 2, 0, 1) * Mth.clamp((1.25F - fast) * 4, 0, 1) * Mth.clamp(fast * 2.2F - .25F, 0, 1);
+        brace.to(flying ? held * (1 - surge.now) : 0, held > brace.now ? .24F : .12F);
+        flare.to(!flying ? 0 : Mth.clamp(Math.max((-gain * 1.1F - .15F) * Mth.clamp((1.3F - fast) * 3, 0, 1), slow * .35F), 0, 1) * (1 - tuck.now) * (1 - surge.now), .16F);
         load.to(flying ? Mth.clamp((float) ((vy - lastVy) / cruise) * 14 + Math.abs(turned) * fast * .14F, -.6F, 1.4F) : 0, .2F);
 
         // Level flight is a few beats, then a long glide
@@ -85,10 +130,17 @@ public final class Motion {
         sail -= Integer.signum(sail);
         float level = sail < 0 && climb > -.12F ? .55F : 0;
         float wanted = Math.max(Math.max(slow, Mth.clamp((climb - .06F) * 2.6F, 0, 1)), Math.max(Mth.clamp(gain * .9F, 0, 1), level));
-        effort.to(flying ? wanted * (1 - tuck.now) : 0, wanted > effort.now ? .16F : .09F);
-        if (effort.now > .02F) beats += (.8F + .35F * effort.now) / period();
+        wanted = Math.max(wanted, Math.max(brace.now * 1.1F, surge.now));
+        effort.to(flying ? wanted * (1 - tuck.now) : 0, wanted > effort.now ? .16F + .3F * surge.now : .09F);
+        if (burst > 0) { // wings up first, then down with the push
+            beats = since <= GATHER ? beats + (Math.ceil(beats + .02) - beats) * (since / (double) GATHER) : beats + 1.0 / BEAT;
+            if ((since - GATHER) % BEAT == 1) {
+                Trails.blast(mount, size, since < BEAT);
+                FlightView.kick(mount, since < BEAT ? 1 : .6F, 0);
+            }
+        } else if (effort.now > .02F) beats += (.8F + .35F * effort.now) / period() * (1 + .9F * brace.now);
         else beats = Math.rint(beats * 4) / 4;
-        if (flying && Math.floor(beats + .12) != Math.floor(beatsO + .12) && effort.now > .2F) Trails.beat(mount, effort.now, size);
+        if (flying && !wasBursting && Math.floor(beats + .12) != Math.floor(beatsO + .12) && effort.now > .2F) Trails.beat(mount, effort.now, size);
 
         tailYaw.to(Mth.clamp(tailYaw.now * 1.02F - turned * 1.6F, -70, 70), .8F);
         tailYaw.now *= .86F;
@@ -115,6 +167,10 @@ public final class Motion {
         return (float) (p < .42 ? Math.sin(Math.PI * p / .42) : -Math.sin(Math.PI * (p - .42) / .58));
     }
 
+    double wavesAt(float part) {
+        return Mth.lerp(part, wavesO, waves);
+    }
+
     public double beatsAt(float part) {
         return Mth.lerp(part, beatsO, beats);
     }
@@ -122,12 +178,13 @@ public final class Motion {
     /** The body rises as the wings go down, in blocks. */
     float heave(float part) {
         float strength = effort.at(part) * air.at(part);
-        return strength < .01F ? 0 : -stroke(beatsAt(part), .1) * strength * size * .09F;
+        return strength < .01F ? 0 : -stroke(beatsAt(part), .1) * strength * size * (.09F + .1F * surge.at(part));
     }
 
     /** How visible the air is that comes off the wing tips. */
     float vapour() {
         if (air.now < .5F) return 0;
+        if (surge.now > .3F) return 1;
         float fast = Mth.clamp((pace.now - .4F) / .45F, 0, 1);
         return Mth.clamp(fast * (.5F + .5F * tuck.now) + Mth.clamp(load.now - .25F, 0, 1) * Mth.clamp(pace.now, 0, 1) * .9F, 0, 1);
     }

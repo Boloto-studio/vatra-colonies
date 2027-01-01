@@ -44,6 +44,8 @@ public final class FlightModel {
     public double side;         // sliding sideways
     public double wind = 1;     // breath left, 0 to 1
     public boolean hovering;
+    /** A burst: the speed it reaches for, in blocks a tick, and how hard the wings push right now, 0 to 1. Set from outside before every step. */
+    public double burst, thrust;
 
     public void start(double yaw, double vx, double vy, double vz, Creature c) {
         this.yaw = yaw;
@@ -60,6 +62,8 @@ public final class FlightModel {
         double cruise = c.cruise / 20, dive = c.dive / 20, slow = c.hover / 20, g = c.pull / 400;
         if (hovering) hovering = !r.forward;
         else hovering = !r.forward && !r.down && speed < (r.brake ? slow * 1.3 : slow);
+
+        if (burst > 0) hovering = false;
 
         double aim = clamp(r.pitch, -85, 85);
         boolean beating = r.up && !r.down;
@@ -101,9 +105,11 @@ public final class FlightModel {
             wind = Math.max(0, wind - 1 / (20 * c.wind));
         } else wind = Math.min(1, wind + 1 / (20 * c.wind * 1.5));
         double weight = g * rise;
-        if (rise > 0 && push > 0) weight *= 0.35 + 0.65 * Math.min(1, speed / cruise); // beating wings carry it up a slope, slowly
+        if (burst > 0 && rise > 0) weight *= .3;
+        else if (rise > 0 && push > 0) weight *= 0.35 + 0.65 * Math.min(1, speed / cruise); // beating wings carry it up a slope, slowly
         speed += push - weight - slip * speed * speed;
-        if (r.brake) speed -= 0.4 * g + speed * 0.022;
+        if (burst > 0) speed += Math.max(0, burst - speed) * 0.13 * thrust;
+        else if (r.brake) speed -= 0.25 * g + speed * 0.022; // wings beat against the air
         speed = Math.max(0, speed - Math.abs(yawRate) / 90 * speed * 0.05);
 
         side += (r.side * 0.22 * cruise - side) * 0.12;
