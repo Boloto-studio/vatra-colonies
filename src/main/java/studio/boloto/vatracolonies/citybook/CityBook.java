@@ -50,7 +50,7 @@ import java.util.stream.Stream;
  * The open book behind a building's page. The left page names the building and lists what's in it, in place of MineColonies' tabs at the side;
  * the window's own buttons and lists lie on the right page. A layout may hold several pages, as views whose id starts with {@code part-}.
  */
-public final class CityBook extends Pane {
+public final class CityBook extends Pane implements studio.boloto.vatracolonies.deck.PadSpots {
     private static final int LEFT = 26, RIGHT = 258, TOP = 24, WIDE = 208, LIST = 56, LIST_END = 250, FOOT = 254;
 
     private interface Icon {
@@ -323,6 +323,26 @@ public final class CityBook extends Pane {
         if (most() == 0 || !over(mx, my, LEFT - 6, listTop, WIDE + 12, LIST_END - listTop)) return super.scrollInput(wheel, mx, my);
         scrolled = (int) Math.max(0, Math.min(most(), scrolled - Math.signum(wheel)));
         return true;
+    }
+
+    @Override
+    public void padSpots(Out out) {
+        out.add(468, 2, 20, 18);
+        for (int row = scrolled; row < Math.min(lines.size(), scrolled + shown()); row++) out.add(LEFT - 3, listTop + (row - scrolled) * step(), WIDE + 6, step());
+        String right = footLink();
+        int wide = Minecraft.getInstance().font.width(right);
+        if (!right.isEmpty()) out.add(LEFT + WIDE - wide - 2, FOOT - 3, wide + 4, 14);
+    }
+
+    /** From one chapter to the next. */
+    @Override
+    public boolean padTurn(int by) {
+        for (int k = 0; k < lines.size(); k++) {
+            if (!lines.get(k).key.equals(page)) continue;
+            lines.get(Math.floorMod(k + by, lines.size())).open.run();
+            return true;
+        }
+        return false;
     }
 
     private boolean over(double mx, double my, int x, int y, int w, int h) {

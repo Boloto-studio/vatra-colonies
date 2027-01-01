@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "studio.boloto.vatracolonies.deck.mixin",
+  "plugin": "studio.boloto.vatracolonies.deck.mixin.OnlyOnDeck",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["InputConstantsMixin", "MouseHandlerMixin", "KeyboardHandlerMixin", "KeyMappingMixin", "ClientLanguageMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

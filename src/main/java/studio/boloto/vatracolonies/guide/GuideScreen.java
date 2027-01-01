@@ -11,7 +11,7 @@ import studio.boloto.vatracolonies.menus.MenuScreen;
 import studio.boloto.vatracolonies.menus.ScreenSwap;
 
 /** The whole crafting guide, opened from the pause menu. */
-public final class GuideScreen extends MenuScreen {
+public final class GuideScreen extends MenuScreen implements studio.boloto.vatracolonies.deck.PadSpots {
     private final GuideBook book = new GuideBook(null);
 
     private GuideScreen(@Nullable Screen before) {
@@ -49,6 +49,15 @@ public final class GuideScreen extends MenuScreen {
         book.tip(g, fit);
         if (!book.tipStack().isEmpty()) g.renderTooltip(font, book.tipStack(), mouseX, mouseY);
         g.pose().popPose();
+    }
+
+    public boolean typing() {
+        return book.typing();
+    }
+
+    @Override
+    public void padSpots(Out out) {
+        book.padSpots(out);
     }
 
     @Override

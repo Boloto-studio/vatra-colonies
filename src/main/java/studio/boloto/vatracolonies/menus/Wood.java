@@ -52,6 +52,12 @@ abstract class Wood extends AbstractWidget {
         return true;
     }
 
+    /** For tabs: whether this is the open one. Null for everything else. */
+    @Nullable
+    Boolean tab() {
+        return null;
+    }
+
     /** What the setting is called that this changes, for the narrator. */
     @Nullable
     Component setting;

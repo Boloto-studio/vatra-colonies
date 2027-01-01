@@ -137,6 +137,11 @@ public final class BookTabs {
             this.waiting = !on && tab.waiting();
         }
 
+@Override
+        Boolean tab() {
+            return on;
+        }
+
         void place(InventoryScreen bag, int from) {
             setPosition(bag.getGuiLeft() + from, bag.getGuiTop() - TALL + 1);
         }

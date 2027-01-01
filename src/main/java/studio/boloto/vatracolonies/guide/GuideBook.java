@@ -822,6 +822,14 @@ final class GuideBook {
         return x >= 53 && x < 300 && y >= 28 && y < 332 || thing != null && x >= 306 && x < (ways.isEmpty() ? 524 : 553) && y >= 28 && y < 332;
     }
 
+    void padSpots(studio.boloto.vatracolonies.deck.PadSpots.Out out) {
+        for (Spot spot : spots) out.add(spot.x, spot.y, spot.w, spot.h);
+    }
+
+    boolean typing() {
+        return typing != null;
+    }
+
     boolean picked() {
         return thing != null;
     }

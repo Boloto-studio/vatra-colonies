@@ -128,6 +128,11 @@ public final class Book {
         }
 
         @Override
+        Boolean tab() {
+            return on;
+        }
+
+        @Override
         protected boolean lifts() {
             return false;
         }

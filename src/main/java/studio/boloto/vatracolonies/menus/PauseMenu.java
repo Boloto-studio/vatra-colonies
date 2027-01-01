@@ -29,7 +29,7 @@ import studio.boloto.vatracolonies.report.ReportScreen;
 import studio.boloto.vatracolonies.skills.Titles;
 
 /** The pause menu: the usual buttons on the left, the character with its title and armour in the middle, paths and the pack's screens on the right. */
-final class PauseMenu extends MenuScreen {
+final class PauseMenu extends MenuScreen implements studio.boloto.vatracolonies.deck.PadSpots {
     private static final int MIDDLE = 206, LIST_X = MIDDLE + 40, LIST_Y = 68, LIST_W = 120, LIST_ROW = 14, LIST_ROWS = 14;
     private static final EquipmentSlot[] ARMOUR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final String[] ARMOUR_NAMES = {"helmet", "chestplate", "leggings", "boots"};
@@ -294,6 +294,15 @@ final class PauseMenu extends MenuScreen {
     private int choiceAt(double x, double y) {
         int row = (int) Math.floor((y - LIST_Y - 1) / LIST_ROW), rows = Math.min(LIST_ROWS, choices().size());
         return x >= LIST_X && x < LIST_X + LIST_W && row >= 0 && row < rows ? row + scroll : -1;
+    }
+
+    boolean picking() {
+        return picking;
+    }
+
+    @Override
+    public void padSpots(Out out) {
+        if (picking) for (int row = 0; row < Math.min(LIST_ROWS, choices().size()); row++) out.add(LIST_X + 1, LIST_Y + 1 + row * LIST_ROW, LIST_W - 5, LIST_ROW);
     }
 
     private void choose(String id) {

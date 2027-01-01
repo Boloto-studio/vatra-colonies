@@ -80,6 +80,17 @@ public final class Beside {
         return all;
     }
 
+    /** For the Steam Deck's stick: what can be pressed in the guide, in the interface's units. */
+    public static void padSpots(Screen screen, @org.jetbrains.annotations.Nullable studio.boloto.vatracolonies.deck.PadSpots.Out out) {
+        if (out == null || !here(screen)) return;
+        float k = fit.scale();
+        book().padSpots((x, y, w, h) -> out.add(fit.x() + x * k, fit.y() + y * k, w * k, h * k));
+    }
+
+    public static boolean typing(Screen screen) {
+        return here(screen) && book().typing();
+    }
+
     /** How far the window was moved over for the guide. */
     public static int moved(AbstractContainerScreen<?> screen) {
         return here(screen) ? screen.getGuiLeft() - (screen.width - screen.getXSize()) / 2 : 0;
