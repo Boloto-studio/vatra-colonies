@@ -109,7 +109,8 @@ public final class Deck {
         }
         away = false;
         buttons = all;
-        long down = all & ~before, up = before & ~all;
+        // pressed again since the last picture: let go and pressed in one
+        long down = all & ~before | fresh, up = before & (~all | fresh);
         float[] left = rest(pad.lx(), pad.ly(), DeckConfig.leftRest.get()), right = rest(pad.rx(), pad.ry(), DeckConfig.rightRest.get());
         if (down != 0 || left[2] > .2F || right[2] > .2F || pad.sensor(PadButton.RPAD_TOUCH)) used(Hand.DECK);
 

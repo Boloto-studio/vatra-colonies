@@ -8,7 +8,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import studio.boloto.vatracolonies.menus.MenuPad;
 
 /**
@@ -143,12 +145,22 @@ final class TouchHand {
         tappedOn = slot;
         if (twice) {
             // the first tap picked it up
-            if (!((AbstractContainerScreen<?>) screen).getMenu().getCarried().isEmpty()) VirtualMouse.click(0);
-            VirtualMouse.shiftClick();
+            AbstractContainerScreen<?> box = (AbstractContainerScreen<?>) screen;
+            if (!box.getMenu().getCarried().isEmpty()) press(box, slot, ClickType.PICKUP);
+            press(box, slot, ClickType.QUICK_MOVE);
             return;
         }
         VirtualMouse.click(0);
         DeckKeyboard.offerTyping(screen);
+    }
+
+    /** Straight to the slot: two quick clicks of the mouse would gather everything of a kind into the hand instead. */
+    private static void press(AbstractContainerScreen<?> box, Slot slot, ClickType how) {
+        try {
+            ObfuscationReflectionHelper.findMethod(AbstractContainerScreen.class, "m_6597_", Slot.class, int.class, int.class, ClickType.class).invoke(box, slot, slot.index, 0, how); // slotClicked
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static Slot slot(AbstractContainerScreen<?> box) {

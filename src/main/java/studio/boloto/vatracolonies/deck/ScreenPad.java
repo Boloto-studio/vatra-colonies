@@ -31,7 +31,7 @@ final class ScreenPad {
     @Nullable
     private static Target at;
     /** Whether the pointer is free instead of sitting on something. */
-    private static boolean free, freeWanted;
+    private static boolean free, freeWanted, empty;
     private static boolean carried, padWas;
     private static int wayX, wayY;
     private static long nextStep;
@@ -59,7 +59,8 @@ final class ScreenPad {
         movedAt = 0;
         DeckKeyboard.close();
         targets = Targets.of(now);
-        free = pointerOnly(now) || targets.isEmpty();
+        empty = targets.isEmpty();
+        free = pointerOnly(now) || empty;
         if (free) VirtualMouse.move(Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2.0, Minecraft.getInstance().getWindow().getGuiScaledHeight() / 2.0);
         else if (!BuildPad.world(now)) go(first(now));
         DeckKeyboard.offer(now);
@@ -73,6 +74,11 @@ final class ScreenPad {
     private static Target first(Screen now) {
         if (now instanceof AbstractContainerScreen<?>) {
             for (Target each : targets) if (each.of() instanceof Slot slot && (now instanceof InventoryScreen ? slot.index == 9 : !(slot.container instanceof Inventory))) return each;
+        }
+        if (Targets.blocks(now)) { // the one at the top left, not the cross that closes it
+            Target best = targets.get(0);
+            for (Target each : targets) if (each.y() + each.x() * .5 < best.y() + best.x() * .5) best = each;
+            return best;
         }
         // not a tab: those have their own buttons
         for (Target each : targets) if (!MenuPad.isTab(each.of())) return each;
@@ -92,6 +98,10 @@ final class ScreenPad {
         }
         if (BuildPad.frame(now, pad, left, right, down, all, passed)) return;
         targets = Targets.of(now);
+        if (empty && !targets.isEmpty()) { // its buttons only woke up now
+            empty = false;
+            if (free && !freeWanted && !pointerOnly(now)) go(first(now));
+        }
         follow();
 
         // ---- walking
@@ -104,6 +114,14 @@ final class ScreenPad {
         else if (left[2] > .5F && !freeWanted && canWalk) {
             if (Math.abs(left[0]) > Math.abs(left[1])) dx = left[0] < 0 ? -1 : 1;
             else dy = left[1] > 0 ? -1 : 1;
+        }
+        long cross = down & (PadButton.LEFT.mask() | PadButton.RIGHT.mask() | PadButton.UP.mask() | PadButton.DOWN.mask());
+        if (cross != 0) { // also when it was let go and pressed again between two pictures
+            if (dx == 0 && dy == 0) {
+                dx = (cross & PadButton.LEFT.mask()) != 0 ? -1 : (cross & PadButton.RIGHT.mask()) != 0 ? 1 : 0;
+                dy = dx != 0 ? 0 : (cross & PadButton.UP.mask()) != 0 ? -1 : 1;
+            }
+            wayX = wayY = 2;
         }
         if (dx != wayX || dy != wayY) {
             wayX = dx;
@@ -178,7 +196,10 @@ final class ScreenPad {
                     if (now instanceof AbstractContainerScreen<?> || pointerOnly(now)) VirtualKeys.key(GLFW.GLFW_KEY_ESCAPE);
                     else if (!MenuPad.turn(now, 1, true)) VirtualKeys.key(GLFW.GLFW_KEY_ESCAPE);
                 }
-                case L1, R1 -> turn(now, each == PadButton.R1 ? 1 : -1);
+                case L1, R1 -> {
+                    turn(now, each == PadButton.R1 ? 1 : -1);
+                    if (Minecraft.getInstance().screen == now && !free && !(now instanceof AbstractContainerScreen<?>) && !(targets = Targets.of(now)).isEmpty()) go(first(now));
+                }
                 case L4 -> { // throws away what is lit up
                     if (now instanceof AbstractContainerScreen<?>) VirtualKeys.strike(Minecraft.getInstance().options.keyDrop);
                 }
@@ -229,7 +250,7 @@ final class ScreenPad {
             return;
         }
         if (dx != 0 && slide(at.of(), dx)) return;
-        if (dy != 0 && inList(now) && scrollTo(now, dy)) return;
+        if (dy != 0 && inList(now) && !MenuPad.isTab(at.of()) && scrollTo(now, dy)) return;
         Target next = next(at, dx, dy);
         if (next != null) go(next);
         else if (dy != 0) {
@@ -293,6 +314,8 @@ final class ScreenPad {
                 near = each;
             }
         }
+        Object chosen = same == null ? MenuPad.chosen(screen) : null;
+        if (chosen != null) for (Target each : targets) if (each.of() == chosen) near = each;
         Target to = same != null ? same : near;
         if (to == null) {
             at = null;

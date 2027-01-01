@@ -33,9 +33,10 @@ final class DeckScreens {
         if (!Deck.running() || Deck.keyboard()) return;
         GuiGraphics g = event.getGuiGraphics();
         Screen screen = event.getScreen();
-        // after windows that change the size of everything
+        // over everything, however far forward a window draws itself
+        g.flush();
+        com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         g.pose().pushPose();
-        g.pose().translate(0, 0, 500);
         if (BuildPad.world(screen)) pointer(g, BuildPad.pointerX(), BuildPad.pointerY());
         else if (!DeckKeyboard.open()) {
             Target at = ScreenPad.at();
@@ -43,7 +44,7 @@ final class DeckScreens {
             if (ScreenPad.free()) pointer(g, VirtualMouse.x(), VirtualMouse.y());
         }
         ring(g);
-        if (DeckConfig.hints.get()) hints(g, screen);
+        if (DeckConfig.hints.get() && !Targets.waiting(screen)) hints(g, screen);
         g.pose().popPose();
         DeckKeyboard.draw(g);
     }

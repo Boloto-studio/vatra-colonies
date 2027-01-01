@@ -55,6 +55,12 @@ public final class MenuPad {
         }
     }
 
+    /** Where to go on after a window changed what is in it, or null for whatever is nearest. */
+    @Nullable
+    public static Object chosen(Screen screen) {
+        return screen instanceof DeckButtons list ? list.chosen() : null;
+    }
+
     public static boolean isTab(Object of) {
         return of instanceof Wood wood && wood.tab() != null;
     }

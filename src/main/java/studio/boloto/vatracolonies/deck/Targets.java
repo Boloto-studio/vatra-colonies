@@ -25,6 +25,12 @@ final class Targets {
 
     private Targets() {}
 
+    /** Windows that only say that something is loading. */
+    static boolean waiting(Screen screen) {
+        return screen.children().isEmpty() && (screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen || screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen
+                || screen instanceof net.minecraft.client.gui.screens.ProgressScreen || screen instanceof net.minecraft.client.gui.screens.GenericDirtMessageScreen);
+    }
+
     static boolean blocks(Screen screen) {
         return BLOCKUI && BlockPad.is(screen);
     }

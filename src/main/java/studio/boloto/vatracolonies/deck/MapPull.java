@@ -3,7 +3,7 @@ package studio.boloto.vatracolonies.deck;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 
-/** Moves a map with the stick, by pulling it with the mouse and taking hold again in the middle whenever the edge comes near. */
+/** Moves a map with the stick, by pulling it with the mouse and taking hold of it again in the middle whenever the edge comes near. */
 final class MapPull {
     private static boolean on;
     private static double backX, backY;
@@ -18,10 +18,15 @@ final class MapPull {
             backY = y;
         }
         if (!on || x < w * .1 || y < h * .1 || x > w * .9 || y > h * .9) {
+            // the map has to see the button let go and the new place before it is pressed again, or it jumps back
             VirtualMouse.release();
-            VirtualMouse.move(x = w / 2, y = h / 2);
-            VirtualMouse.press(0);
+            VirtualMouse.move(w / 2, h / 2);
             on = true;
+            return;
+        }
+        if (!VirtualMouse.holding()) {
+            VirtualMouse.press(0);
+            return;
         }
         VirtualMouse.move(x - way[0] * way[2] * 260 * passed, y + way[1] * way[2] * 260 * passed);
     }

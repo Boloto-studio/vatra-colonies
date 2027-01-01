@@ -19,7 +19,7 @@ final class DeckButtons extends MenuScreen {
 
     private Bindings.When when = Bindings.When.FOOT;
     @Nullable
-    private PadButton picking;
+    private PadButton picking, last;
     private List<String> choices = List.of();
     private int first;
 
@@ -79,6 +79,12 @@ final class DeckButtons extends MenuScreen {
         }
     }
 
+    @Nullable
+    Object chosen() {
+        for (var child : children()) if (child instanceof Choice choice && choice.on || child instanceof Line line && line.button == last) return child;
+        return null;
+    }
+
     boolean step(int by) {
         if (picking == null) return false;
         int next = Math.max(0, Math.min(choices.size() - ROWS, first + by));
@@ -111,7 +117,7 @@ final class DeckButtons extends MenuScreen {
 
         Line(int x, int y, PadButton button) {
             super(x, y, WIDE, TALL - 1, Component.empty(), () -> {
-                picking = button;
+                picking = last = button;
                 choices = Bindings.choices();
                 first = Math.max(0, Math.min(choices.size() - ROWS, choices.indexOf(Bindings.action(when, button)) - 3));
                 rebuildWidgets();
