@@ -105,10 +105,17 @@ public final class FlightView {
         pose.translate(-x, -y, -z);
     }
 
+    /** How far the whole creature is tipped, in degrees, nose down is more than 0. beats: with what every wing beat adds. */
+    static float tip(LivingEntity mount, float part, boolean beats) {
+        if (Flights.tipsItself(mount) || !Flights.ours(mount)) return 0;
+        Motion m = ((FlyingBody) mount).vatra$flight().motion;
+        return Mth.lerp(part, mount.xRotO, mount.getXRot()) * .7F * (1 - .8F * m.brace.at(part)) - WingPose.REAR * m.brace.at(part) + (beats ? m.rock(part) : 0);
+    }
+
     private static void lean(Entity drawn, LivingEntity mount, PoseStack pose, float part) {
         FlyingBody.Flight flight = ((FlyingBody) mount).vatra$flight();
         float roll = Mth.lerp(part, flight.rollO, flight.roll);
-        float tip = Flights.tipsItself(mount) || !Flights.ours(mount) ? 0 : Mth.lerp(part, mount.xRotO, mount.getXRot()) * .7F * (1 - .8F * flight.motion.brace.at(part)) - WingPose.REAR * flight.motion.brace.at(part) + flight.motion.rock(part);
+        float tip = tip(mount, part, true);
         float heave = flight.motion.heave(part);
         if (Math.abs(roll) < .1F && Math.abs(tip) < .1F && heave == 0) return;
         float turn = 180 - Mth.rotLerp(part, mount.yBodyRotO, mount.yBodyRot);

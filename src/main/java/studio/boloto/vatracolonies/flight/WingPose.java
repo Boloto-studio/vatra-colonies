@@ -150,9 +150,10 @@ public final class WingPose {
     /** Everything but the wings: a back that bends, legs that are folded and swing each in its own time, a neck that keeps the head still, and feathers in the wind. */
     private static void hippogryphBody(ModelHippogryph model, EntityHippogryph mount, Motion m, Wings g, double b, float part, float w) {
         double now = mount.tickCount + part;
-        float calm = (1 - .7F * g.tuck) * (1 - g.brace), lag = m.tailYaw.at(part), nod = m.tailPitch.at(part), stroke = g.effort * Motion.stroke(b, .2), pace = Mth.clamp(m.pace.at(part), 0, 1.3F);
+        float calm = (1 - .7F * g.tuck) * (1 - g.brace), lag = m.tailYaw.at(part), nod = m.tailPitch.at(part), pace = Mth.clamp(m.pace.at(part), 0, 1.3F);
         // The back: hollow as the wings come up, round as they push, curled up to brake, and bent into every turn
-        float round = 2.1F * g.effort * (1 + .9F * g.surge) * Motion.pushing(b, .1) + .45F * sway(now, .09, 0) * calm + 1.9F * g.brace + 1.1F * Mth.clamp(m.load.at(part), -.5F, 1.2F) - .7F * g.tuck;
+        float quiet = 1 - .7F * g.brace; // the fast beats of a stop stay in the wings
+        float round = 2.1F * quiet * g.effort * (1 + .9F * g.surge) * Motion.pushing(b, .1) + .45F * sway(now, .09, 0) * calm + 1.9F * g.brace + 1.1F * Mth.clamp(m.load.at(part), -.5F, 1.2F) - .7F * g.tuck;
         float aside = Mth.clamp(lag * .045F, -2.4F, 2.4F) + .35F * sway(now, .053, 1) * calm;
         Cloth.bend(model.Body, -7, 12, round * w, aside * w, w * .035F * sway(now, .16, 0));
         for (AdvancedModelBox box : new AdvancedModelBox[]{model.Neck, model.WingL, model.WingR, model.BackLegR1, model.BackLegR1_1, model.HindThighL, model.HindThighR, model.Tail1}) {
@@ -163,14 +164,14 @@ public final class WingPose {
         }
         // The tail swings behind, every part later than the one before
         AdvancedModelBox[] tail = {model.Tail1, model.Tail2, model.Tail3};
-        for (int i = 0; i < 3; i++) add(tail[i], w * (8 * g.effort * Motion.stroke(b, .18 + i * .14) + nod * .24F + 3.5F * sway(now - i * 5, .11, 2) * calm + (i == 0 ? 22 * g.tuck - 26 * g.flare : 0) - 14 * g.brace),
+        for (int i = 0; i < 3; i++) add(tail[i], w * (8 * quiet * g.effort * Motion.stroke(b, .18 + i * .14) + nod * .24F + 3.5F * sway(now - i * 5, .11, 2) * calm + (i == 0 ? 22 * g.tuck - 26 * g.flare : 0) - 14 * g.brace),
                 w * (lag * .3F + (4 + 2 * i) * sway(now - i * 6, .083, 3) * calm));
         // Neck and head: they swing against the body so that the head stays level, and look into the turn
-        float rock = m.rock(part) + slope(round, -.93F);
-        float level = g.brace * REAR, look = Mth.clamp(-lag * .35F, -22, 22) + 9 * sway(now, .031, 4) * calm;
-        add(model.Neck, w * (-5 * g.effort * Motion.stroke(b, .1) + 16 * g.tuck - 14 * g.flare + .36F * level + 13 * g.surge + 2.5F * sway(now, .067, 5) * calm), w * look * .35F);
-        add(model.Neck2, w * (4 * g.effort * Motion.stroke(b, .22) - 10 * g.tuck + 8 * g.flare + .28F * level - 6 * g.surge), w * look * .35F);
-        add(model.HeadPivot, w * (-rock * .7F - nod * .12F + .36F * level - 5 * g.surge + 3 * sway(now, .049, 6) * calm), w * look * .5F);
+        float look = Mth.clamp(-lag * .35F, -22, 22) + 9 * sway(now, .031, 4) * calm;
+        add(model.Neck, 0, w * look * .35F);
+        add(model.Neck2, 0, w * look * .35F);
+        add(model.HeadPivot, 0, w * look * .5F);
+        gyro(model, mount, m, part, w, 16 * g.tuck - 6 * g.flare + 9 * g.surge + 2 * sway(now, .067, 5) * calm, -10 * g.tuck + 4 * g.flare - 4 * g.surge, -3 * g.surge + 3 * sway(now, .049, 6) * calm);
         model.HeadPivot.rotateAngleZ += w * look * .25F * Mth.DEG_TO_RAD;
         add(model.Jaw, w * (16 * g.brace + 12 * g.surge), 0);
         float wind = (.5F + .5F * pace) * FlightConfig.cloth();
@@ -184,12 +185,53 @@ public final class WingPose {
         for (int i = 0; i < 2; i++) {
             double own = i * .09;
             float loose = (5 + 5 * (1 - fold)) * calm;
-            add(arm[i], w * (7 * g.effort * Motion.stroke(b, .2 + own) + loose * sway(now, .071, i * 2.4) + 16 * g.tuck - 14 * fold - 74 * open + 10 * g.surge), w * (i == 0 ? 6 : -6) * open);
-            add(claw[i], w * (-9 * g.effort * Motion.stroke(b, .32 + own) + loose * 1.2F * sway(now - 7, .071, i * 2.4) - 12 * g.tuck - 16 * fold + 62 * open), 0);
-            add(thigh[i], w * (9 * g.effort * Motion.stroke(b, .28 + own) + loose * sway(now, .063, 1 + i * 2.1) + 18 * g.tuck + 10 * fold - 66 * open + 14 * g.surge), 0);
-            add(shin[i], w * (10 * g.effort * Motion.stroke(b, .42 + own) + loose * 1.3F * sway(now - 8, .063, 1 + i * 2.1) + 14 * fold + 12 * g.tuck + 20 * open), 0);
-            add(foot[i], w * (12 * g.effort * Motion.stroke(b, .55 + own) + 26 * fold - 18 * open), 0);
+            add(arm[i], w * (7 * quiet * g.effort * Motion.stroke(b, .2 + own) + loose * sway(now, .071, i * 2.4) + 16 * g.tuck - 14 * fold - 74 * open + 10 * g.surge), w * (i == 0 ? 6 : -6) * open);
+            add(claw[i], w * (-9 * quiet * g.effort * Motion.stroke(b, .32 + own) + loose * 1.2F * sway(now - 7, .071, i * 2.4) - 12 * g.tuck - 16 * fold + 62 * open), 0);
+            add(thigh[i], w * (9 * quiet * g.effort * Motion.stroke(b, .28 + own) + loose * sway(now, .063, 1 + i * 2.1) + 18 * g.tuck + 10 * fold - 66 * open + 14 * g.surge), 0);
+            add(shin[i], w * (10 * quiet * g.effort * Motion.stroke(b, .42 + own) + loose * 1.3F * sway(now - 8, .063, 1 + i * 2.1) + 14 * fold + 12 * g.tuck + 20 * open), 0);
+            add(foot[i], w * (12 * quiet * g.effort * Motion.stroke(b, .55 + own) + 26 * fold - 18 * open), 0);
         }
+    }
+
+    /** Where the head goes when the body rears up under it, in the model's small steps: up and back. */
+    public static final float[] PERCH = {3, 3, 4};
+
+    /**
+     * Like a chicken's: the head stays where it would be if the body neither bobbed, rocked nor reared up, and the two pieces of the neck make up the difference.
+     * neck, neck2, head: degrees on top of the mod's flying pose, all slow. In the plane seen from the side: y down, z back, angles more than 0 lean forward.
+     */
+    private static void gyro(ModelHippogryph model, EntityHippogryph mount, Motion m, float part, float w, float neck, float neck2, float head) {
+        double r = Math.PI / 180, brace = m.brace.at(part), middle = 24 - mount.getBbHeight() * .5 * 16 / 1.2;
+        double steady = FlightView.tip(mount, part, false), real = FlightView.tip(mount, part, true);
+        // The head without any of it
+        double a1 = (67.8 + neck) * r, a2 = a1 + (-33.9 + neck2) * r, a3 = a2 + (-7.8 + head) * r;
+        double sy = 9.9, sz = -9.2; // where the neck begins
+        double hy = sy + y(a1, -6.8, .2) + y(a2, -7.8, 1.2), hz = sz + z(a1, -6.8, .2) + z(a2, -7.8, 1.2);
+        double calm = (steady + REAR * brace) * r;
+        double ty = y(calm, hy - middle, hz) - PERCH[0] * brace, tz = z(calm, hy - middle, hz) + PERCH[1] * brace, facing = calm + a3 + PERCH[2] * brace * r;
+        // The same spot seen from the body as it really is now
+        ty += m.heave(part) * 16 / 1.2;
+        double now = real * r, py = y(-now, ty, tz) + middle, pz = z(-now, ty, tz);
+        double ny = py - (model.Body.rotationPointY + model.Neck.rotationPointY), nz = pz - (model.Body.rotationPointZ + model.Neck.rotationPointZ);
+        double one = Math.hypot(6.8, .2), two = Math.hypot(7.8, 1.2), far = Mth.clamp(Math.hypot(ny, nz), 6, (one + two) * .985);
+        double way = Math.atan2(-nz, -ny);
+        double b1 = way + Math.acos(Mth.clamp((one * one + far * far - two * two) / (2 * one * far), -1, 1)) - Math.atan2(-.2, 6.8);
+        double b2 = way - Math.acos(Mth.clamp((two * two + far * far - one * one) / (2 * two * far), -1, 1)) - Math.atan2(-1.2, 7.8);
+        pitch(model.Neck, w, b1 - model.Body.rotateAngleX);
+        pitch(model.Neck2, w, b2 - b1);
+        pitch(model.HeadPivot, w, facing - now - b2);
+    }
+
+    private static void pitch(AdvancedModelBox box, float w, double angle) {
+        box.rotateAngleX += (Mth.wrapDegrees((float) Math.toDegrees(angle)) * Mth.DEG_TO_RAD - box.rotateAngleX) * w;
+    }
+
+    private static double y(double a, double y, double z) {
+        return y * Math.cos(a) - z * Math.sin(a);
+    }
+
+    private static double z(double a, double y, double z) {
+        return y * Math.sin(a) + z * Math.cos(a);
     }
 
     /** -1 to 1, never quite the same twice. quick: radians a tick. */

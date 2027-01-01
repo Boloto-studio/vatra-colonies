@@ -44,6 +44,7 @@ public final class FlightModel {
     public double side;         // sliding sideways
     public double wind = 1;     // breath left, 0 to 1
     public boolean hovering;
+    private boolean stopping; // the brake is still held from before it stood still: it stays there instead of flying backwards
     /** A burst: the speed it reaches for, in blocks a tick, and how hard the wings push right now, 0 to 1. Set from outside before every step. */
     public double burst, thrust;
 
@@ -64,6 +65,7 @@ public final class FlightModel {
         else hovering = !r.forward && !r.down && speed < (r.brake ? slow * 1.3 : slow);
 
         if (burst > 0) hovering = false;
+        stopping = r.brake && (stopping || !hovering);
 
         double aim = clamp(r.pitch, -85, 85);
         boolean beating = r.up && !r.down;
@@ -78,12 +80,17 @@ public final class FlightModel {
 
         if (hovering) {
             wind = Math.min(1, wind + 1 / (20 * c.wind * 1.5));
-            double back = r.brake ? -0.25 * cruise : 0, right = r.side * 0.3 * cruise;
+            double back = r.brake && !stopping ? -0.25 * cruise : 0, right = r.side * 0.3 * cruise;
             double sin = Math.sin(Math.toRadians(yaw)), cos = Math.cos(Math.toRadians(yaw));
             double up = r.up ? 0.32 * cruise : r.down ? -0.35 * cruise : 0;
             double k = 0.06 + c.grip * 0.25;
-            x += (-sin * back - cos * right - x) * k;
-            z += (cos * back - sin * right - z) * k;
+            double dx = (-sin * back - cos * right - x) * k, dz = (cos * back - sin * right - z) * k, much = Math.sqrt(dx * dx + dz * dz), most = stopping ? 0.028 * cruise : 9;
+            if (much > most) { // coming to a stop as evenly as it slowed down before
+                dx *= most / much;
+                dz *= most / much;
+            }
+            x += dx;
+            z += dz;
             y += (up - y) * k;
             speed = Math.max(0, -sin * x + cos * z);
             side = 0;

@@ -19,6 +19,7 @@ public final class Motion {
     public final Soft flare = new Soft();
     /** Stopping hard: reared up, beating the wings against the way it flies. */
     public final Soft brace = new Soft();
+    private final Soft holding = new Soft(); // in between, so that it begins and ends gently
     /** A burst: one huge beat. */
     public final Soft surge = new Soft();
     /** What the wings carry, more than 0 in tight turns and when it pulls up. They bend upwards. */
@@ -120,8 +121,10 @@ public final class Motion {
         boolean striking = burst > 0 && since <= GATHER + STRIKE + 2;
         surge.to(striking ? 1 : 0, striking ? .4F : .11F);
         // On other players' screens only the speed says that it is being held back. Coming out of a dive or a burst isn't.
-        float held = mine ? braking ? Mth.clamp(fast * 2.2F - .25F, 0, 1) : 0 : Mth.clamp((-gain - .5F) * 2, 0, 1) * Mth.clamp((1.25F - fast) * 4, 0, 1) * Mth.clamp(fast * 2.2F - .25F, 0, 1);
-        brace.to(flying ? held * (1 - surge.now) : 0, held > brace.now ? .34F : .12F);
+        float ahead = (float) Math.max(0, (-Math.sin(Math.toRadians(yaw)) * vx + Math.cos(Math.toRadians(yaw)) * vz) / cruise); // flying backwards isn't braking
+        float held = mine ? braking ? Mth.clamp(ahead * 2.2F - .25F, 0, 1) : 0 : Mth.clamp((-gain - .5F) * 2, 0, 1) * Mth.clamp((1.25F - fast) * 4, 0, 1) * Mth.clamp(fast * 2.2F - .25F, 0, 1);
+        holding.to(flying ? held * (1 - surge.now) : 0, held > holding.now ? .4F : .14F);
+        brace.to(holding.now, .36F);
         flare.to(!flying ? 0 : Mth.clamp(Math.max((-gain * 1.1F - .15F) * Mth.clamp((1.3F - fast) * 3, 0, 1), slow * .35F), 0, 1) * (1 - tuck.now) * (1 - surge.now), .16F);
         load.to(flying ? Mth.clamp((float) ((vy - lastVy) / cruise) * 14 + Math.abs(turned) * fast * .14F, -.6F, 1.4F) : 0, .2F);
 
@@ -176,12 +179,12 @@ public final class Motion {
     /** The body rises as the wings go down, in blocks. */
     float heave(float part) {
         float strength = effort.at(part) * air.at(part);
-        return strength < .01F ? 0 : -stroke(beatsAt(part), .1) * strength * size * (.09F + .1F * surge.at(part));
+        return strength < .01F ? 0 : -stroke(beatsAt(part), .1) * strength * size * (.09F + .1F * surge.at(part)) * (1 - .8F * brace.at(part));
     }
 
     /** The body tips with every beat, nose up as the wings push down, in degrees. The rider goes along. */
     float rock(float part) {
-        return stroke(beatsAt(part), .16) * effort.at(part) * air.at(part) * (3.2F + 5 * surge.at(part));
+        return stroke(beatsAt(part), .16) * effort.at(part) * air.at(part) * (3.2F + 5 * surge.at(part)) * (1 - .8F * brace.at(part));
     }
 
     /** How visible the air is that comes off the wing tips. */
