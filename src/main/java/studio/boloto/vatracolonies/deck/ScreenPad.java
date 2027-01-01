@@ -204,7 +204,7 @@ final class ScreenPad {
                 case B, MENU -> VirtualKeys.key(GLFW.GLFW_KEY_ESCAPE);
                 case VIEW -> {
                     if (now instanceof AbstractContainerScreen<?> || pointerOnly(now)) VirtualKeys.key(GLFW.GLFW_KEY_ESCAPE);
-                    else if (!MenuPad.turn(now, 1, true)) VirtualKeys.key(GLFW.GLFW_KEY_ESCAPE);
+                    else MenuPad.turn(now, 1, true);
                 }
                 case L1, R1 -> {
                     turn(now, each == PadButton.R1 ? 1 : -1);
