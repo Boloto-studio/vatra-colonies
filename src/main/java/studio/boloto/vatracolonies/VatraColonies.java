@@ -63,6 +63,7 @@ public class VatraColonies {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, HintConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, FightConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, WorldConfig.SPEC);
+        if (FMLEnvironment.dist.isClient() && studio.boloto.vatracolonies.deck.DeckHere.YES) studio.boloto.vatracolonies.deck.Deck.start();
         if (ModList.get().isLoaded("iceandfire")) {
             ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, FlightConfig.SPEC, "vatracolonies-flight.toml");
             ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, FlightConfig.VIEW, "vatracolonies-flight-view.toml");

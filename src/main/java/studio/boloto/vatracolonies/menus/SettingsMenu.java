@@ -17,7 +17,7 @@ final class SettingsMenu extends MenuScreen {
     private static final int PAGE_END = PAGE_Y + 215;
 
     /** The tabs, by the names of their icons. */
-    enum Tab {VIDEO, SOUND, KEYS, CAMERA, SCREEN, LANG, EYE}
+    enum Tab {VIDEO, SOUND, KEYS, CAMERA, SCREEN, LANG, EYE, /** Only on a Steam Deck. */ DECK}
 
     /**
      * One thing on a page.
@@ -57,7 +57,7 @@ final class SettingsMenu extends MenuScreen {
     @Override
     protected void build() {
         tabs.clear();
-        for (Tab each : Tab.values()) tabs.add(addRenderableWidget(new TabButton(each)));
+        for (Tab each : Tab.values()) if (each != Tab.DECK || studio.boloto.vatracolonies.deck.DeckHere.YES) tabs.add(addRenderableWidget(new TabButton(each)));
         lines = new SettingsPages(this).lines(tab);
         for (Line line : lines) line.controls.forEach(this::addRenderableWidget);
         addRenderableWidget(new TextButton(472, 287, 114, text("done"), this::onClose).red(true));
@@ -92,6 +92,13 @@ final class SettingsMenu extends MenuScreen {
         if (next == first) return;
         first = next;
         place();
+    }
+
+    /** @return whether there was more to show */
+    boolean step(int by) {
+        int before = first;
+        scroll(by);
+        return first != before;
     }
 
     /** Puts the lines that fit where they belong and hides the others. Lines never show up cut in half. */
@@ -228,6 +235,11 @@ final class SettingsMenu extends MenuScreen {
         TabButton(Tab opens) {
             super(52, 52 + opens.ordinal() * 29, 122, 25, text("tab." + opens.name().toLowerCase(java.util.Locale.ROOT)), () -> open(opens));
             this.opens = opens;
+        }
+
+        @Override
+        Boolean tab() {
+            return tab == opens;
         }
 
         @Override

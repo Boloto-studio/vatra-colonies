@@ -243,6 +243,10 @@ final class MainMenu extends TitleScreen {
         }
     }
 
+    Fit fit() {
+        return fit;
+    }
+
     private void fail(Throwable e) {
         failed = true;
         ScreenSwap.giveUp(ScreenSwap.Kind.MAIN, null, e);

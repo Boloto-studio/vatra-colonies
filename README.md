@@ -379,3 +379,9 @@ resource pack, quieter with distance, and Reactive Music steps back. Without rec
 ## Notice boards
 
 With the mod Bountiful installed, its board opens our `NoticeBoard` window: pinned notes, "Take the job", and the player's own jobs below with "Hand in". Without the mod nothing of it is loaded. Off switch: `[menus] newNoticeBoard`.
+
+## Steam Deck controls
+`deck/` reads the Steam Deck's own buttons, sticks, trackpads and motion sensor from `/dev/hidraw*`, next to Steam, and plays them as the keys the
+player has set. It only exists on a Steam Deck (`DeckHere`): elsewhere its mixins, events and settings file are never loaded. The button pictures
+come from `tools/deck/glyphs.py`. To test without hands: start the game with `-Dvatra.deck.test=/tmp/vatra-pad` (a pipe) and use `tools/deck/pad.py`
+and `tools/deck/touch.py`.

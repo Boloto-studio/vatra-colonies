@@ -37,10 +37,11 @@ final class CartHint {
         if (text == null || key == null || shown < .05F) return;
         Font font = Minecraft.getInstance().font;
         String name = key.getTranslatedKeyMessage().getString();
-        int cap = far ? -5 : Math.max(13, font.width(name) + 8), all = cap + 5 + font.width(text), x = (width - all) / 2, y = height / 2 + 26;
+        int button = studio.boloto.vatracolonies.deck.DeckGlyphs.draw(g, key, 0, 0, true), cap = far ? -5 : button > 0 ? button : Math.max(13, font.width(name) + 8), all = cap + 5 + font.width(text), x = (width - all) / 2, y = height / 2 + 26;
         int a = Math.round(shown * 255) << 24;
         g.fill(x - 5, y - 4, x + all + 6, y + 13, Math.round(shown * 150) << 24 | 0x120805);
-        if (!far) {
+        if (!far && button > 0) studio.boloto.vatracolonies.deck.DeckGlyphs.draw(g, key, x, y - 2, false);
+        else if (!far) {
             g.fill(x, y - 2, x + cap, y + 11, a | 0x1C0400);
             g.fill(x + 1, y - 1, x + cap - 1, y + 9, a | 0xF0CAB0);
             g.fill(x + 1, y + 8, x + cap - 1, y + 10, a | 0xCFA186);

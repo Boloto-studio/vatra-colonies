@@ -26,7 +26,7 @@ import net.puffish.skillsmod.client.network.packets.out.SkillClickOutPacket;
 import org.jetbrains.annotations.Nullable;
 
 /** The five paths' trees in one book, in place of the screen of Pufferfish's Skills. Only loaded when that mod is there. */
-public final class SkillBook extends MenuScreen {
+public final class SkillBook extends MenuScreen implements studio.boloto.vatracolonies.deck.PadSpots {
     /** The texts of a skill, taken out of its description. */
     private record Words(String name, String ukrainian, @Nullable Component school, Component text) {}
 
@@ -222,7 +222,7 @@ public final class SkillBook extends MenuScreen {
         return PLACES.getOrDefault(last, new float[] {0, 0});
     }
 
-    private boolean onMap(double x, double y) {
+    boolean onMap(double x, double y) {
         return x >= MAP_X && y >= MAP_Y && x < MAP_X + MAP_W && y < MAP_Y + MAP_H;
     }
 
@@ -248,6 +248,38 @@ public final class SkillBook extends MenuScreen {
         held = true;
         moved = false;
         return true;
+    }
+
+    @Override
+    public void padSpots(Out out) {
+        if (tree == null) return;
+        float x = MAP_X + Math.round(place()[0]), y = MAP_Y + Math.round(place()[1]);
+        for (Node node : nodes.values()) {
+            float nx = x + node.x - node.size / 2f, ny = y + node.y - node.size / 2f;
+            out.add(nx, ny, node.size, node.size);
+        }
+    }
+
+    /** X learns the skill that is picked: it asks first, like the button. */
+    @Nullable
+    @Override
+    public Object padExtra() {
+        Node open = nodes.get(picked);
+        if (open == null || state(open) != Skill.State.AFFORDABLE) return null;
+        asking = true;
+        rebuildWidgets();
+        return children().stream().filter(child -> child instanceof TextButton button && button.getMessage().equals(say("yes"))).findFirst().orElse(null);
+    }
+
+    /** Moves the tree until the whole skill is on the page. */
+    @Override
+    public float[] padShow(float x, float y, float w, float h) {
+        if (x >= MAP_X + MAP_W || y < MAP_Y - 200) return new float[2];
+        float[] before = place().clone();
+        int edge = 12;
+        float right = Math.max(0, x + w + edge - MAP_X - MAP_W), left = Math.max(0, MAP_X + edge - x), down = Math.max(0, y + h + edge - MAP_Y - MAP_H), up = Math.max(0, MAP_Y + edge - y);
+        move(left - right, up - down);
+        return new float[]{place()[0] - before[0], place()[1] - before[1]};
     }
 
     private double pulled;

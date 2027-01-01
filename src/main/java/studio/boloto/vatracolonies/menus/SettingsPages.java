@@ -42,6 +42,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import org.jetbrains.annotations.Nullable;
 import studio.boloto.vatracolonies.camera.CameraConfig;
 import studio.boloto.vatracolonies.camera.StartView;
+import studio.boloto.vatracolonies.deck.DeckConfig;
 import studio.boloto.vatracolonies.fighting.FightConfig;
 import studio.boloto.vatracolonies.hints.HintConfig;
 import studio.boloto.vatracolonies.hints.ScreenHints;
@@ -126,6 +127,7 @@ final class SettingsPages {
             case SCREEN -> screen();
             case LANG -> language();
             case EYE -> accessibility();
+            case DECK -> deck();
         }
         return lines;
     }
@@ -181,10 +183,34 @@ final class SettingsPages {
         toggle("auto_battle", FightConfig.autoBattleMode());
         hold("sprint", options.toggleSprint());
         toggle("mouse_upside_down", options.invertYMouse());
-        button("controller", text("controller.button"), () -> {}).active = false; // no mod for it in the pack yet
+        if (studio.boloto.vatracolonies.deck.DeckHere.YES) button("deck_page", text("controller.button"), () -> minecraft.setScreen(new SettingsMenu(menu.before).at(SettingsMenu.Tab.DECK)));
+        else button("controller", text("controller.button"), () -> {}).active = false; // no mod for it in the pack yet
         hold("sneak", options.toggleCrouch());
         screen("mouse_more", () -> new MouseSettingsScreen(menu, options));
         screen("controls_more", () -> new ControlsScreen(menu, options));
+    }
+
+    /** The Steam Deck's own page. */
+    private void deck() {
+        toggle("deck.on", DeckConfig.on);
+        button("deck.buttons", text("deck.buttons.button"), () -> minecraft.setScreen(new DeckButtons(menu)));
+        range("deck.look", DeckConfig.look, 20, 300, 5, v -> Component.literal(v + "%"));
+        range("deck.up", DeckConfig.up, 20, 150, 5, v -> Component.literal(v + "%"));
+        range("deck.aim", DeckConfig.aim, 10, 100, 5, v -> Component.literal(v + "%"));
+        toggle("deck.down", DeckConfig.lookDown);
+        DeckConfig.Gyro[] all = DeckConfig.Gyro.values();
+        choose("deck.gyro", all.length, DeckConfig.gyro.get().ordinal(), k -> text("deck.gyro." + k), k -> {
+            DeckConfig.gyro.set(all[k]);
+            DeckConfig.gyro.save();
+        });
+        range("deck.gyro_speed", DeckConfig.gyroSpeed, 50, 600, 25, v -> Component.literal(v + "%"));
+        toggle("deck.gyro_side", DeckConfig.gyroSide);
+        toggle("deck.gyro_up", DeckConfig.gyroUp);
+        toggle("deck.pad", DeckConfig.padLook);
+        range("deck.pad_speed", DeckConfig.padSpeed, 20, 300, 10, v -> Component.literal(v + "%"));
+        range("deck.left_rest", DeckConfig.leftRest, 0, 50, 1, v -> Component.literal(v + "%"));
+        range("deck.right_rest", DeckConfig.rightRest, 0, 50, 1, v -> Component.literal(v + "%"));
+        toggle("deck.hints", DeckConfig.hints);
     }
 
     private void camera() {

@@ -217,6 +217,7 @@ public final class Encyclopedia extends MenuScreen {
     private static String bound(String mapping, String usual, String word) {
         for (KeyMapping key : Minecraft.getInstance().options.keyMappings) {
             if (!key.getName().equals(mapping)) continue;
+            if (studio.boloto.vatracolonies.deck.DeckGlyphs.on()) return key.getTranslatedKeyMessage().getString();
             return key.getKey().getName().equals(usual) ? say("key." + word).getString() : key.getTranslatedKeyMessage().getString();
         }
         return "?";
@@ -412,7 +413,7 @@ public final class Encyclopedia extends MenuScreen {
         Book.words(g, font.split(Component.translatable(move().name + ".text"), WIDE), RIGHT, TOP + 133 + kind().moves.size() * ROW, Book.SOFT);
     }
 
-    private boolean onView(double x, double y) {
+    boolean onView(double x, double y) {
         double ux = fit.toX(x), uy = fit.toY(y);
         return ux >= RIGHT && ux < RIGHT + WIDE && uy >= TOP + 21 && uy < TOP + 23 + VIEW;
     }
