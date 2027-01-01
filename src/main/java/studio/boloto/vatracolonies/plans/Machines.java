@@ -3,6 +3,7 @@ package studio.boloto.vatracolonies.plans;
 import com.ldtteam.structurize.placement.handlers.placement.IPlacementHandler;
 import com.ldtteam.structurize.placement.handlers.placement.PlacementHandlers;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.simibubi.create.content.contraptions.bearing.ClockworkBearingBlockEntity;
 import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
@@ -22,6 +23,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -42,6 +44,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 /**
  * Create's windmills and large water wheels in building plans. A windmill starts turning by itself once every sail of the plan is up
  * (the plan's bearing says how many: "VatraSails"). Turning sails are no longer blocks, so builders are told not to put them up again.
+ * A clock (clockwork bearing) starts the same way; its hands are sails too: two straight rows upwards, the hour hand next to the bearing, the minute hand in front of it.
  * A large water wheel is nine blocks and one item, so it is placed in one go.
  * A mechanical arm whose plan says how many stands (depots) it serves ("VatraDepots") carries a cogwheel between them for ever:
  * every stand is both a place to take from and a place to put down.
@@ -49,7 +52,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 public final class Machines implements IPlacementHandler {
     private static final String SAILS = "VatraSails", DEPOTS = "VatraDepots";
-    private static final ResourceLocation BEARING = create("windmill_bearing"), WHEEL = create("large_water_wheel"), WHEEL_PART = create("water_wheel_structure"), ARM = create("mechanical_arm"), DEPOT = create("depot"), STATION = create("track_station");
+    private static final ResourceLocation BEARING = create("windmill_bearing"), CLOCK = create("clockwork_bearing"), WHEEL = create("large_water_wheel"), WHEEL_PART = create("water_wheel_structure"), ARM = create("mechanical_arm"), DEPOT = create("depot"), STATION = create("track_station");
 
     private static ResourceLocation create(String name) {
         return new ResourceLocation("create", name);
@@ -76,7 +79,7 @@ public final class Machines implements IPlacementHandler {
     @Override
     public boolean canHandle(Level level, BlockPos pos, BlockState state) {
         ResourceLocation id = id(state);
-        return id.equals(BEARING) || id.equals(WHEEL) || id.equals(WHEEL_PART) || id.equals(ARM) || id.equals(STATION) || encased(id) || isSail(state);
+        return id.equals(BEARING) || id.equals(CLOCK) || id.equals(WHEEL) || id.equals(WHEEL_PART) || id.equals(ARM) || id.equals(STATION) || encased(id) || isSail(state);
     }
 
     @Override
@@ -110,6 +113,11 @@ public final class Machines implements IPlacementHandler {
             items.add(new ItemStack(ForgeRegistries.ITEMS.getValue(create(id.getPath().replace("_encased_shaft", "_casing")))));
             return items;
         }
+        if (isSail(state) && state.getBlock().asItem() == Items.AIR && !turning(level, pos)) {          // a coloured sail is no item either: a white one and the dye
+            items.add(new ItemStack(ForgeRegistries.ITEMS.getValue(create("white_sail"))));
+            items.add(new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation(id.getPath().replace("_sail", "_dye")))));
+            return items;
+        }
         if (!id.equals(WHEEL_PART) && !(isSail(state) && turning(level, pos))) items.add(new ItemStack(state.getBlock()));
         return items;
     }
@@ -128,7 +136,11 @@ public final class Machines implements IPlacementHandler {
         for (Map.Entry<BlockPos, Integer> mill : List.copyOf(waiting.mills.entrySet())) {
             BlockPos pos = mill.getKey();
             if (!level.isLoaded(pos)) continue;
-            if (!(level.getBlockEntity(pos) instanceof WindmillBearingBlockEntity bearing)) {
+            if (level.getBlockEntity(pos) instanceof ClockworkBearingBlockEntity clock) {
+                if (clock.isRunning()) clock.disassemble();          // power came before the last piece of a hand: back to blocks, then all of them together
+                if (hands(level, pos) >= mill.getValue()) clock.assemble();
+                if (clock.isRunning()) waiting.remove(pos);
+            } else if (!(level.getBlockEntity(pos) instanceof WindmillBearingBlockEntity bearing)) {
                 waiting.remove(pos);
             } else if (bearing.isRunning()) {
                 waiting.remove(pos);
@@ -246,6 +258,14 @@ public final class Machines implements IPlacementHandler {
         mill.getBlocks().forEach((pos, block) -> {
             if (isSail(block.state())) found.add(pos.offset(mill.anchor));
         });
+        return found;
+    }
+
+    /** Pieces of both hands of a clock that stand in front of its bearing as blocks. */
+    private static int hands(Level level, BlockPos clock) {
+        Direction out = level.getBlockState(clock).getValue(BlockStateProperties.FACING);
+        int found = 0;
+        for (int layer = 1; layer <= 2; layer++) for (BlockPos pos = clock.relative(out, layer); isSail(level.getBlockState(pos)); pos = pos.above()) found++;
         return found;
     }
 
