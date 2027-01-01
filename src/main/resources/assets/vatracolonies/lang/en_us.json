@@ -2393,5 +2393,6 @@
   "gui.vatracolonies.citybook.style": "Style: %s",
   "gui.vatracolonies.citybook.research.start": "Start",
   "gui.vatracolonies.citybook.research.stop": "Stop it",
-  "gui.vatracolonies.citybook.research.takeback": "Take it back"
+  "gui.vatracolonies.citybook.research.takeback": "Take it back",
+  "vatracolonies.mac_shaders": "Vatra got stuck last time while the shaders were starting, so they are off now. You can turn them on again in Settings, under Graphics."
 }
