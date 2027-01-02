@@ -88,8 +88,29 @@ public final class Flights {
             lean(mount, flight);
             flight.motion.tick(mount, inAir(mount) && mount.isAlive(), creature(mount), flight.flying && flight.braking, flight.flying);
         }
-        else land(mount, flight);
+        else {
+            catchIt(mount, flight);
+            land(mount, flight);
+        }
         if (ours(mount)) mount.yBodyRot = mount.getYRot();
+    }
+
+    /**
+     * The small mounts have their gravity switched off while they wander through the air by themselves, and Ice and Fire never switches it on again: they stayed
+     * up there for good, and with somebody on them hung in their standing pose. So whatever isn't flying falls, and with a rider and nothing under it, it spreads its wings.
+     */
+    private static void catchIt(LivingEntity mount, FlyingBody.Flight flight) {
+        if (inAir(mount) || !FlightConfig.on()) {
+            flight.nothingBelow = 0;
+            return;
+        }
+        if (!(mount instanceof EntityDragonBase) && mount.isNoGravity()) mount.setNoGravity(false); // a dragon sees to it itself
+        boolean falling = mount.getControllingPassenger() instanceof Player && mount.isAlive() && !mount.isInWater() && !mount.isInLava() && !mount.onGround()
+                && mount.level().noCollision(mount, mount.getBoundingBox().expandTowards(0, -4, 0));
+        flight.nothingBelow = falling ? flight.nothingBelow + 1 : 0;
+        if (flight.nothingBelow < 6) return;
+        flight.nothingBelow = 0;
+        set(mount, false, true);
     }
 
     private static void land(LivingEntity mount, FlyingBody.Flight flight) {

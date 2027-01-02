@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.IKeyConflictContext;
 import net.minecraftforge.event.TickEvent;
@@ -20,7 +21,7 @@ import studio.boloto.vatracolonies.flight.FlightConfig;
 /** The burst key, and what the rider's game knows about the mount's stamina. */
 @Mod.EventBusSubscriber(modid = VatraColonies.MOD_ID, value = Dist.CLIENT)
 public final class MountKeys {
-    /** Only while riding, so it can share a key with what isn't possible in the saddle, like Epic Fight's dodge. */
+    /** Only while riding, so it can share a key with what isn't possible in the saddle, like sprinting. */
     private static final IKeyConflictContext RIDING = new IKeyConflictContext() {
         @Override
         public boolean isActive() {
@@ -32,11 +33,11 @@ public final class MountKeys {
             return other == this;
         }
     };
-    public static final KeyMapping BOOST = new KeyMapping("key.vatracolonies.mount_boost", RIDING, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.movement");
+    public static final KeyMapping BOOST = new KeyMapping("key.vatracolonies.mount_boost", RIDING, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL, "key.categories.movement");
 
     private static int id = -1, told;
     private static float left, most = 1, shown = 1, shownO = 1;
-    private static boolean riding;
+    private static boolean riding, hit;
 
     private MountKeys() {}
 
@@ -45,6 +46,28 @@ public final class MountKeys {
         @SubscribeEvent
         public static void onKeys(RegisterKeyMappingsEvent event) {
             event.register(BOOST);
+        }
+    }
+
+    private static boolean moved;
+
+    /** Until 1.77 the burst was on Alt and flying down on Ctrl. Whoever still has both there gets them swapped, once; a marker file remembers it. */
+    private static void moveOldKeys(Minecraft game) {
+        moved = true;
+        java.nio.file.Path done = game.gameDirectory.toPath().resolve("config/vatracolonies_keys_moved.txt");
+        if (java.nio.file.Files.exists(done)) return;
+        for (KeyMapping down : game.options.keyMappings) {
+            if (!down.getName().equals("key.dragon_down")) continue;
+            if (BOOST.getKey().getValue() != GLFW.GLFW_KEY_LEFT_ALT && !BOOST.isDefault() || down.getKey().getValue() != GLFW.GLFW_KEY_LEFT_CONTROL) break;
+            BOOST.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_CONTROL));
+            down.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_ALT));
+            KeyMapping.resetMapping();
+            game.options.save();
+        }
+        try {
+            java.nio.file.Files.writeString(done, "Flying down moved to Left Alt and the burst to Left Ctrl. Delete this file to have it done again.\n");
+        } catch (java.io.IOException e) {
+            org.slf4j.LoggerFactory.getLogger("vatracolonies").warn("Could not write {}", done, e);
         }
     }
 
@@ -70,12 +93,20 @@ public final class MountKeys {
         return id != mount.getId() || left >= FlightConfig.boostCost();
     }
 
+    /** Forge drops the presses of a key like this while Ctrl, Alt or Shift is down, and Ctrl itself is one of those. So the keyboard is asked directly. */
+    @SubscribeEvent
+    public static void onKey(InputEvent.Key event) {
+        if (event.getAction() == GLFW.GLFW_PRESS && BOOST.getKey().equals(InputConstants.getKey(event.getKey(), event.getScanCode())) && RIDING.isActive()) hit = true;
+    }
+
     @SubscribeEvent
     public static void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft game = Minecraft.getInstance();
+        if (!moved) moveOldKeys(game);
         LivingEntity mount = MountBoost.steered(game.player);
-        boolean pressed = false;
+        boolean pressed = hit;
+        hit = false;
         while (BOOST.consumeClick()) pressed = true;
         shownO = shown;
         if (mount == null || !FlightConfig.boosts()) {

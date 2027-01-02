@@ -13,6 +13,7 @@ public interface FlyingBody {
         public boolean braking;
         boolean wasAirborne, known;
         double lastX, lastZ, flatSpeed; // blocks per tick, for the server
+        int nothingBelow; // ticks, for the server
         float lastYaw;
         public float roll, rollO;
         /** How the body moves, only on the client. */
